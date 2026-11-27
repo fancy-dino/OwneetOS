@@ -134,7 +134,9 @@ func (m *Manager) programEnded(id string, pid int) {
 		return
 	}
 	appID := a.appID
-	front := len(m.shown) == 1 && m.shown[0] == appID
+	// alone in front, or still with the home screen behind it before its first window (front)
+	front := len(m.shown) > 0 && m.shown[0] == appID &&
+		(len(m.shown) == 1 || (!a.window && len(m.shown) == 2 && m.shown[1] == HomeAppID))
 	handover, unit, procs := a.handover, a.unit, m.Procs
 	m.mu.Unlock()
 	if !front {

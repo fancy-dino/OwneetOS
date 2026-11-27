@@ -472,6 +472,7 @@ func (m *Manager) checkWindows() {
 	var ready []string
 	var bring []uint32  // settled apps to bring to the front
 	var behind []uint32 // Steam games whose window came: Steam back behind them
+	var alone []uint32  // console games whose first window came: alone in front (front)
 	pending := ""       // Steam's first page, once Steam is shown
 	for _, a := range m.apps {
 		if a.window {
@@ -509,6 +510,9 @@ func (m *Manager) checkWindows() {
 				bring = append(bring, a.appID)
 			}
 		}
+		if closesWithPrograms(a) && len(m.shown) == 2 && m.shown[0] == a.appID && m.shown[1] == HomeAppID {
+			alone = append(alone, a.appID)
+		}
 		a.window = true
 		ready = append(ready, a.ID)
 		if a.ID == SteamID {
@@ -521,6 +525,9 @@ func (m *Manager) checkWindows() {
 	m.mu.Unlock()
 	for _, id := range bring {
 		m.show(f, []uint32{id, HomeAppID})
+	}
+	for _, id := range alone {
+		m.show(f, []uint32{id})
 	}
 	if len(behind) == 2 {
 		m.show(f, []uint32{behind[0], behind[1], HomeAppID})
@@ -921,13 +928,16 @@ func (m *Manager) Kill(id string) error {
 // console goes alone: while it changes windows (its launcher closes, then its own window opens)
 // gamescope keeps showing its last picture, instead of falling back to the home screen (The Witcher
 // 2 on FrankenPC, 2026-11-09: the game and the home screen in turn, the "back home" sound each
-// time; [[step-4.5-windows-games-proton]]). Until its first window the home screen stays (gamescope
-// keeps what it showed); the home screen comes back when the game ends (ended) or with Guide.
+// time; [[step-4.5-windows-games-proton]]). Until its first window the home screen is behind it
+// (checkWindows leaves the game alone then): with nothing of the list on screen, gamescope gave
+// the focus to Steam's window when Steam was open behind the console, and the next A started
+// Steam's last game (owner, 2026-11-27, open item 35). The home screen comes back when the game
+// ends (ended) or with Guide.
 // Other apps keep the home screen behind them, since an app may go on without a window (Steam in
 // the background) and the home screen must come back then; Steam's games keep Steam behind them
-// (steam.go), as its questions come in its own window.
+// (steam.go), as its questions come in its own window. Callers hold m.mu, or own the new app.
 func front(a *App) []uint32 {
-	if closesWithPrograms(a) {
+	if closesWithPrograms(a) && a.window {
 		return []uint32{a.appID}
 	}
 	return []uint32{a.appID, HomeAppID}

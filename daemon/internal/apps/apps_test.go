@@ -575,7 +575,9 @@ func TestGameKeepsTheScreenBetweenItsWindows(t *testing.T) {
 		t.Fatal(err)
 	}
 	game := m.appIDOf("game")
-	if !sameIDs(focus.shown, []uint32{game}) {
+	// before its first window the home screen is behind it: with nothing of the list on screen,
+	// gamescope gave the focus to Steam's window, open behind the console (open item 35)
+	if !sameIDs(focus.shown, []uint32{game, HomeAppID}) {
 		t.Fatalf("shown at launch: %v", focus.shown)
 	}
 	m.checkWindows()
@@ -584,8 +586,8 @@ func TestGameKeepsTheScreenBetweenItsWindows(t *testing.T) {
 	}
 	focus.openWindow(1001) // the launcher
 	m.checkWindows()
-	if st := m.Status(); st.Focus != "game" {
-		t.Fatalf("launcher not on screen: %q", st.Focus)
+	if st := m.Status(); st.Focus != "game" || !sameIDs(focus.shown, []uint32{game}) {
+		t.Fatalf("launcher not on screen, or the game not alone: %q %v", st.Focus, focus.shown)
 	}
 	for len(ch) > 0 {
 		<-ch
@@ -661,6 +663,7 @@ func TestBackToTheGameWhenTheButtonIsUp(t *testing.T) {
 		t.Fatal(err)
 	}
 	focus.openWindow(1001)
+	m.checkWindows() // its first window: the game alone in front (front)
 	game := m.appIDOf("game")
 	// between two of its windows: Guide still shows the home screen
 	focus.closeWindow(game)
