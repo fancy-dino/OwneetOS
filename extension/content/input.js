@@ -42,6 +42,30 @@
     port.onDisconnect.addListener(() => { port = null; setTimeout(connect, 2000); });
   }
   const send = msg => { if (port) port.postMessage(msg); };
+
+  // What the page sees of the controllers, for the test log (open item 36, 2026-11-27: with Steam
+  // open behind the console, the controller did nothing in a web app until the console restarted):
+  // sent to owneet-bridge, which writes it in the journal; only when it changes, the data flowing
+  // or not ("live") at most every 30 s. On its own timer: the frame loop stops when Brave takes
+  // the page for hidden.
+  let diagSent = '', diagFlowSent = '', diagAt = 0, lastFrameAt = 0;
+  const diagStamp = {};
+  setInterval(() => {
+    const now = Date.now();
+    const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
+    const flow = pads.map(p => {
+      const live = diagStamp[p.index] !== undefined && diagStamp[p.index] !== p.timestamp;
+      diagStamp[p.index] = p.timestamp;
+      return p.index + ':' + (live ? 'live' : 'still');
+    }).join(' ');
+    const state = 'visible=' + (document.visibilityState === 'visible') + ' focus=' + document.hasFocus() +
+      ' paused=' + paused + ' legendPage=' + legendPage + ' frames=' + (now - lastFrameAt < 2500) + ' pads=[' +
+      pads.map(p => p.index + ':' + p.id + '|' + (p.mapping || '-') + '|' + (p.connected ? 'on' : 'off')).join('; ') + ']';
+    if (state !== diagSent || (flow !== diagFlowSent && now >= diagAt)) {
+      diagSent = state; diagFlowSent = flow; diagAt = now + 30000;
+      send({ type: 'diag', state: state + ' flow=[' + flow + ']' });
+    }
+  }, 2000);
   function onBridge(msg) {
     switch (msg.type) {
       case 'look':
@@ -291,6 +315,7 @@
   let heldShoulder = 0, shoulderAt = 0;
   let active = false;     // the page had the controller in the previous frame
   function frame(now) {
+    lastFrameAt = Date.now();
     const p = document.visibilityState === 'visible' && document.hasFocus() ? pad() : null;
     if (p && !paused && !legendPage) {
       const on = i => !!(p.buttons[i] && p.buttons[i].pressed);

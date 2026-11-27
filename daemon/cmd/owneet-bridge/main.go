@@ -8,7 +8,8 @@
 // From the extension: {"type": "hello"}, {"type": "keyboard", "open": true, "kind": "email",
 // "label": "…", "value": "…"}, {"type": "keyboard", "open": false}, {"type": "ask_close"},
 // {"type": "legend", "action": "toggle" | "screen", "context": "netflix.player"} (the command
-// legend, [[step-5.6a-command-legend]]).
+// legend, [[step-5.6a-command-legend]]), {"type": "diag", "state": "…"} (what the page sees of the
+// controllers, written in the journal).
 // To the extension: {"type": "look", "accent": "#…", "language": "…"}, {"type": "text", "text": "…"},
 // {"type": "key", "key": "backspace"}, {"type": "keyboard_closed", "next": true},
 // {"type": "legend", "open": true, "page": false} (a web app's legend opened or closed).
@@ -146,6 +147,10 @@ func (b *bridge) fromExtension(msg map[string]any) {
 		b.post("/v1/webapps/ask-close", nil)
 	case "legend":
 		b.post("/v1/legend", legend.Request{Action: str("action"), Context: str("context")})
+	case "diag":
+		// what the page sees of the controllers, only when it changes: written in the journal for
+		// the test log (open item 36)
+		b.log.Info("the page's controllers", "state", str("state"))
 	default:
 		b.log.Debug("unknown message from the extension", "type", str("type"))
 	}

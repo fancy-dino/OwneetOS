@@ -123,6 +123,25 @@ print("the interface: %d clients and streams" % mine)' 2>&1 | head -40
         [[ -n "$libs$cards" ]] || continue
         echo "program $pid ${exe}: ${libs:-no sound library}${cards:+; cards: $cards}" | cut -c1-600
     done
+    # (2026-11-27, open item 36: with Steam open behind the console the controller did nothing in a web
+    # app until a restart) each controller's devices and the programs that hold them open
+    echo "--- controllers: their devices and who holds them"
+    local held dev name
+    held="$(for fd in /proc/[0-9]*/fd/*; do
+                dev="$(readlink "$fd" 2>/dev/null)" || continue
+                case "$dev" in /dev/input/*|/dev/hidraw*|/dev/uinput) ;; *) continue ;; esac
+                pid="${fd#/proc/}"; pid="${pid%%/*}"
+                echo "$dev $pid:$(cat "/proc/$pid/comm" 2>/dev/null)"
+            done | sort -u)"
+    for dev in /dev/input/js* /dev/input/event* /dev/hidraw*; do
+        [[ -e "$dev" ]] || continue
+        case "$dev" in
+            /dev/hidraw*) name="$(sed -n 's/^HID_NAME=//p' "/sys/class/hidraw/${dev##*/}/device/uevent" 2>/dev/null)" ;;
+            *) name="$(cat "/sys/class/input/${dev##*/}/device/name" 2>/dev/null)" ;;
+        esac
+        grep -qiE 'controller|pad|x-box|xbox|joystick|dualsense|wireless' <<< "$name" || continue
+        echo "$dev \"$name\": $(awk -v d="$dev" '$1 == d { printf "%s ", $2 }' <<< "$held")"
+    done
     echo "--- /v1/steam"; owneetd_get /v1/steam
     echo "--- disks (games on a USB disk, 4.3)"
     lsblk -o NAME,TRAN,FSTYPE,LABEL,SIZE,RO,MOUNTPOINTS 2>&1
