@@ -1,20 +1,50 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- OwneetOS - interactive demo for [[step-5.0.1-optional-gaming-apps]], open item 37 (owner, 2026-11-27): the folder "Other" (Altro),
-     at the top of every disk and stick, as Videos and Music; it takes every kind of file and sub-folders. The emulation program
-     reads its system files from the "Other" folder of the console's disk. Files reach it through the console's copy from a USB disk
-     (approved demos 6.6b and 4.9b); nothing else changes:
-     - A USB disk plugged in: the window counts its "Other" folder too ("3 games, 1 console and the folder Other").
-     - "Which ones to copy?" lists "Other" with its files and size, beside the games and the consoles, on at first like them.
-     - A stick with only an "Other" folder (no games) opens the same window: "Copy to the console" or "Not now".
-     - "Other" goes to the console's own disk (no choice of disk: the emulation program reads it there). Its files are added to
-       the ones already there; one with the same name is replaced by the stick's. The stick's folder stays as it is.
-     - The steps as for games: the copy, then its check; Home leaves it going on behind.
-     - Games or consoles chosen with it: first the choice of their disk, as today (not in this demo); "Other" always to the
-       console's disk.
-     Consoles, games and files are invented. Open in a browser; drive it with a gamepad or the keyboard.
-     Fonts are loaded from Google Fonts for the demo only: the console bundles the font files (SIL Open Font License). -->
-<html lang="it">
+<!-- OwneetOS - interactive demo 5.0.1a for [[step-5.0.1-optional-gaming-apps]], open item 37 (owner, 2026-11-27), on the
+     approved demo 6.6c. NEW IN 5.0.1a: the folder "Other" (Altro), at the top of every disk and stick as Videos and Music, takes
+     every kind of file and sub-folders; OwneetOS does not handle its files by itself (the user guide says what it is for). A USB
+     disk with an "Other" folder: the window counts it ("4 games and the folder Other"); "What to copy?" lists "Other" as one
+     more row, with its files and size, and both switches as a game ("Copy" on at first, "Remove the original" off); then the
+     disk, as for games. When files with the same names are already in "Other" on that disk, one question for all of them:
+     "Keep both" (selected first: the stick's ones get a new name, e.g. "firmware (2).bin") or "Replace them". A USB disk with
+     only an "Other" folder: "Copy to the console" or "Not now", then the disk (as a disk with one game, no list). Demo key O:
+     plug in a stick with only "Other". Everything else as in 6.6c.
+     Approved demo 6.6c for [[step-6.6-moving-games-and-media-between-disks]], on the
+     approved demo 6.6b. NEW IN 6.6c (owner, 2026-11-10: remove single games from the original, game
+     by game): "Which games to copy?" has two switches on each row, under two headings: "Copy" (as
+     in 6.6b) and "Remove the original" (off at first; it can be on only for a game that is copied;
+     "All games" switches the whole column). A note under the list says what happens to the
+     originals ("The originals stay on the USB disk." / "After the check, the original of Cayne is
+     removed from the USB disk." / "... the originals of 2 games ..."); the disk window says it
+     again; in the steps each game says "Remove the original from SSD-256GB-D" or "Keep the
+     original on SSD-256GB-D". An original is removed only after its copy has passed the check
+     ([[user-data]]). A USB disk that is read only (a Windows disk not shut down completely; demo:
+     R) cannot lose its originals: the second column is off and says why. Approved demo 6.6b: on the
+     approved demo 6.6-moving-games.html. NEW IN 6.6b (owner's report, 2026-11-08: a plugged-in disk
+     must let the user copy one game or all of them): after "Copy to the console", a USB disk with
+     more than one game asks "Which games to copy?": one switch per game (with its size) and "All
+     games" above them, all on at first; A switches the selected row; the button below copies the
+     games that are on ("Copy 3 games (5.85 GB)", "Copy Lantern Keep (0.15 GB)") and is off when
+     none is; it is selected at first, so one A copies them all as before. Then the disk, as in 6.6;
+     B goes back one window. A disk with one game skips the question. Everything else as in 6.6.
+     Approved demo 6.6, on the approved
+     games-on-disk demo (4.3-games-on-disk.html; [[disks]]). The console here has two internal
+     disks, as the owner's FrankenPC: a small SSD (96 GB) and a large HDD (2 TB); each game says on
+     its cover which disk it is on. Menu on a game → "Move to another disk": the disks with their
+     free space (one without room, or read only, is off and says why); then the confirmation, with
+     the switch "Remove the original after the copy is checked" (off: a copy); then the steps in a
+     list, each ticked when done: the copy (with Cancel), the check of the copy, and only then the
+     original removed, never before ([[user-data]]). Steam's games are moved by Steam: the option
+     opens Steam's storage settings. A USB disk with games plugged in asks "Play from here / Copy
+     to the console"; copying asks which disk (the one with the most room first) and keeps the
+     originals. Disks are mounted for writing from [[step-6.5-automatic-disk-mounting]]; a
+     Windows disk left dirty stays read only. A copy that fails its check is removed and the
+     original stays untouched: "The copy did not work" with Close (selected) and Try again; with
+     several games the others go on and a summary comes at the end. Open in a browser; gamepad or
+     keyboard. Demo keys: U plug in / unplug the USB disk (asks again), K the next check fails, the
+     others as in 4.3. Game names, sizes and disks
+     are invented. -->
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -23,17 +53,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Lexend:wght@300..600&display=swap">
 <style>
-:root { --display: "Bricolage Grotesque", system-ui, sans-serif; --text: "Lexend", system-ui, sans-serif; --ts: 1;
-  --bg: #0E1424; --surface: #172036; --raised: #222D4A; --line: #2E3A5C; --fg: #EEF1F8; --muted: #8F9AB5; --accent: #FF8A5B; --on-accent: #1E0E06; }
+:root { --display: "Bricolage Grotesque", system-ui, sans-serif; --text: "Lexend", system-ui, sans-serif; --ts: 1; --motion: 1; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #05070C; }
 body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; overflow: hidden; font-family: var(--text); }
-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: inherit; cursor: pointer; }
 .frame { position: relative; flex: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: inherit; cursor: pointer; }
+
+/* ---------- 1280 × 720 grid, 5% horizontal safe area ---------- */
 .stage {
   width: 1280px; height: 720px; position: absolute; top: 0; left: 0; overflow: hidden; transform-origin: top left;
   background: var(--bg); color: var(--fg); padding: 36px 64px 28px;
-  display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 18px;
+  display: grid; grid-template-rows: auto 1fr auto; gap: 20px;
   font-size: calc(16px * var(--ts)); line-height: 1.35; font-weight: 350;
 }
 .t-xs { font-size: calc(12.5px * var(--ts)); } .t-s { font-size: calc(14.5px * var(--ts)); }
@@ -41,6 +72,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .disp { font-family: var(--display); font-variation-settings: "wdth" 82; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
 .muted { color: var(--muted); }
 
+/* ---------- Focus ring ---------- */
+[data-f] { outline: none; position: relative; transition: transform calc(.16s * var(--motion)) ease, box-shadow calc(.16s * var(--motion)) ease; }
+[data-f].focus { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6.5px var(--accent), 0 12px 28px -10px rgba(0,0,0,.55); transform: scale(calc(1 + .035 * var(--motion))); z-index: 2; }
+
+/* ---------- Top bar ---------- */
 .top { display: flex; align-items: center; justify-content: space-between; }
 .top-left { display: flex; align-items: center; gap: 36px; }
 .mark { font-family: var(--display); font-weight: 800; font-variation-settings: "wdth" 78; font-size: 23px; letter-spacing: -0.03em; }
@@ -48,601 +84,1157 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .tabs { display: flex; gap: 6px; align-items: center; }
 .tab { padding: 7px 18px; border-radius: 999px; color: var(--muted); }
 .tab[aria-current="page"] { background: var(--fg); color: var(--bg); font-weight: 500; }
-.status .clock { color: var(--fg); font-weight: 500; font-variant-numeric: tabular-nums; }
-.head { display: flex; align-items: baseline; gap: 14px; }
-.head h1 { margin: 0; }
-.filters { display: flex; gap: 8px; }
-.chip { padding: 4px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
-.chip[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 500; }
+.status { display: flex; align-items: center; gap: 20px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.status svg { width: calc(19px * var(--ts)); height: calc(19px * var(--ts)); }
+.status .clock { color: var(--fg); font-weight: 500; }
 
-.grid { display: grid; grid-template-columns: repeat(7, 152px); gap: 16px 14px; align-content: start; }
-.cover { position: relative; height: 190px; border-radius: 14px; color: #fff; }
-.cover .art, .cover .shade { position: absolute; inset: 0; border-radius: 14px; }
-.cover.off .art { opacity: .55; }
-.cover.off.focus .art { opacity: .8; }
-.cover .shade { background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.72) 100%); }
-.cover .badge { position: absolute; left: 8px; top: 8px; padding: 2px 9px; border-radius: 999px; background: rgba(0,0,0,.45); }
-.cover .dl { position: absolute; right: 8px; top: 8px; width: 24px; height: 24px; border-radius: 999px; background: rgba(0,0,0,.45); display: grid; place-items: center; }
-.cover .body { position: absolute; left: 10px; right: 10px; bottom: 10px; display: grid; gap: 4px; }
-.cover .title { font-size: calc(17px * var(--ts)); display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.cover .state { display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; }
-.cover .state svg { flex: none; }
-.cover.focus { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6.5px var(--accent), 0 12px 28px -10px rgba(0,0,0,.55); transform: scale(1.02); z-index: 2; }
-.prog { display: block; height: 4px; border-radius: 999px; background: rgba(255,255,255,.25); overflow: hidden; position: relative; }
-.prog i { position: absolute; top: 0; bottom: 0; width: 35%; border-radius: 999px; background: #fff; animation: busy 1.6s ease-in-out infinite alternate; }
-@keyframes busy { from { left: 0; } to { left: 65%; } }
+/* ---------- Library ---------- */
+.page { min-height: 0; display: none; }
+.page.on { display: grid; }
+.lib { grid-template-rows: auto auto minmax(0, 1fr); gap: 16px; }
+.lib-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.lib-title { display: flex; align-items: baseline; gap: 14px; }
+.disks { display: flex; gap: 22px; color: var(--muted); font-variant-numeric: tabular-nums; padding: 8px 12px; margin: -8px -12px; border-radius: 14px; }
+.disks .summary { display: grid; gap: 5px; min-width: 190px; }
+.disk-list { display: grid; gap: 14px; width: 560px; text-align: left; }
+.disk-row { display: grid; gap: 6px; padding: 12px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.disk-row .name { display: flex; justify-content: space-between; gap: 16px; }
+.disk-row .bar { height: 6px; border-radius: 999px; background: var(--raised); overflow: hidden; }
+.disk-row .bar i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.move-list { display: grid; gap: 12px; width: 620px; text-align: left; }
+.move-list .disk-row[disabled] { opacity: .5; }
+.move-list .why { color: var(--muted); }
+.steps-list { display: grid; gap: 10px; width: 620px; text-align: left; }
+.steps-list .st { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; color: var(--muted); }
+.steps-list .st.now { color: var(--fg); font-weight: 500; }
+.steps-list .st.done { color: var(--fg); }
+.steps-list .mark { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 13px; }
+.steps-list .st.done .mark { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.steps-list .st.bad { color: var(--fg); font-weight: 500; }
+.steps-list .st.bad .mark { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.steps-list .st.now .mark { border-color: var(--accent); border-top-color: transparent; animation: spin 1s linear infinite; }
+.steps-list .bar { grid-column: 2 / 4; height: 8px; border-radius: 999px; background: var(--raised); overflow: hidden; }
+.steps-list .bar i { display: block; height: 100%; background: var(--accent); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.opt-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 620px; padding: 12px 16px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--line); text-align: left; }
+.switch { width: 44px; height: 24px; border-radius: 999px; background: var(--raised); border: 1px solid var(--line); position: relative; flex: none; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: left .16s ease; }
+[aria-checked="true"] .switch { background: var(--accent); border-color: var(--accent); }
+[aria-checked="true"] .switch::after { left: 23px; background: var(--on-accent); }
+.cover .where { opacity: .85; text-shadow: 0 1px 6px rgba(0,0,0,.5); margin-top: 2px; }
+.disk-row .note { color: var(--muted); display: flex; gap: 8px; align-items: flex-start; }
+.disk-row .note::before { content: "!"; flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+.disk { display: grid; gap: 5px; min-width: 150px; }
+.disks .bar { height: 6px; border-radius: 999px; background: var(--raised); overflow: hidden; }
+.disks .bar i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.filters { display: flex; align-items: center; gap: 8px; }
+.chip { padding: 6px 15px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 500; }
+.filters .sortnote { margin-left: auto; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
+.grid-wrap { min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 18px; margin: -18px; }
+/* room for the focus ring and lift when the grid scrolls to the first or last row */
+.grid .cover { scroll-margin-block: 18px; }
+.grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 16px 14px; align-content: start; }
+.cover {
+  position: relative; border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 5; color: #fff;
+  display: flex; flex-direction: column; justify-content: flex-end; padding: 10px;
+  background:
+    radial-gradient(120% 80% at 80% 10%, hsl(var(--h) 85% 62% / .95), transparent 60%),
+    radial-gradient(90% 70% at 0% 100%, hsl(calc(var(--h) + 40) 70% 35%), transparent 70%),
+    linear-gradient(160deg, hsl(var(--h) 45% 26%), hsl(calc(var(--h) + 25) 50% 12%));
+}
+.cover .ttl { font-family: var(--display); font-weight: 750; font-variation-settings: "wdth" 80; line-height: 1.05; text-shadow: 0 2px 10px rgba(0,0,0,.4); }
+.cover .src { position: absolute; top: 8px; left: 8px; padding: 2px 9px; border-radius: 999px; background: rgba(0,0,0,.45); }
+.cover .fav { position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,.45); display: grid; place-items: center; }
+/* "Add games": the last place of the grid, like "All games" on the home screen */
+.cover.add { background: transparent; border: 2px dashed var(--line); color: var(--fg); align-items: center; justify-content: center; gap: 12px; text-align: center; }
+.cover.add .plus { width: 46px; height: 46px; border-radius: 50%; background: var(--raised); display: grid; place-items: center; }
+.cover.add .plus svg { width: 22px; height: 22px; }
+.cover svg { width: 15px; height: 15px; }
+/* a cover.jpg found in the game's folder (here a drawn stand-in) */
+.cover.photo { background:
+    repeating-linear-gradient(45deg, hsl(var(--h) 40% 30%) 0 14px, hsl(var(--h) 45% 24%) 14px 28px); }
+.cover.photo::after { content: "cover.jpg"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    font-size: 11px; color: rgba(255,255,255,.55); letter-spacing: .05em; }
+/* Banners (demo 3.11): top right, under the top bar */
+.banners { position: absolute; top: 88px; right: 64px; width: 400px; display: grid; gap: 10px; z-index: 25; pointer-events: none; }
+.banner { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 16px;
+          background: var(--surface); border: 1px solid var(--line); box-shadow: 0 18px 40px -16px rgba(0,0,0,.65);
+          animation: in calc(.25s * var(--motion)) ease; }
+.banner.out { animation: out calc(.25s * var(--motion)) ease forwards; }
+@keyframes in { from { transform: translateX(40px); opacity: 0; } }
+@keyframes out { to { transform: translateX(40px); opacity: 0; } }
+.banner .ico { width: 40px; height: 40px; border-radius: 12px; background: var(--raised); color: var(--fg); display: grid; place-items: center; }
+.banner .ico svg { width: 22px; height: 22px; }
+.banner .txt { display: grid; gap: 2px; min-width: 0; }
+/* "Which file starts the game?": one row per file, its name and its folder */
+.filelist { display: grid; gap: 10px; width: 560px; }
+.file { display: grid; gap: 2px; padding: 12px 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); text-align: left; }
+.file .where { color: var(--muted); }
+.file.current { border-color: var(--accent); }
+.empty { display: grid; place-items: center; align-content: center; gap: 8px; text-align: center; color: var(--muted); height: 100%; }
+.later { place-items: center; text-align: center; color: var(--muted); align-content: center; gap: 10px; }
 
+/* ---------- Prompt bar and glyphs ---------- */
 .prompts { display: flex; justify-content: space-between; align-items: center; color: var(--muted); }
 .prompts .set { display: flex; gap: 24px; }
-.prompt { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.prompt { display: inline-flex; align-items: center; gap: 8px; }
 .g { height: calc(26px * var(--ts)); width: auto; color: var(--fg); flex: none; vertical-align: middle; }
 
-/* windows over the page, as the console's Dialog */
-.dim { position: absolute; inset: 0; z-index: 5; background: rgba(8, 11, 20, .72); display: none; }
-.dim.on { display: block; }
-.sheet { position: absolute; z-index: 6; left: 50%; top: 50%; transform: translate(-50%, -58%); min-width: 520px; max-width: 1060px;
-  padding: 26px 28px 28px; border-radius: 18px; background: var(--bg); border: 1px solid var(--line); display: none; text-align: center; }
-.sheet.on { display: grid; gap: 18px; justify-items: center; }
-.sheet .icon { color: var(--accent); width: 40px; height: 40px; }
-.sheet .list { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 20px; }
-.sheet .item { padding: 11px 26px; border-radius: 999px; font-weight: 500; background: var(--raised); color: var(--fg); white-space: nowrap; }
+/* ---------- Windows ---------- */
+.overlay { position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 85%, transparent); display: none; z-index: 10; }
+.overlay.open { display: block; }
+.sheet { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -58%); width: max-content; min-width: 520px; max-width: 1000px;
+         text-align: center; justify-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 18px;
+         padding: 20px 24px 24px; display: grid; gap: 14px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.7); }
+.sheet .list { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 20px; margin-top: 6px; }
+.sheet .item { padding: 11px 26px; border-radius: 999px; font-weight: 500; background: var(--raised); color: var(--fg); }
 .sheet .item.primary { background: var(--accent); color: var(--on-accent); }
-.sheet .item.focus { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6.5px var(--accent); }
-.sheet .text { max-width: 640px; color: var(--muted); }
-.facts { display: grid; grid-template-columns: auto auto; gap: 6px 18px; text-align: left; }
-.facts .k { color: var(--muted); }
-.sheet-prompts { position: absolute; z-index: 6; left: 64px; right: 64px; bottom: 28px; display: none; }
-.sheet-prompts.on { display: flex; }
+.sheet .item.off { opacity: .5; }
+/* 6.6c: two switches on each row, under two headings */
+.pick-list { display: grid; gap: 10px; width: 720px; text-align: left; }
+.pick-head, .pick-row { display: grid; grid-template-columns: 1fr 110px 190px; align-items: center; column-gap: 8px; }
+.pick-head { padding: 0 16px; }
+.pick-head span { text-align: center; }
+.pick-row { padding: 6px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.sw-cell { justify-self: center; display: flex; padding: 6px; border-radius: 999px; background: none; }
+.sw-cell[disabled] { opacity: .35; }
+.sheet .facts { display: grid; grid-template-columns: auto auto; gap: 6px 18px; text-align: left; }
+.sheet .facts span:nth-child(odd) { color: var(--muted); }
+.sheet-prompts { position: absolute; left: 64px; right: 64px; bottom: 28px; }
+.choices { display: grid; grid-auto-flow: column; gap: 16px; margin-top: 6px; }
+.choice { width: 250px; padding: 20px 16px 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); display: grid; justify-items: center; align-content: start; gap: 8px; text-align: center; }
+.choice svg { width: 32px; height: 32px; }
+.choice .sub { color: var(--muted); }
+.guide { display: grid; gap: 14px; width: 720px; text-align: left; }
+.tree { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 20px; display: grid; gap: 3px; font-variant-numeric: tabular-nums; }
+.tree .row { display: grid; grid-template-columns: 300px 1fr; gap: 12px; align-items: baseline; }
+.tree .name { white-space: pre; }
+.tree .dir { color: var(--fg); font-weight: 500; }
+.tree .file { color: var(--muted); }
+.tree .cmt { color: var(--accent); }
+.steps { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+/* Steam's own interface, opened by the console (only a stand-in here) */
+.steam-sim { position: absolute; inset: 0; z-index: 30; display: none; place-items: center; align-content: center; gap: 14px; text-align: center; padding: 0 160px;
+             background: repeating-linear-gradient(135deg, #10141c 0 22px, #131823 22px 44px); color: #e8ebf2; }
+.steam-sim.open { display: grid; }
+.steam-sim .note { color: #9aa3b5; }
+.steam-sim kbd { font: inherit; padding: 1px 8px; border: 1px solid #4a5263; border-radius: 6px; }
+.has-sheet > .prompts { visibility: hidden; }
+.toast { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); padding: 9px 18px; border-radius: 999px; background: var(--raised); border: 1px solid var(--line); opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; white-space: nowrap; }
+.toast.show { opacity: 1; }
 
-.game { position: absolute; inset: 0; z-index: 8; display: none; place-items: center; background: var(--bg); text-align: center; }
-.game.on { display: grid; }
-.game .in { display: grid; gap: 18px; justify-items: center; }
-.spinner { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--raised); border-top-color: var(--accent); animation: spin 1s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-
-.sheet.wide { max-width: 1060px; }
-.sheet .col { display: grid; gap: 14px; width: 620px; }
-.sheet .row { display: grid; gap: 2px; text-align: left; padding: 13px 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
-.sheet .row.focus { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6.5px var(--accent); }
-.sheet .row .muted { white-space: normal; }
-.tree { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 24px; display: grid; gap: 6px; width: 620px; }
-.tree div { display: flex; gap: 10px; align-items: baseline; }
-.tree .i1 { padding-left: 28px; } .tree .i2 { padding-left: 56px; }
-.tree svg { flex: none; align-self: center; color: var(--accent); }
-.field { width: 620px; text-align: left; padding: 12px 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--accent); min-height: calc(46px * var(--ts)); }
-.field .caret { display: inline-block; width: 2px; height: 1em; background: var(--accent); vertical-align: -2px; margin-left: 2px; }
-.kb { display: grid; gap: 7px; width: 780px; }
-.kr { display: flex; gap: 7px; }
-.key { flex: 1; padding: 6px 0; border-radius: 10px; background: var(--raised); text-align: center; }
-.key.space { flex: 5; } .key.ok { flex: 2; background: var(--accent); color: var(--on-accent); }
-.key.focus { box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--accent); }
-
-.sw { display: flex; justify-content: space-between; align-items: center; gap: 18px; width: 620px; text-align: left; padding: 13px 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
-.sw .tg { flex: none; width: 46px; height: 26px; border-radius: 99px; background: var(--raised); position: relative; }
-.sw .tg::after { content: ""; position: absolute; left: 4px; top: 4px; width: 18px; height: 18px; border-radius: 50%; background: var(--muted); }
-.sw[aria-pressed="true"] .tg { background: var(--accent); } .sw[aria-pressed="true"] .tg::after { left: 24px; background: var(--on-accent); }
-.sw.focus, .row.focus { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6.5px var(--accent); }
-.row.off { opacity: .55; }
-.steps { width: 620px; display: grid; gap: 12px; text-align: left; } .steps .st { display: grid; gap: 6px; } .steps .st.wait { color: var(--muted); }
-.pbar { height: 6px; border-radius: 99px; background: var(--raised); overflow: hidden; } .pbar i { display: block; height: 100%; background: var(--accent); }
-.job { color: var(--accent); margin-right: 22px; }
-.emu { position: absolute; inset: 0; z-index: 8; display: none; background: #2b2b2b; color: #ddd; font: 14px/1.4 system-ui, sans-serif; }
-.emu.on { display: block; }
-.emu .bar { background: #3a3a3a; padding: 8px 14px; display: flex; gap: 24px; }
-.emu .win { position: absolute; left: 340px; top: 150px; width: 600px; background: #393939; border: 1px solid #555; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
-.emu .win h3 { margin: 0; padding: 10px 16px; background: #444; font-weight: 500; font-size: 14px; }
-.emu .win p { margin: 0; padding: 10px 16px; }
-.emu .ptr { position: absolute; width: 26px; height: 26px; }
-.emu .tip { position: absolute; left: 0; right: 0; bottom: 26px; text-align: center; color: #aaa; }
-
-.toast { position: absolute; z-index: 9; right: 64px; top: 88px; padding: 14px 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); opacity: 0; transition: opacity .2s; }
-.toast.on { opacity: 1; }
-
-.demo-bar { display: flex; gap: 22px; align-items: center; color: #8a90a0; font: 12px/1.4 system-ui, sans-serif; flex-wrap: wrap; justify-content: center; }
-.demo-bar .grp { display: inline-flex; gap: 6px; align-items: center; }
-.demo-bar button { padding: 3px 10px; border-radius: 999px; border: 1px solid #333a4a; color: #c9cdd8; font: inherit; }
-.demo-bar button[aria-pressed="true"] { background: #c9cdd8; color: #05070C; }
-.help { margin: 0; color: #8a90a0; font: 12px/1.45 system-ui, sans-serif; text-align: center; padding-inline: 12px; max-width: 1200px; }
+.help { margin: 0; color: #8a90a0; font: 12px/1.45 system-ui, sans-serif; text-align: center; padding-inline: 12px; }
 .help b { color: #c9cdd8; font-weight: 600; }
 </style>
 </head>
 <body>
-
 <div class="frame" id="frame"><div class="stage" id="stage">
   <header class="top">
     <div class="top-left">
       <span class="mark">Owneet<i>OS</i></span>
-      <nav class="tabs t-s"><span class="tab" data-t="tab.home"></span><span class="tab" aria-current="page" data-t="tab.library"></span><span class="tab" data-t="tab.settings"></span></nav>
+      <nav class="tabs t-s">
+        <span data-glyph="lb"></span>
+        <span class="tab" data-tab="home" data-i18n="tab.home">Home</span>
+        <span class="tab" data-tab="library" aria-current="page" data-i18n="tab.library">Library</span>
+        <span class="tab" data-tab="settings" data-i18n="tab.settings">Settings</span>
+        <span data-glyph="rb"></span>
+      </nav>
     </div>
-    <div class="status t-s"><span class="job" id="job"></span><span class="clock" id="clock">13:50</span></div>
+    <div class="status t-s">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 8h10a5 5 0 0 1 4.8 6.3l-.9 3.2a2 2 0 0 1-3.3.9L15 16H9l-2.6 2.4a2 2 0 0 1-3.3-.9l-.9-3.2A5 5 0 0 1 7 8Z"/></svg>
+      <span class="clock" id="clock">21:40</span>
+    </div>
   </header>
-  <div class="head"><h1 class="disp t-xl" data-t="tab.library"></h1><span class="muted t-m" id="count"></span></div>
-  <div class="filters t-s"><span class="chip" aria-current="true" data-t="f.all"></span><span class="chip" data-t="f.installed"></span><span class="chip" data-t="f.fav"></span><span class="chip" data-t="f.steam"></span><span class="chip" data-t="f.local"></span></div>
-  <main class="grid" id="grid"></main>
-  <footer class="prompts t-s" id="pagePrompts"><div class="set" id="pl"></div><div class="set" id="pr"></div></footer>
 
-  <div class="dim" id="dim"></div>
-  <div class="sheet" id="sheet"></div>
-  <footer class="prompts sheet-prompts t-s" id="sheetPrompts"><div class="set" id="spl"></div><div class="set" id="spr"></div></footer>
-  <div class="game" id="game"><div class="in"><div class="spinner"></div><span class="disp t-l" id="gameTitle"></span></div></div>
-  <div class="emu" id="emu"><div class="bar"><span>File</span><span>Options</span><span>Controllers</span><span>Help</span></div>
-    <div class="win"><h3 id="emuName"></h3><p>Controller 1: <u>Set up…</u></p><p>System files: <u>Choose a folder…</u></p><p style="text-align:right">OK &nbsp; Cancel</p></div>
-    <svg class="ptr" id="ptr" viewBox="0 0 24 24"><path d="M4 2v18l5-4.6 3.2 6.6 3-1.5L12 14l7-.6z" fill="#fff" stroke="#000" stroke-width="1.2"/></svg><div class="tip" id="emuTip"></div></div>
+  <main style="min-height:0; display:grid">
+    <section class="page lib on" id="page-library">
+      <div class="lib-head">
+        <div class="lib-title"><span class="disp t-xl" data-i18n="tab.library">Library</span><span class="muted t-m" id="count"></span></div>
+        <button class="disks t-xs" id="disks" data-f data-disks></button>
+      </div>
+      <div class="filters t-s" id="filters"></div>
+      <div class="grid-wrap" id="grid-wrap"><div class="grid t-s" id="grid" data-group="grid"></div></div>
+    </section>
+    <section class="page later" id="page-home"><span class="disp t-l" data-i18n="tab.home">Home</span><span class="t-m" data-i18n="later.home">The home screen was approved in demo 3.6.</span></section>
+    <section class="page later" id="page-settings"><span class="disp t-l" data-i18n="tab.settings">Settings</span><span class="t-m" data-i18n="later.settings">Settings have their own demo (step 3.9).</span></section>
+  </main>
+
+  <footer class="prompts t-s" id="prompts"></footer>
   <div class="toast t-s" id="toast"></div>
+  <div class="steam-sim t-m" id="steam-sim"></div>
+  <div class="banners" id="banners"></div>
+  <div class="overlay" id="overlay">
+    <div class="sheet" id="sheet"></div>
+    <div class="prompts t-s sheet-prompts" id="sheet-prompts"></div>
+  </div>
 </div></div>
+<p class="help"><b>New in 4.3:</b> a disk with a “Games” folder: its games in the Library (title = the folder's name, cover from <code>cover.jpg</code> or drawn); <b>Lantern Keep</b> has several files to start: A asks once, then remembers; Menu → <b>Choose the file to start</b> changes it; X shows the disk. Windows games and installers are not shown yet (4.5, 4.6).<br>
+<b>Gamepad:</b> D-pad / stick move, right stick fast scroll, A play, B menu (back in windows), X details, Y sort, Menu options, LT/RT filters, LB/RB sections.
+<b>Keyboard:</b> arrows, Page Up/Down = right stick, Enter = A, Esc = B, X, Y, M = Menu, Z/C = LT/RT, Q/E = LB/RB.<br>
+<b>New in 5.0.1a:</b> the USB disk (U) also has an <b>Other</b> folder: it is one more row in <b>What to copy?</b>, then the disk; on the internal disk two of its files are already there, so a question comes first (<b>Keep both</b> / <b>Replace them</b>). <b>O</b> plugs in a stick with only an <b>Other</b> folder.<br><b>New in 6.6c:</b> in <b>Which games to copy?</b> each game has a second switch, <b>Remove the original</b> (left / right between the two; only for a game that is copied); R makes the USB disk read only.<br><b>New in 6.6b:</b> plugging in the USB disk (U), <b>Copy to the console</b> asks <b>Which games to copy?</b>: A switches a game or all of them, the button below copies the ones that are on (selected at first: one A copies them all).<br><b>New in 6.6:</b> each cover says its disk; Menu on a game → <b>Move to another disk</b> (a Steam game: Steam moves it); plugging in the USB disk asks <b>Play from here / Copy to the console</b>, then which disk.<br><b>Demo only:</b> K the next check fails, U plug in / unplug the disk (<span id="disk-state">plugged in</span>), F forget the choice of Lantern Keep, P palette, T text size, G button prompts, L language, N sounds (<span id="snd-state">on</span>). Address: <code>#disk=0&amp;filter=local&amp;pal=ember&amp;lang=it&amp;open=choose|options|details|plug</code></p>
 
-<div class="demo-bar" id="demo-bar">
-  <span class="grp"><span>Text size:</span><button data-ts="1" aria-pressed="true">M</button><button data-ts="1.2">L</button><button data-ts="1.4">XL</button></span>
-  <span class="grp"><span>Language:</span><button data-lang="it" aria-pressed="true">Italiano</button><button data-lang="en">English</button></span>
-  <span class="grp"><button data-plug="1">USB stick plugged in</button><button data-plug="2">Stick with only “Other”</button></span>
-  <span class="grp"><button data-reset="1">Start again</button></span>
-</div>
-<p class="help">What is new: <b>“USB stick plugged in”</b> (a stick with games, consoles and an “Other” folder with system files) and <b>“Stick with only “Other””</b>, the buttons above. The rest is as today. <b>Gamepad:</b> D-pad / left stick, A, B, Menu Options, Guide. <b>Keyboard:</b> arrows, Enter = A, Esc = B, M = Menu, H = Guide (Home).</p>
-
+<script src="sounds.js"></script>
 <script>
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const stage = $('#stage');
-
-  const EN = { 'tab.home': 'Home', 'tab.library': 'Library', 'tab.settings': 'Settings', 'f.all': 'All', 'f.installed': 'Installed', 'f.fav': 'Favorites', 'f.steam': 'Steam', 'f.local': 'Local',
-    'games': '{n} games', 'p.play': 'Play', 'p.details': 'Details', 'p.options': 'Options', 'p.sort': 'Sort', 'p.filter': 'Filter', 'p.menu': 'Menu',
-    'p.select': 'Select', 'p.back': 'Back', 'p.sections': 'Sections', 'p.add': 'Add games', 'cancel': 'Cancel', 'close': 'Close', 'done': 'Done', 'space': 'Space', 'p.type': 'Type', 'p.del': 'Delete', 'p.sym': 'Symbols', 'p.caps': 'Capitals',
-    'F.games': 'Games', 'F.emus': 'Emulators', 'F.base': 'Emulation',
-    'add.title': 'Add games', 'add.steam': 'Steam', 'add.steam.d': 'Buy new games in Steam’s store: the games you own are already in your library',
-    'add.disk': 'From a USB stick or disk', 'add.disk.d': 'Games copied into a “Games” folder', 'add.emu': 'With an emulator of yours', 'add.emu.d': 'Your own emulator and the games of one console, in a folder',
-    'n.title': 'What is the console called?', 'n.text': 'Choose the name you like: it is shown on its games.',
-    'k.title': 'Where do you want the folders?', 'k.text': 'You can make the same folders on another disk too, by hand.', 'k.int': 'Internal disk', 'k.usb': 'USB-256GB', 'k.free': '{n} GB free',
-    'r.title': 'The folders are ready', 'r.text': 'Copy your emulator into one and its games into the other. The games show in the library by themselves.',
-    'r.emu': 'your emulator, as you downloaded it', 'r.games': 'your games, one file or one folder each',
-    'w.title': '{emu} is not part of OwneetOS', 'w.text': 'You added it yourself: OwneetOS has not checked it. Use only programs you trust and games you have the right to play.', 'w.go': 'Start',
-    'c.title': 'Which emulator starts the {con} games?', 'c.text': 'The console found several. It remembers your choice; Options can change it.', 'c.one': 'Which emulator starts {title}?',
-    'm.title': 'No emulator for {con} yet', 'm.text': 'Copy one into its “{f}” folder, then start the game again.',
-    'x.title': '{emu} closed straight away', 'x.text': 'It may want one or more options before the game, or its own settings first.', 'x.how': 'How it starts', 'x.open': 'Open the emulator',
-    'h.title': 'How does {emu} start a game?', 'h.text': 'It is the same for every {con} game. The emulator’s own help says which one it wants.',
-    'h.alone': 'With the game alone', 'h.alone.d': 'Most emulators', 'h.opt': 'With one or more options before the game', 'h.opt.d': 'You type them, e.g. -g', 'h.opt.now': 'Now: {o}',
-    'o.title': 'The options before the game', 'o.text': 'One or more, with a space between them. A name with spaces in it goes between double quotes.', 'o.saved': '{emu} starts the games this way now', 'o.emu': 'Choose the emulator', 'o.open': 'Open the emulator', 'o.how': 'How it starts', 'o.fav': 'Add to favorites', 'o.cover': 'Add cover image',
-    'c.saved': '{title} starts with {emu}',
-    'd.con': 'Console', 'd.emu': 'Emulator', 'd.none': 'None yet', 'd.how': 'How it starts', 'd.disk': 'Where', 'd.last': 'Last played', 'd.never': 'Never played',
-    'p.home': 'Home', 'mv.opt': 'Move {con} to another disk', 'mv.title': 'Move {con}', 'mv.where': '{size}: {n} emulators and {g} games · now on {disk}', 'mv.free': '{free} free', 'mv.no': 'Not enough space: {size} needed', 'mv.ro': 'Read only',
-    'mv.same': 'A console with this name is already there', 'mv.conf': 'Move {con} to {disk}', 'mv.conf.t': '{size}. Its games can be played again when it is done.', 'mv.rm': 'Remove the original after the copy is checked',
-    'mv.rm.on': 'The console will be on {disk} only.', 'mv.rm.off': 'A copy: the console stays on {from} too.', 'mv.go': 'Start', 'mv.s1': 'Copy to {disk}', 'mv.s2': 'Check of the copy', 'mv.s3': 'Removal of the original from {from}', 'mv.s3k': 'The original stays on {from}',
-    'mv.done': '{con} is on {disk} now', 'mv.done.t': 'Copy checked, original removed.', 'mv.done.k': 'Copy checked: it is on {from} too.', 'mv.ask': 'Stop?', 'mv.ask.t': 'The partial copy is removed and {con} stays on {from}, as it was.', 'mv.keep': 'Go on', 'mv.stop': 'Stop',
-    'mv.stopped': 'Cancelled: {con} stays on {from}, as it was.', 'mv.job': 'Copy · {p}%', 'mv.tile': 'Being copied · {p}%', 'pl.title': 'USB disk connected: {n} games and {c} consoles', 'pl.text': 'Play them from the USB disk, or copy them to the console to play without it too.',
-    'pl.here': 'Play from here', 'pl.copy': 'Copy to the console', 'pl.ch': 'Which ones to copy?', 'pl.ch.t': 'A console goes with its emulators and all its games.', 'pl.con': 'Console · {g} games', 'pl.go': 'Copy {n} ({size})', 'pl.none': 'Choose at least one', 'pl.title.o': 'USB disk connected: {n} games, {c} consoles and the folder Other', 'pl.only': 'USB disk connected: the folder Other', 'pl.only.t': '{f} files, {size}: the emulation program finds its system files there once they are on the console.', 'pl.later': 'Not now', 'pl.oth': 'Other', 'pl.oth.d': '{f} files · {size} · added to the console’s; one with the same name is replaced', 'cp.title': 'Copy to the console', 'cp.s1': 'Copy to {disk}', 'cp.s2': 'Check of the copy', 'cp.done': 'Copied to {disk}', 'cp.done.t': 'Copy checked. The originals stay on the USB disk.', 'cp.job': 'Copy · {p}%',
-    'start': 'Starting {title}…', 'other': 'Not in this demo (as today)', 'tip': '(demo) The controller pointer is on: stick = pointer, A = click, Y = type. Guide = Home' };
-  const IT = { 'tab.library': 'Libreria', 'tab.settings': 'Impostazioni', 'f.all': 'Tutti', 'f.installed': 'Installati', 'f.fav': 'Preferiti', 'f.local': 'Locali',
-    'games': '{n} giochi', 'p.play': 'Gioca', 'p.details': 'Dettagli', 'p.options': 'Opzioni', 'p.sort': 'Ordina', 'p.filter': 'Filtro',
-    'p.select': 'Seleziona', 'p.back': 'Indietro', 'p.sections': 'Sezioni', 'p.add': 'Aggiungi giochi', 'cancel': 'Annulla', 'close': 'Chiudi', 'done': 'Fatto', 'space': 'Spazio', 'p.type': 'Scrivi', 'p.del': 'Cancella', 'p.sym': 'Simboli', 'p.caps': 'Maiuscole',
-    'F.games': 'Giochi', 'F.emus': 'Emulatori', 'F.base': 'Emulazione',
-    'add.title': 'Aggiungi giochi', 'add.steam.d': 'Compra nuovi giochi nello store di Steam: quelli che hai sono già nella libreria',
-    'add.disk': 'Da una chiavetta USB o un disco', 'add.disk.d': 'Giochi copiati in una cartella “Giochi”', 'add.emu': 'Con un tuo emulatore', 'add.emu.d': 'Il tuo emulatore e i giochi di una console, in una cartella',
-    'n.title': 'Come si chiama la console?', 'n.text': 'Scegli il nome che vuoi: si vede sui suoi giochi.',
-    'k.title': 'Dove vuoi le cartelle?', 'k.text': 'Puoi creare le stesse cartelle anche su un altro disco, a mano.', 'k.int': 'Disco interno', 'k.free': '{n} GB liberi',
-    'r.title': 'Le cartelle sono pronte', 'r.text': 'Copia il tuo emulatore in una e i suoi giochi nell’altra. I giochi compaiono nella libreria da soli.',
-    'r.emu': 'il tuo emulatore, così come l’hai scaricato', 'r.games': 'i tuoi giochi, un file o una cartella per ognuno',
-    'w.title': '{emu} non fa parte di OwneetOS', 'w.text': 'L’hai aggiunto tu: OwneetOS non l’ha controllato. Usa solo programmi di cui ti fidi e giochi che hai il diritto di usare.', 'w.go': 'Avvia',
-    'c.title': 'Quale emulatore avvia i giochi {con}?', 'c.text': 'La console ne ha trovati più di uno. Ricorda la tua scelta; si cambia dalle Opzioni.', 'c.one': 'Quale emulatore avvia {title}?',
-    'm.title': 'Nessun emulatore per {con}', 'm.text': 'Copiane uno nella sua cartella “{f}”, poi avvia di nuovo il gioco.',
-    'x.title': '{emu} si è chiuso subito', 'x.text': 'Forse vuole una o più opzioni prima del gioco, oppure va prima configurato.', 'x.how': 'Come si avvia', 'x.open': 'Apri l’emulatore',
-    'h.title': 'Come avvia un gioco {emu}?', 'h.text': 'Vale per tutti i giochi {con}. Lo dice la guida dell’emulatore.',
-    'h.alone': 'Solo con il gioco', 'h.alone.d': 'La maggior parte degli emulatori', 'h.opt': 'Con una o più opzioni prima del gioco', 'h.opt.d': 'Le scrivi tu, per esempio -g', 'h.opt.now': 'Ora: {o}',
-    'o.title': 'Le opzioni prima del gioco', 'o.text': 'Una o più, separate da uno spazio. Un nome che contiene spazi va tra virgolette.', 'o.saved': 'Ora {emu} avvia i giochi così', 'o.emu': 'Scegli l’emulatore', 'o.open': 'Apri l’emulatore', 'o.how': 'Come si avvia', 'o.fav': 'Aggiungi ai preferiti', 'o.cover': 'Aggiungi copertina',
-    'c.saved': '{title} si avvia con {emu}',
-    'd.con': 'Console', 'd.emu': 'Emulatore', 'd.none': 'Ancora nessuno', 'd.how': 'Come si avvia', 'd.disk': 'Dove', 'd.last': 'Ultima partita', 'd.never': 'Mai giocato',
-    'mv.opt': 'Sposta {con} su un altro disco', 'mv.title': 'Sposta {con}', 'mv.where': '{size}: {n} emulatori e {g} giochi · ora su {disk}', 'mv.free': '{free} liberi', 'mv.no': 'Spazio insufficiente: servono {size}', 'mv.ro': 'Sola lettura',
-    'mv.same': 'C’è già una console con questo nome', 'mv.conf': 'Sposta {con} su {disk}', 'mv.conf.t': '{size}. I suoi giochi tornano giocabili quando ha finito.', 'mv.rm': 'Elimina l’originale dopo aver controllato la copia',
-    'mv.rm.on': 'La console sarà solo su {disk}.', 'mv.rm.off': 'Una copia: la console resta anche su {from}.', 'mv.go': 'Inizia', 'mv.s1': 'Copia su {disk}', 'mv.s2': 'Controllo della copia', 'mv.s3': 'Eliminazione dell’originale da {from}', 'mv.s3k': 'L’originale resta su {from}',
-    'mv.done': '{con} ora è su {disk}', 'mv.done.t': 'Copia controllata, originale eliminato.', 'mv.done.k': 'Copia controllata: resta anche su {from}.', 'mv.ask': 'Interrompere?', 'mv.ask.t': 'La copia parziale viene eliminata e {con} resta su {from}, com’era.', 'mv.keep': 'Continua', 'mv.stop': 'Interrompi',
-    'mv.stopped': 'Annullato: {con} resta su {from}, com’era.', 'mv.job': 'Copia · {p}%', 'mv.tile': 'In copia · {p}%', 'pl.title': 'Disco USB collegato: {n} giochi e {c} console', 'pl.text': 'Giocali dal disco USB, oppure copiali sulla console per giocarci anche senza.',
-    'pl.here': 'Gioca da qui', 'pl.copy': 'Copia sulla console', 'pl.ch': 'Che cosa copiare?', 'pl.ch.t': 'Una console va insieme ai suoi emulatori e a tutti i suoi giochi.', 'pl.con': 'Console · {g} giochi', 'pl.go': 'Copia {n} ({size})', 'pl.none': 'Scegli almeno una voce', 'pl.title.o': 'Disco USB collegato: {n} giochi, {c} console e la cartella Altro', 'pl.only': 'Disco USB collegato: la cartella Altro', 'pl.only.t': '{f} file, {size}: il programma di emulazione ci trova i suoi file di sistema, una volta sulla console.', 'pl.later': 'Non ora', 'pl.oth': 'Altro', 'pl.oth.d': '{f} file · {size} · si aggiungono a quelli della console; uno con lo stesso nome viene sostituito', 'cp.title': 'Copia sulla console', 'cp.s1': 'Copia su {disk}', 'cp.s2': 'Controllo della copia', 'cp.done': 'Copiato su {disk}', 'cp.done.t': 'Copia controllata. Gli originali restano sul disco USB.', 'cp.job': 'Copia · {p}%',
-    'start': 'Avvio di {title}…', 'other': 'Non in questa demo (come oggi)', 'tip': '(demo) Il puntatore da controller è attivo: levetta = puntatore, A = clic, Y = scrivi. Guide = Home' };
-  let lang = 'it';
-  const tr = (k, a = {}) => ((lang === 'it' ? IT : EN)[k] || EN[k] || k).replace(/\{(\w+)\}/g, (_, x) => a[x])
-    .replace(/\b1 (giochi|games|consoles|emulatori|emulators)\b/g, (_, w) => '1 ' + { giochi: 'gioco', games: 'game', consoles: 'console', emulatori: 'emulatore', emulators: 'emulator' }[w]);
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-
-  // consoles: emulators found in the folder, the one chosen, how it starts ('' = the game alone); wants: what the demo's emulator needs
-  let CONS, GAMES, focusIndex = 0;
-  function reset() {
-    CONS = { FunContainer: { emus: ['FunPlayer', 'BoxEmu'], chosen: 'FunPlayer', disk: 'k.usb', gb: 14.2, asked: { FunPlayer: 1 }, opt: {}, wants: {} },
-      OldBox: { emus: ['OldBoxEmu'], chosen: 'OldBoxEmu', disk: 'k.usb', gb: 96.5, asked: { OldBoxEmu: 1 }, opt: {}, wants: {} },
-      TinyPad: { emus: ['TinyEmu'], chosen: 'TinyEmu', disk: 'k.int', gb: 3.1, asked: { TinyEmu: 1 }, opt: {}, wants: {} } };
-    GAMES = [{ t: 'Copper Coast', con: 'FunContainer', c: ['#8e4ce0', '#2a1240'] }, { t: 'Ember Run', con: 'FunContainer', c: ['#3fd8a0', '#0c3024'] },
-      { t: 'Lumen Drift', con: 'OldBox', c: ['#e08a40', '#3a2010'] }, { t: 'Moss Garden', con: 'TinyPad', c: ['#40d860', '#10301a'] },
-      { t: 'Harbor Lights', src: 'Local', usb: 1, gb: 8.4, c: ['#d84fc0', '#3a1030'] }, { t: 'Night Convoy', src: 'Steam', c: ['#e04a5a', '#3a1016'] }, { t: 'Quiet Orbit', src: 'Steam', c: ['#7a4fd0', '#1c1238'] }, { add: true }];
-    focusIndex = 0;
-  }
-  reset();
-
-  const S = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
-  const circle = inner => `<svg class="g" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11.5" fill="none" stroke="currentColor" stroke-width="1.8"/>${inner}</svg>`;
-  const letter = l => circle(`<text x="13" y="17.6" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="600" font-size="13" fill="currentColor">${l}</text>`);
-  const pill = (t, w) => `<svg class="g" viewBox="0 0 ${w} 26"><rect x="1" y="1" width="${w - 2}" height="24" rx="7" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="${w / 2}" y="17.4" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="600" font-size="11.5" fill="currentColor">${t}</text></svg>`;
-  const G = { a: letter('A'), b: letter('B'), x: letter('X'), y: letter('Y'), menu: circle(`<path d="M8.5 9.5h9M8.5 13h9M8.5 16.5h9" ${S}/>`),
-    lb: pill('LB', 34), rb: pill('RB', 34), lt: pill('LT', 34), rt: pill('RT', 34), guide: circle(`<path d="M8 13.2 13 8.8l5 4.4M9.6 12v5.4h6.8V12" ${S}/>`) };
-  const P = (b, l) => `<span class="prompt">${b.map(x => G[x]).join('')}<span>${tr(l)}</span></span>`;
-
-  const FOLDER = `<svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 6.5h6l2 2.5h10v10H3z" ${S}/></svg>`;
-  const PLUS = `<svg width="40" height="40" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" ${S}/></svg>`;
-  const CHIP = `<svg class="icon" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="11" rx="4" ${S}/><path d="M8 12.5h3M9.5 11v3M15 12.5h.1M17 11.5h.1" ${S}/></svg>`;
-
-  /* ---------- The library ---------- */
-  function drawLibrary() {
-    document.documentElement.lang = lang;
-    $$('[data-t]').forEach(el => { el.textContent = tr(el.dataset.t); });
-    $('#count').textContent = tr('games', { n: GAMES.filter(g => !g.add).length });
-    $('#grid').innerHTML = GAMES.map((g, i) => g.add
-      ? `<div class="cover${i === focusIndex ? ' focus' : ''}" style="border:2px dashed var(--line);display:grid;place-items:center;color:var(--muted)"><div style="display:grid;justify-items:center;gap:8px">${PLUS}<span class="t-s" style="text-align:center">${tr('p.add')}</span></div></div>`
-      : `<div class="cover${i === focusIndex ? ' focus' : ''}">
-        <div class="art" style="background: radial-gradient(120% 90% at 70% 10%, ${g.c[0]}, ${g.c[1]} 80%)"></div><div class="shade"></div>
-        <span class="badge t-xs" style="max-width:136px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.src === 'Local' && lang === 'it' ? 'Locale' : g.src || g.con)}</span>
-        <div class="body"><span class="disp title">${g.t}</span>${job && job.con === g.con ? `<span class="state t-xs">${tr('mv.tile', { p: job.p })}</span>` : ''}</div></div>`).join('');
-    $('#job').textContent = job ? tr('mv.job', { p: job.p }) : '';
-    const g = GAMES[focusIndex];
-    $('#pl').innerHTML = (g.add ? P(['a'], 'p.add') : P(['a'], 'p.play') + P(['x'], 'p.details') + P(['menu'], 'p.options')) + P(['y'], 'p.sort') + P(['lt', 'rt'], 'p.filter') + P(['b'], 'p.menu');
-    $('#pr').innerHTML = P(['lb', 'rb'], 'p.sections');
-  }
-
-  /* ---------- Windows ---------- */
-  let sheet = null;
-  function openSheet(html, onPick, o = {}) {
-    $('#sheet').innerHTML = html;
-    $('#dim').classList.add('on'); $('#sheet').classList.add('on');
-    $('#pagePrompts').style.visibility = 'hidden';
-    $('#sheetPrompts').classList.add('on');
-    $('#spl').innerHTML = P(['a'], 'p.select') + P(['b'], 'p.back');
-    $('#spr').innerHTML = '';
-    sheet = { items: $$('#sheet [data-k]'), index: o.index || 0, onPick, back: o.back, typing: o.typing };
-    focusSheet();
-  }
-  function closeSheet() {
-    sheet = null;
-    $('#dim').classList.remove('on'); $('#sheet').classList.remove('on'); $('#sheetPrompts').classList.remove('on');
-    $('#pagePrompts').style.visibility = '';
-  }
-  function focusSheet() { sheet.items.forEach((el, i) => el.classList.toggle('focus', i === sheet.index)); }
-  const H = (t, x) => `<span class="disp t-l">${esc(t)}</span>${x ? `<span class="text t-m">${esc(x)}</span>` : ''}`;
-  const ROWS = rows => `<div class="col">${rows.map(([k, a, b]) => `<button class="row" data-k="${esc(k)}"><span class="t-m">${esc(a)}</span>${b ? `<span class="muted t-s">${esc(b)}</span>` : ''}</button>`).join('')}</div>`;
-  const BTNS = list => `<div class="list t-m">${list.map(([k, t, p]) => `<button class="item${p ? ' primary' : ''}" data-k="${k}">${esc(t)}</button>`).join('')}</div>`;
-
-  // the console's on-screen keyboard (demo 3.10): its pages and keys, its buttons; drawn smaller here
-  const PAGES = { abc: ['1234567890', 'qwertyuiop', "asdfghjkl'", 'zxcvbnm,.-'], sym: ['1234567890', '@#€$%&*()_', '+=/\\:;"!?\'', '<>[]{}~^|`'], acc: ['àáâäãåæ', 'èéêëìíîï', 'òóôöõøùúûü', 'çñßÿ'] };
-  const NEXT = { abc: 'sym', sym: 'acc', acc: 'abc' }, PNAME = { abc: 'abc', sym: '#+=', acc: 'àèé' };
-  function keyboard(title, text, value, done, back, capital) {
-    let page = 'abc', up = !!capital && !value, row = 1, col = 0, rows = [];
-    const draw = () => {
-      rows = PAGES[page].map(r => Array.from(r).map(c => ({ k: 'c', c: up && page !== 'sym' ? c.toLocaleUpperCase() : c })));
-      rows[0].push({ k: 'del', c: '⌫' });
-      rows[3].unshift({ k: 'up', c: '⇧' });
-      rows.push([{ k: 'page', c: PNAME[NEXT[page]] }, { k: 'space', c: tr('space') }, { k: 'ok', c: tr('done') }]);
-      row = Math.min(row, rows.length - 1); col = Math.min(col, rows[row].length - 1);
-      $('#typed').innerHTML = esc(value).replace(/ /g, '&nbsp;') + '<span class="caret"></span>';
-      $('#keys').innerHTML = rows.map((r, y) => `<div class="kr">${r.map((x, z) => `<span class="key ${x.k}${y === row && z === col ? ' focus' : ''}">${esc(x.c)}</span>`).join('')}</div>`).join('');
-    };
-    const put = c => { value += c; up = false; draw(); };
-    openSheet(`${H(title, text)}<div class="field t-m" id="typed"></div><div class="kb t-s" id="keys"></div>`, () => {}, { back });
-    sheet.kbd = a => {
-      const n = rows[row].length;
-      if (a === 'left') col = (col + n - 1) % n; else if (a === 'right') col = (col + 1) % n;
-      else if (a === 'up' || a === 'down') { const x = (col + .5) / n; row = (row + (a === 'down' ? 1 : rows.length - 1)) % rows.length; col = Math.min(rows[row].length - 1, Math.floor(x * rows[row].length)); }
-      else if (a === 'x') value = value.slice(0, -1); else if (a === 'y') { put(' '); return; }
-      else if (a === 'lb' || a === 'rb') page = a === 'rb' ? NEXT[page] : NEXT[NEXT[page]];
-      else if (a === 'lt') up = !up;
-      else if (a === 'menu') { if (value.trim()) done(value.trim()); return; }
-      else if (a === 'b') { if (back) back(); else closeSheet(); return; }
-      else if (a === 'a') {
-        const x = rows[row][col];
-        if (x.k === 'c') { put(x.c); return; }
-        if (x.k === 'del') value = value.slice(0, -1); else if (x.k === 'up') up = !up; else if (x.k === 'page') page = NEXT[page];
-        else if (x.k === 'space') { put(' '); return; }
-        else if (x.k === 'ok') { if (value.trim()) done(value.trim()); return; }
-      }
-      draw();
-    };
-    sheet.typing = c => { if (c === 'del') { value = value.slice(0, -1); draw(); } else put(c); };
-    $('#spl').innerHTML = P(['a'], 'p.type') + P(['x'], 'p.del') + P(['y'], 'space') + P(['lb', 'rb'], 'p.sym') + P(['lt'], 'p.caps') + P(['menu'], 'done') + P(['b'], 'p.back');
-    draw();
-  }
-
-  function addGames(at = 0) {
-    openSheet(H(tr('add.title')) + ROWS([['steam', tr('add.steam'), tr('add.steam.d')], ['disk', tr('add.disk'), tr('add.disk.d')], ['emu', tr('add.emu'), tr('add.emu.d')]]),
-      k => { if (k === 'emu') newName(); else toast(tr('other')); }, { index: at });
-  }
-  function newName(v = '') {
-    keyboard(tr('n.title'), tr('n.text'), v, name => newDisk(name), () => addGames(2), true);
-  }
-  function newDisk(name) {
-    openSheet(H(tr('k.title'), tr('k.text')) + ROWS([['k.int', tr('k.int'), tr('k.free', { n: 71 })], ['k.usb', tr('k.usb'), tr('k.free', { n: 188 })]]),
-      k => newReady(name, k), { back: () => newName(name) });
-  }
-  function newReady(name, disk) {
-    openSheet(`${H(tr('r.title'), tr('r.text'))}<div class="tree t-m"><div>${FOLDER}<span>${tr(disk)} › ${tr('F.base')} › <b>${esc(name)}</b></span></div>
-      <div class="i1">${FOLDER}<b>${tr('F.emus')}</b><span class="muted t-s">${tr('r.emu')}</span></div><div class="i1">${FOLDER}<b>${tr('F.games')}</b><span class="muted t-s">${tr('r.games')}</span></div></div>${BTNS([['ok', tr('close'), 1]])}`,
-      () => closeSheet(), {});
-  }
-
-  function play(g) {
-    if (job && job.con === g.con) { showRun(); return; }
-    if (g.src) { run(g); return; }
-    const c = CONS[g.con];
-    if (!c.emus.length) {
-      openSheet(CHIP + H(tr('m.title', { con: g.con }), tr('m.text', { f: tr('F.emus') })) + BTNS([['ok', tr('close'), 1]]), closeSheet); return;
-    }
-    if (!c.chosen) { choose(g, true); return; }
-    if (!c.asked[c.chosen]) {
-      openSheet(CHIP + H(tr('w.title', { emu: c.chosen }), tr('w.text')) + BTNS([['go', tr('w.go')], ['no', tr('cancel'), 1]]),
-        k => { closeSheet(); if (k === 'go') { c.asked[c.chosen] = true; play(g); } }, { index: 1 }); return;
-    }
-    run(g);
-  }
-  function run(g) {
-    inGame = true; $('#gameTitle').textContent = tr('start', { title: g.t }); $('#game').classList.add('on');
-    const c = g.con && CONS[g.con];
-    if (c && c.wants[c.chosen] && c.opt[c.chosen] !== c.wants[c.chosen]) setTimeout(() => { if (inGame) { leaveGame(); failed(g); } }, 1100);
-  }
-  function failed(g) {
-    const c = CONS[g.con];
-    openSheet(CHIP + H(tr('x.title', { emu: c.chosen }), tr('x.text')) + BTNS([['how', tr('x.how'), 1], ['open', tr('x.open')], ['no', tr('close')]]),
-      k => { if (k === 'how') how(g, () => failed(g)); else { closeSheet(); if (k === 'open') openEmu(g); } });
-  }
-  function choose(g, thenPlay) {
-    const c = CONS[g.con];
-    openSheet(H(tr('c.title', { con: g.con }), tr('c.text')) + ROWS(c.emus.map(e => [e, e])),
-      k => { c.chosen = k; closeSheet(); if (thenPlay) play(g); else toast(tr('c.saved', { title: g.con, emu: k })); }, { index: Math.max(0, c.emus.indexOf(c.chosen)) });
-  }
-  function how(g, back) {
-    const c = CONS[g.con], e = c.chosen || c.emus[0], o = c.opt[e] || '';
-    openSheet(H(tr('h.title', { emu: e }), tr('h.text', { con: g.con })) + ROWS([['alone', tr('h.alone'), tr('h.alone.d')], ['opt', tr('h.opt'), o ? tr('h.opt.now', { o }) : tr('h.opt.d')]]),
-      k => {
-        if (k === 'alone') { c.opt[e] = ''; closeSheet(); toast(tr('o.saved', { emu: e })); }
-        else keyboard(tr('o.title'), tr('o.text'), o, v => { c.opt[e] = v; closeSheet(); toast(tr('o.saved', { emu: e })); }, () => how(g, back));
-      }, { index: o ? 1 : 0, back });
-  }
-  function options(g) {
-    if (g.src) { toast(tr('other')); return; }
-    const c = CONS[g.con], list = [];
-    if (c.emus.length) list.push(['open', tr('o.open')]);
-    if (c.emus.length > 1) list.push(['emu', tr('o.emu')]);
-    if (c.emus.length) list.push(['how', tr('o.how')]);
-    list.push(['move', tr('mv.opt', { con: g.con })], ['fav', tr('o.fav')], ['cover', tr('o.cover')]);
-    openSheet(H(g.t) + ROWS(list), k => {
-      if (k === 'move') moveDisks(g.con, () => options(g)); else if (k === 'open') { closeSheet(); openEmu(g); } else if (k === 'emu') choose(g, false); else if (k === 'how') how(g, () => options(g)); else toast(tr('other'));
-    });
-  }
-  function details(g) {
-    const c = g.con && CONS[g.con];
-    const rows = c ? [['d.con', g.con], ['d.emu', c.chosen || (c.emus.length ? c.emus.join(', ') : tr('d.none'))], ...(c.emus.length ? [['d.how', c.opt[c.chosen] ? tr('h.opt.now', { o: c.opt[c.chosen] }) : tr('h.alone')]] : []), ['d.disk', tr(c.disk)], ['d.last', tr('d.never')]] : [['d.last', tr('d.never')]];
-    openSheet(`${H(g.t)}<div class="facts t-m">${rows.map(([k, v]) => `<span class="k">${tr(k)}</span><span>${esc(v)}</span>`).join('')}</div>${BTNS([['go', tr('p.play'), 1], ['no', tr('close')]])}`,
-      k => { closeSheet(); if (k === 'go') play(g); });
-  }
-  /* ---------- Moving a console ---------- */
-  const DISKS = [{ k: 'k.int', free: 71 }, { k: 'k.sata', free: 1075 }, { k: 'k.usb', free: 188 }, { k: 'k.ro', free: 300, ro: true }];
-  const NAMES = { 'k.sata': '2TB HDD SATA', 'k.ro': 'SSD-WIN' };
-  const dname = k => NAMES[k] || tr(k);
-  const size = gb => gb.toFixed(1).replace('.', lang === 'it' ? ',' : '.') + ' GB';
-  const gamesOf = con => GAMES.filter(g => g.con === con);
-  let job = null, timer = 0;
-  function moveDisks(con, back) {
-    const c = CONS[con];
-    const why = d => d.ro ? tr('mv.ro') : d.free < c.gb ? tr('mv.no', { size: size(c.gb) }) : con === 'FunContainer' && d.k === 'k.sata' ? tr('mv.same') : '';
-    const rows = DISKS.filter(d => d.k !== c.disk).map(d => ({ d, w: why(d) }));
-    rows.sort((a, b) => (a.w !== '') - (b.w !== '') || b.d.free - a.d.free);
-    openSheet(`${H(tr('mv.title', { con }), tr('mv.where', { size: size(c.gb), n: c.emus.length, g: gamesOf(con).length, disk: dname(c.disk) }))}
-      <div class="col">${rows.map(r => `<button class="row${r.w ? ' off' : ''}" data-k="${r.w ? '' : r.d.k}"><span class="t-m">${esc(dname(r.d.k))}</span><span class="muted t-s">${r.w || tr('mv.free', { free: size(r.d.free) })}</span></button>`).join('')}</div>`,
-      k => { if (k) confirmMove(con, k, true, back); }, { back });
-  }
-  function confirmMove(con, to, remove, back, at = 1) {
-    const c = CONS[con], a = { con, disk: dname(to), from: dname(c.disk) };
-    openSheet(`${H(tr('mv.conf', a), tr('mv.conf.t', { size: size(c.gb) }))}
-      <button class="sw" data-k="sw" aria-pressed="${remove}"><span><span class="t-m">${tr('mv.rm')}</span><br><span class="muted t-s">${tr(remove ? 'mv.rm.on' : 'mv.rm.off', a)}</span></span><span class="tg"></span></button>
-      ${BTNS([['go', tr('mv.go'), 1], ['back', tr('p.back')]])}`,
-      k => { if (k === 'sw') confirmMove(con, to, !remove, back, 0); else if (k === 'go') start(con, to, remove); else moveDisks(con, back); }, { back: () => moveDisks(con, back), index: at });
-  }
-  function start(con, to, remove) {
-    job = { con, to, remove, step: 0, p: 0 };
-    clearInterval(timer);
-    timer = setInterval(tick, 130);
-    showRun();
-  }
-  function tick() {
-    if (!job || job.wait) return;
-    job.p += 4;
-    if (job.p >= 100) {
-      job.step++; job.p = 0;
-      if (job.step >= (job.remove ? 3 : 2)) { finish(); return; }
-    }
-    if (sheet && sheet.run) { const b = $('#steps'); if (b) b.innerHTML = steps(); if (sheet.items.length && job.step > 0) showRun(); }
-    drawLibrary();
-  }
-  function steps() {
-    const a = { disk: dname(job.to), from: dname(CONS[job.con].disk) };
-    return [['mv.s1', 0], ['mv.s2', 1], [job.remove ? 'mv.s3' : 'mv.s3k', 2]].map(([k, n]) => {
-      const now = n === job.step, done = n < job.step || (n === 2 && !job.remove);
-      return `<div class="st t-m${!now && !done ? ' wait' : ''}"><span>${done ? '✓ ' : ''}${tr(k, a)}${now ? ' · ' + job.p + '%' : ''}</span>${now ? `<span class="pbar"><i style="width:${job.p}%"></i></span>` : ''}</div>`;
-    }).join('');
-  }
-  function showRun() {
-    openSheet(`${H(tr('mv.title', { con: job.con }))}<div class="steps" id="steps">${steps()}</div>${job.step === 0 ? BTNS([['stop', tr('cancel')]]) : ''}`, ask, { back: () => { if (job.step === 0) ask(); } });
-    sheet.run = true;
-    $('#spl').innerHTML = job.step === 0 ? P(['a'], 'cancel') : '';
-    $('#spr').innerHTML = P(['guide'], 'p.home');
-  }
-  function ask() {
-    job.wait = true;
-    openSheet(`${H(tr('mv.ask'), tr('mv.ask.t', { con: job.con, from: dname(CONS[job.con].disk) }))}${BTNS([['keep', tr('mv.keep'), 1], ['stop', tr('mv.stop')]])}`, k => {
-      if (k === 'keep') { job.wait = false; showRun(); return; }
-      const j = job; clearInterval(timer); job = null; closeSheet(); drawLibrary(); toast(tr('mv.stopped', { con: j.con, from: dname(CONS[j.con].disk) }));
-    }, { back: () => { job.wait = false; showRun(); } });
-  }
-  function finish() {
-    const j = job, c = CONS[j.con], from = dname(c.disk), shown = sheet && sheet.run;
-    clearInterval(timer); job = null;
-    if (j.remove) c.disk = j.to;
-    drawLibrary();
-    const title = tr('mv.done', { con: j.con, disk: dname(j.to) });
-    if (!shown) { toast(title); return; }
-    openSheet(`${H(title, tr(j.remove ? 'mv.done.t' : 'mv.done.k', { from }))}${BTNS([['ok', tr('close'), 1]])}`, closeSheet);
-  }
-  // the USB disk's "Other" folder: its files and size (invented); only: a stick with nothing else
-  const OTHER = { f: 14, gb: 0.9 };
-  let plugOnly = false, copyJob = null, copyTimer = 0;
-  function plugged(only = plugOnly) {
-    plugOnly = only;
-    const cons = only ? [] : Object.keys(CONS).filter(k => CONS[k].disk === 'k.usb'), games = only ? [] : GAMES.filter(g => g.usb);
-    if (only) {
-      openSheet(`${H(tr('pl.only'), tr('pl.only.t', { f: OTHER.f, size: size(OTHER.gb) }))}${BTNS([['copy', tr('pl.copy'), 1], ['later', tr('pl.later')]])}`,
-        k => { if (k === 'copy') runCopy([[ '__other', tr('pl.oth'), '', OTHER.gb ]]); else closeSheet(); });
-      return;
-    }
-    openSheet(`${H(tr('pl.title.o', { n: games.length, c: cons.length }), tr('pl.text'))}${BTNS([['here', tr('pl.here'), 1], ['copy', tr('pl.copy')]])}`,
-      k => { if (k === 'copy') chooseCopy(cons, games, {}); else closeSheet(); });
-  }
-  function chooseCopy(cons, games, off, at = -1) {
-    const rows = [...cons.map(k => [k, k, tr('pl.con', { g: gamesOf(k).length }) + ' · ' + size(CONS[k].gb), CONS[k].gb]), ...games.map(g => [g.t, g.t, size(g.gb), g.gb]),
-      ['__other', tr('pl.oth'), tr('pl.oth.d', { f: OTHER.f, size: size(OTHER.gb) }), OTHER.gb]];
-    const on = rows.filter(r => !off[r[0]]), total = on.reduce((a, r) => a + r[3], 0);
-    openSheet(`${H(tr('pl.ch'), tr('pl.ch.t'))}${rows.map(r => `<button class="sw" data-k="${esc(r[0])}" aria-pressed="${!off[r[0]]}"><span><span class="t-m">${esc(r[1])}</span><br><span class="muted t-s">${r[2]}</span></span><span class="tg"></span></button>`).join('')}
-      ${BTNS([['go', on.length ? tr('pl.go', { n: on.length, size: size(total) }) : tr('pl.none'), 1]])}`,
-      k => { if (k === 'go') { if (on.length) runCopy(on); } else chooseCopy(cons, games, { ...off, [k]: !off[k] }, rows.findIndex(r => r[0] === k)); },
-      { back: () => plugged(false), index: at < 0 ? rows.length : at });
-  }
-  // the copy to the console's disk (in this demo always the internal one: the emulation program reads "Other" there)
-  function runCopy(items) {
-    copyJob = { items, step: 0, p: 0 };
-    clearInterval(copyTimer);
-    copyTimer = setInterval(() => {
-      if (!copyJob) return;
-      copyJob.p += 5;
-      if (copyJob.p >= 100) { copyJob.step++; copyJob.p = 0; if (copyJob.step >= 2) { copyDone(); return; } }
-      if (sheet && sheet.copy) $('#steps').innerHTML = copySteps();
-    }, 120);
-    showCopy();
-  }
-  function copySteps() {
-    const a = { disk: dname('k.int') };
-    return [['cp.s1', 0], ['cp.s2', 1]].map(([k, n]) => {
-      const now = n === copyJob.step, done = n < copyJob.step;
-      return `<div class="st t-m${!now && !done ? ' wait' : ''}"><span>${done ? '✓ ' : ''}${tr(k, a)}${now ? ' · ' + copyJob.p + '%' : ''}</span>${now ? `<span class="pbar"><i style="width:${copyJob.p}%"></i></span>` : ''}</div>`;
-    }).join('');
-  }
-  function showCopy() {
-    const names = copyJob.items.map(r => r[1]).join(', ');
-    openSheet(`${H(tr('cp.title'), esc(names))}<div class="steps" id="steps">${copySteps()}</div>`, () => {}, { back: () => {} });
-    sheet.copy = true; sheet.run = true;
-    $('#spl').innerHTML = '';
-    $('#spr').innerHTML = P(['guide'], 'p.home');
-  }
-  function copyDone() {
-    const shown = sheet && sheet.copy, title = tr('cp.done', { disk: dname('k.int') });
-    clearInterval(copyTimer); copyJob = null;
-    if (!shown) { toast(title); return; }
-    openSheet(`${H(title, tr('cp.done.t'))}${BTNS([['ok', tr('close'), 1]])}`, closeSheet);
-  }
-
-  let inGame = false, inEmu = false, px = 640, py = 300;
-  function leaveGame() { inGame = false; $('#game').classList.remove('on'); drawLibrary(); }
-  function openEmu(g) {
-    const c = CONS[g.con];
-    inEmu = true; px = 640; py = 300; $('#emuName').textContent = c.chosen || c.emus[0]; $('#emuTip').textContent = tr('tip'); $('#emu').classList.add('on'); movePtr();
-  }
-  function movePtr() { $('#ptr').style.left = px + 'px'; $('#ptr').style.top = py + 'px'; }
-  let toastTimer = 0;
-  function toast(t) { $('#toast').textContent = t; $('#toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('on'), 2200); }
-
-  /* ---------- Input ---------- */
-  function act(a) {
-    const d = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[a];
-    if (inEmu) {
-      if (a === 'guide') { inEmu = false; $('#emu').classList.remove('on'); drawLibrary(); }
-      else if (d) { px = Math.min(1250, Math.max(0, px + d[0] * 24)); py = Math.min(690, Math.max(0, py + d[1] * 24)); movePtr(); }
-      return;
-    }
-    if (inGame) { if (a === 'guide') leaveGame(); return; }
-    if (a === 'guide') { if (sheet && (sheet.run || (job && job.wait))) { if (job) job.wait = false; closeSheet(); drawLibrary(); } return; }
-    if (sheet && sheet.kbd) { sheet.kbd(a); return; }
-    if (sheet) {
-      const n = sheet.items.length;
-      if (d) {
-        let i = sheet.index;
-        i = Math.min(n - 1, Math.max(0, i + d[0] + d[1]));
-        sheet.index = i; focusSheet();
-      } else if (a === 'a') sheet.onPick(sheet.items[sheet.index].dataset.k);
-      else if (a === 'b') { if (sheet.back) sheet.back(); else closeSheet(); }
-      return;
-    }
-    const cols = 7, g = GAMES[focusIndex];
-    if (a === 'left') focusIndex = Math.max(0, focusIndex - 1);
-    else if (a === 'right') focusIndex = Math.min(GAMES.length - 1, focusIndex + 1);
-    else if (a === 'up') focusIndex = Math.max(0, focusIndex - cols);
-    else if (a === 'down') focusIndex = Math.min(GAMES.length - 1, focusIndex + cols);
-    else if (a === 'a') { if (g.add) addGames(); else play(g); return; }
-    else if (a === 'x' && !g.add) { details(g); return; }
-    else if (a === 'menu' && !g.add) { options(g); return; }
-    else { toast(tr('other')); return; }
-    drawLibrary();
-  }
-  window.__act = act;                                      // for the automatic check of the demo
-  document.addEventListener('keydown', e => {
-    if (sheet && sheet.typing && e.key.length === 1 && !e.ctrlKey) { e.preventDefault(); sheet.typing(e.key); return; }
-    if (sheet && sheet.typing && e.key === 'Backspace') { e.preventDefault(); sheet.typing('del'); return; }
-    const map = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Enter: 'a', Escape: 'b', Backspace: 'b', m: 'menu', M: 'menu', h: 'guide', H: 'guide', x: 'x', X: 'x' };
-    if (map[e.key]) { e.preventDefault(); act(map[e.key]); }
-  });
-  const BTN = { 0: 'a', 1: 'b', 2: 'x', 3: 'y', 4: 'lb', 5: 'rb', 6: 'lt', 9: 'menu', 16: 'guide' };
-  let prev = {}, repeatAt = 0, lastDir = null;
-  function poll(ts) {
-    const pad = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean)[0] : null;
-    if (pad) {
-      const on = i => !!(pad.buttons[i] && pad.buttons[i].pressed);
-      for (const [i, a] of Object.entries(BTN)) { if (on(i) && !prev[i]) act(a); prev[i] = on(i); }
-      const ax = pad.axes[0] || 0, ay = pad.axes[1] || 0;
-      const dir = on(14) || ax < -0.5 ? 'left' : on(15) || ax > 0.5 ? 'right' : on(12) || ay < -0.5 ? 'up' : on(13) || ay > 0.5 ? 'down' : null;
-      if (dir && ts > repeatAt) { act(dir); repeatAt = ts + (lastDir === dir ? 140 : 360); }
-      lastDir = dir; if (!dir) repeatAt = 0;
-    }
-    requestAnimationFrame(poll);
-  }
-  requestAnimationFrame(poll);
-
-
-  $('#demo-bar').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    if (inEmu) act('guide');
-    if (inGame) leaveGame();
-    if (b.dataset.plug) { if (sheet) closeSheet(); plugged(b.dataset.plug === '2'); b.blur(); return; }
-    if (b.dataset.reset) { clearInterval(timer); job = null; reset(); }
-    else {
-      $$('button', b.closest('.grp')).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-      if (b.dataset.ts) document.documentElement.style.setProperty('--ts', b.dataset.ts);
-      if (b.dataset.lang) lang = b.dataset.lang;
-    }
-    if (sheet) closeSheet();
-    drawLibrary(); b.blur();
-  });
-
   function fit() {
-    const s = Math.min(innerWidth / 1280, (innerHeight - 100) / 720);
+    const s = Math.min(innerWidth / 1280, (innerHeight - 90) / 720);
     stage.style.transform = `scale(${s})`;
     $('#frame').style.width = 1280 * s + 'px'; $('#frame').style.height = 720 * s + 'px';
   }
   addEventListener('resize', fit); fit();
-  const clock = () => { $('#clock').textContent = new Date().toTimeString().slice(0, 5); };
-  clock(); setInterval(clock, 10000);
 
+  /* ---------- Palettes ---------- */
+  const PALETTES = [
+    ['dusk', '#0E1424', '#172036', '#222D4A', '#2E3A5C', '#EEF1F8', '#8F9AB5', '#FF8A5B', '#1E0E06'],
+    ['tide', '#031A1C', '#06292D', '#0A3A3F', '#0F5157', '#E4FFFC', '#7ED9D0', '#2EF2DA', '#00231F'],
+    ['bloom', '#1A1020', '#25182D', '#33223D', '#45304F', '#F7EEF6', '#AE93AE', '#FF7AA8', '#2A0614'],
+    ['ember', '#1C0F0C', '#2A1713', '#3A201A', '#4E2C24', '#FBEDE9', '#C49C93', '#FF6B47', '#2A0A03'],
+    ['espresso', '#1A1310', '#261C17', '#33261F', '#47362C', '#F5ECE4', '#BBA693', '#D9A066', '#2A1707'],
+    ['harbor', '#0D1B2E', '#14263D', '#1D3350', '#2A4566', '#F3EAD8', '#B7AE99', '#E8D3A8', '#142033'],
+    ['forest', '#0E1A14', '#15261D', '#1E3428', '#2B4636', '#ECF5EE', '#95B2A0', '#7BD88F', '#072012'],
+    ['lagoon', '#0A1426', '#101E38', '#182A4B', '#23395F', '#EAF1FF', '#90A4C9', '#4DA3FF', '#03162E'],
+    ['amethyst', '#15121F', '#1F1A2E', '#2A2340', '#3A3155', '#F1EDFA', '#A99FC4', '#B69CFF', '#1B0E3A'],
+    ['crimson', '#170A0E', '#241018', '#321722', '#47202F', '#FCECEF', '#C597A1', '#FF4D6D', '#2B0510'],
+    ['synthwave', '#140B24', '#1F1236', '#2B1A4A', '#3D2563', '#FBEFFF', '#B99DD8', '#FF4FD8', '#2B0326'],
+    ['amber', '#0F0B05', '#1A1409', '#251C0D', '#3A2C14', '#FFE8C2', '#C9AA78', '#FFB000', '#241700'],
+    ['olive', '#14160E', '#1E2116', '#292D1F', '#3A402B', '#F1F3E6', '#ABB092', '#C5D86D', '#1C2306'],
+    ['graphite', '#121212', '#1C1C1C', '#262626', '#383838', '#F2F2F2', '#A6A6A6', '#DADADA', '#121212'],
+    ['daylight', '#EEF0F5', '#FFFFFF', '#E2E6EF', '#C9CFDC', '#121826', '#5A6378', '#2F5BEA', '#FFFFFF'],
+    ['arctic', '#EEF5FA', '#FFFFFF', '#DCE9F3', '#C3D5E4', '#0F1E2B', '#4E6577', '#0A78B8', '#FFFFFF'],
+    ['sand', '#F4EEE3', '#FFFBF4', '#E8DFD0', '#D3C6B1', '#2A2117', '#6A5C49', '#B04A28', '#FFFFFF'],
+    ['latte', '#F3ECE4', '#FFFAF5', '#E6DACD', '#D2C1AF', '#2B1E14', '#6B5746', '#8B5A2B', '#FFFFFF'],
+    ['sakura', '#FBEFF3', '#FFFFFF', '#F3DDE5', '#E3C3CF', '#2A1420', '#76505F', '#C92A62', '#FFFFFF'],
+    ['contrast', '#000000', '#000000', '#161616', '#FFFFFF', '#FFFFFF', '#E0E0E0', '#FFE14D', '#000000'],
+    ['contrast-light', '#FFFFFF', '#FFFFFF', '#EDEDED', '#000000', '#000000', '#262626', '#0038B8', '#FFFFFF'],
+  ];
+  const TOKENS = ['bg', 'surface', 'raised', 'line', 'fg', 'muted', 'accent', 'on-accent'];
+  let palIndex = 0;
+  function setPalette(i) {
+    palIndex = (i + PALETTES.length) % PALETTES.length;
+    TOKENS.forEach((t, k) => stage.style.setProperty('--' + t, PALETTES[palIndex][1 + k]));
+  }
 
-  /* Optional start state: #lang=en&ts=1.4&at=2&open=options|disks|confirm|run|ask|plug|choose */
+  /* ---------- i18n ---------- */
+  const EN = {
+    'opt.move': 'Move to another disk',
+    'move.title': 'Move {title}', 'copy.title': 'Copy {title}', 'move.where': '{size} · now on {disk}', 'move.free': '{free} free', 'move.nospace': 'Not enough space: needs {size}',
+    'move.readonly': 'Read only: Windows was not shut down completely',
+    'move.confirm': 'Move {title} to {disk}', 'move.confirm.text': '{size}. The game can be played again when it is done.',
+    'move.remove': 'Remove the original after the copy is checked', 'move.remove.on': 'The game will be on {to} only.', 'move.remove.off': 'A copy: the game stays on {from} too.',
+    'move.start': 'Start', 'move.back': 'Back',
+    'step.copy': 'Copy to {disk}', 'step.check': 'Check the copy', 'step.remove': 'Remove the original from {disk}', 'step.keep': 'Keep the original on {disk}',
+    'move.done': '{title} is now on {disk}', 'move.done.text': 'Copy checked, original removed.', 'copy.done': '{title} copied to {disk}', 'copy.done.text': 'Copy checked, original kept.',
+    'move.cancelled': 'Cancelled: {title} stays on {disk}, as it was.',
+    'steam.move.title': 'Steam moves its own games', 'steam.move.text': 'Steam\'s storage settings move {title} safely, with its updates and saves. They open now; Guide brings you back.',
+    'steam.move.open': 'Open Steam\'s storage', 'steam.move.demo': '(demo) Steam\'s storage settings open, in Steam\'s console mode',
+    'plug.title': 'USB disk connected: {n} games', 'plug.text': 'Play them from the USB disk, or copy them to the console to play without it.',
+    'plug.here': 'Play from here', 'plug.copy': 'Copy to the console', 'plug.where': 'Copy {n} games ({size}) to which disk?', 'plug.where.text': 'The originals stay on the USB disk.',
+    'plug.choose': 'Which games to copy?', 'plug.choose.text': 'All of them are on: switch off the ones that stay only on the USB disk.',
+    'plug.all': 'All games', 'plug.go': 'Copy {n} games ({size})', 'plug.go.one': 'Copy {title} ({size})', 'plug.go.none': 'Choose at least one game',
+    'plug.where.one': 'Copy {title} ({size}) to which disk?',
+    'plug.col.copy': 'Copy', 'plug.col.remove': 'Remove the original',
+    'plug.choose.text6c': 'Choose the games to copy. “Remove the original” takes it off the USB disk once its copy is checked.',
+    'plug.keep.all': 'The originals stay on the USB disk.', 'plug.remove.one': 'After the check, the original of {title} is removed from the USB disk.',
+    'plug.remove.many': 'After the check, the originals of {n} games are removed from the USB disk.',
+    'plug.readonly': 'Read only: Windows was not shut down completely. The originals stay on the USB disk.',
+    'plug.removed.one': 'Copy checked, the original of {title} removed from the USB disk.', 'plug.removed.many': 'Copies checked, the originals of {count} games removed from the USB disk.',
+    'plug.ro.on': 'Demo: the USB disk is read only', 'plug.ro.off': 'Demo: the USB disk can be written',
+    'plug.copying': 'Copying {title} ({i} of {n})', 'plug.done': '{n} games copied to {disk}', 'oth.name': 'Other', 'oth.size': '{f} files · {size}', 'plug.title.o': 'USB disk connected: {n} games and the folder Other', 'plug.choose.o': 'What to copy?', 'plug.choose.o.text': 'Choose what to copy. “Remove the original” takes it off the USB disk once its copy is checked.', 'plug.all.o': 'Everything', 'plug.go.n': 'Copy {n} ({size})', 'plug.go.none.o': 'Choose at least one', 'only.title': 'USB disk connected: the folder Other', 'only.text': '{f} files, {size}. OwneetOS does not handle the files in this folder by itself.', 'only.later': 'Not now', 'same.title': '{n} files of Other are already on {disk}', 'same.text': 'With the same name: {names}.', 'same.keep': 'Keep both', 'same.keep.text': 'The USB disk’s ones get a new name, for example {example}.', 'same.replace': 'Replace them', 'plug.done.n': '{n} copied to {disk}',
+    'p.cancel': 'Cancel', 'p.toggle': 'Switch',
+    'cancel.ask': 'Stop?', 'cancel.text': 'The partial copy is removed and {title} stays on {disk}, as it was.', 'cancel.keep': 'Keep going', 'cancel.stop': 'Stop',
+    'fail.title': 'The copy of {title} did not work', 'fail.text': 'The original is still on {from}, untouched. {to} may have a problem.',
+    'fail.some': '{ok} of {n} games copied to {to}', 'fail.some.text': '{titles}: the copy did not work.', 'fail.many.text': 'The originals are still on {from}, untouched. {to} may have a problem.',
+    'fail.close': 'Close', 'fail.retry': 'Try again', 'fail.demo': '(demo) The next check fails',
+    'tab.home': 'Home', 'tab.library': 'Library', 'tab.settings': 'Settings',
+    'later.home': 'The home screen was approved in demo 3.6.', 'later.settings': 'Settings have their own demo (step 3.9).',
+    'count': '{n} games', 'count.one': '1 game',
+    'f.all': 'All', 'f.installed': 'Installed', 'f.favorites': 'Favorites', 'f.steam': 'Steam', 'f.local': 'Local',
+    'banner.plugged': 'USB disk connected', 'banner.plugged.text': '{n} games found and added to your Library.',
+    'banner.unplugged': 'USB disk removed', 'banner.unplugged.text': 'Its games come back when you plug it in again.',
+    'choose.title': 'Which file starts {title}?', 'choose.text': 'The console found several. It remembers your choice; Options can change it.',
+    'opt.choose': 'Choose the file to start', 'toast.chosen': '{title} will start with {file}', 'file.top': 'in the game’s folder', 'file.in': 'in {folder}',
+    'sort.recent': 'Recently played', 'sort.name': 'Name', 'sort.time': 'Most played', 'sort.title': 'Sort by',
+    'disk.internal': 'Internal SSD', 'disk.hdd': 'Internal HDD', 'disk.usb': 'USB disk', 'disk.free': '{n} free',
+    'disk.windows': 'Windows disk', 'disk.games': 'Games SSD', 'disk.of': '{free} free of {total}',
+    'disks.title': 'Disks', 'disks.summary': '{n} disks · {free} free', 'p.disks': 'Disks', 'p.close': 'Close',
+    'disk.note.readonly': 'Read only: Windows was not shut down completely. Shut it down from Windows (or turn off Fast Startup) to add games here.',
+    'disk.note.ntfs': 'Windows games on this disk may not work well: move them to a Linux disk.',
+    'src.local': 'Local',
+    'empty.favorites': 'No favorites yet', 'empty.favorites.hint': 'Press Menu on a game and choose “Add to favorites”.',
+    'empty.filter': 'No games here',
+    'played.never': 'Not played yet', 'played.today': 'Played today', 'played.yesterday': 'Played yesterday', 'played.days': 'Played {n} days ago',
+    'time.total': '{h} h {m} min in total', 'time.min': '{m} min in total',
+    'det.source': 'Source', 'det.last': 'Last played', 'det.time': 'Play time', 'det.disk': 'Installed on', 'det.size': 'Size',
+    'p.play': 'Play', 'p.install': 'Install', 'p.details': 'Details', 'p.options': 'Options', 'p.sort': 'Sort', 'p.filter': 'Filter',
+    'p.sections': 'Sections', 'p.home': 'Home', 'p.select': 'Select', 'p.back': 'Back',
+    'opt.play': 'Play', 'opt.install': 'Install', 'opt.details': 'Details', 'opt.fav': 'Add to favorites', 'opt.unfav': 'Remove from favorites',
+    'toast.launch': 'Starting {title}…', 'toast.fav': 'Added to favorites', 'toast.unfav': 'Removed from favorites',
+    'add.tile': 'Add games', 'p.add': 'Add games', 'p.menu': 'Menu', 'toast.quick': '(demo) B opens the quick menu here (demo 3.13)',
+    'add.title': 'Add games', 'add.steam': 'Steam', 'add.steam.sub': 'Buy new games in Steam’s store: the games you own are already in your library',
+    'add.disk': 'From a USB stick or disk', 'add.disk.sub': 'Games copied into a “Games” folder',
+    'disk.title': 'Games on a USB stick or disk',
+    'tree.root': 'USB stick or disk', 'tree.games': 'Games/', 'tree.c.games': 'at the top of the disk',
+    'tree.c.game': 'one folder per game, named after it', 'tree.c.any': 'anything inside, sub-folders too',
+    'tree.c.cover': 'optional: its cover', 'tree.setup': 'setup.exe',
+    'tree.c.setup': 'an installer is fine too',
+    'step.plug': 'Plug the disk into the console: the games appear in the Library by themselves.',
+    'step.find': 'The console finds what to start in each folder. If it is not sure, it asks you once.',
+    'step.install': 'Games with an installer are installed by the console, after you accept their licence.',
+    'step.win': 'Games for Windows work too: nothing else to do.',
+    'steam.title': 'Steam’s store opens here',
+    'steam.text': 'Until the browser app arrives (step 5.1) this is Steam’s own store, used with the controller. A game you buy appears in the Library, ready to install.',
+    'steam.back': 'Home brings you back to the Library, on “Add games”.',
+    'steam.key': 'Demo: press <kbd>H</kbd> (or the Guide button) for Home.',
+  };
+  const IT = {
+    'opt.move': 'Sposta su un altro disco',
+    'move.title': 'Sposta {title}', 'copy.title': 'Copia {title}', 'move.where': '{size} · ora su {disk}', 'move.free': '{free} liberi', 'move.nospace': 'Spazio insufficiente: servono {size}',
+    'move.readonly': 'Sola lettura: Windows non è stato spento del tutto',
+    'move.confirm': 'Sposta {title} su {disk}', 'move.confirm.text': '{size}. Il gioco torna giocabile quando ha finito.',
+    'move.remove': 'Elimina l\'originale dopo aver controllato la copia', 'move.remove.on': 'Il gioco sarà solo su {to}.', 'move.remove.off': 'Una copia: il gioco resta anche su {from}.',
+    'move.start': 'Inizia', 'move.back': 'Indietro',
+    'step.copy': 'Copia su {disk}', 'step.check': 'Controllo della copia', 'step.remove': 'Eliminazione dell\'originale da {disk}', 'step.keep': 'L\'originale resta su {disk}',
+    'move.done': '{title} ora è su {disk}', 'move.done.text': 'Copia controllata, originale eliminato.', 'copy.done': '{title} copiato su {disk}', 'copy.done.text': 'Copia controllata, originale tenuto.',
+    'move.cancelled': 'Annullato: {title} resta su {disk}, com\'era.',
+    'steam.move.title': 'I giochi di Steam li sposta Steam', 'steam.move.text': 'Le impostazioni di archiviazione di Steam spostano {title} in sicurezza, con aggiornamenti e salvataggi. Si aprono ora; Guide ti riporta qui.',
+    'steam.move.open': 'Apri l\'archiviazione di Steam', 'steam.move.demo': '(demo) Si aprono le impostazioni di archiviazione di Steam, nella sua modalità console',
+    'plug.title': 'Disco USB collegato: {n} giochi', 'plug.text': 'Giocali dal disco USB, oppure copiali sulla console per giocarci anche senza.',
+    'plug.here': 'Gioca da qui', 'plug.copy': 'Copia sulla console', 'plug.where': 'Su quale disco copiare {n} giochi ({size})?', 'plug.where.text': 'Gli originali restano sul disco USB.',
+    'plug.choose': 'Quali giochi copiare?', 'plug.choose.text': 'Sono tutti attivi: disattiva quelli che restano solo sul disco USB.',
+    'plug.all': 'Tutti i giochi', 'plug.go': 'Copia {n} giochi ({size})', 'plug.go.one': 'Copia {title} ({size})', 'plug.go.none': 'Scegli almeno un gioco',
+    'plug.where.one': 'Su quale disco copiare {title} ({size})?',
+    'plug.col.copy': 'Copia', 'plug.col.remove': 'Elimina l’originale',
+    'plug.choose.text6c': 'Scegli i giochi da copiare. «Elimina l’originale» lo toglie dal disco USB dopo il controllo della copia.',
+    'plug.keep.all': 'Gli originali restano sul disco USB.', 'plug.remove.one': 'Dopo il controllo, l’originale di {title} viene eliminato dal disco USB.',
+    'plug.remove.many': 'Dopo il controllo, gli originali di {n} giochi vengono eliminati dal disco USB.',
+    'plug.readonly': 'Sola lettura: Windows non è stato spento del tutto. Gli originali restano sul disco USB.',
+    'plug.removed.one': 'Copia controllata, l’originale di {title} eliminato dal disco USB.', 'plug.removed.many': 'Copie controllate, gli originali di {count} giochi eliminati dal disco USB.',
+    'plug.ro.on': 'Demo: il disco USB è in sola lettura', 'plug.ro.off': 'Demo: il disco USB è scrivibile',
+    'plug.copying': 'Copia di {title} ({i} di {n})', 'plug.done': '{n} giochi copiati su {disk}', 'oth.name': 'Altro', 'oth.size': '{f} file · {size}', 'plug.title.o': 'Disco USB collegato: {n} giochi e la cartella Altro', 'plug.choose.o': 'Che cosa copiare?', 'plug.choose.o.text': 'Scegli che cosa copiare. «Elimina l’originale» lo toglie dal disco USB dopo il controllo della copia.', 'plug.all.o': 'Tutto', 'plug.go.n': 'Copia {n} ({size})', 'plug.go.none.o': 'Scegli almeno una voce', 'only.title': 'Disco USB collegato: la cartella Altro', 'only.text': '{f} file, {size}. OwneetOS non gestisce da solo i file di questa cartella.', 'only.later': 'Non ora', 'same.title': '{n} file di Altro ci sono già su {disk}', 'same.text': 'Con lo stesso nome: {names}.', 'same.keep': 'Tieni entrambi', 'same.keep.text': 'Quelli del disco USB prendono un nome nuovo, per esempio {example}.', 'same.replace': 'Sostituiscili', 'plug.done.n': '{n} copiati su {disk}',
+    'p.cancel': 'Annulla', 'p.toggle': 'Attiva',
+    'cancel.ask': 'Interrompere?', 'cancel.text': 'La copia parziale viene eliminata e {title} resta su {disk}, com\'era.', 'cancel.keep': 'Continua', 'cancel.stop': 'Interrompi',
+    'fail.title': 'La copia di {title} non è riuscita', 'fail.text': 'L\'originale è ancora su {from}, intatto. {to} potrebbe avere un problema.',
+    'fail.some': '{ok} giochi su {n} copiati su {to}', 'fail.some.text': '{titles}: la copia non è riuscita.', 'fail.many.text': 'Gli originali sono ancora su {from}, intatti. {to} potrebbe avere un problema.',
+    'fail.close': 'Chiudi', 'fail.retry': 'Riprova', 'fail.demo': '(demo) Il prossimo controllo fallisce',
+    'tab.home': 'Home', 'tab.library': 'Libreria', 'tab.settings': 'Impostazioni',
+    'later.home': 'La schermata Home è stata approvata nella demo 3.6.', 'later.settings': 'Le impostazioni hanno la loro demo (step 3.9).',
+    'count': '{n} giochi', 'count.one': '1 gioco',
+    'f.all': 'Tutti', 'f.installed': 'Installati', 'f.favorites': 'Preferiti', 'f.steam': 'Steam', 'f.local': 'Locali',
+    'banner.plugged': 'Disco USB collegato', 'banner.plugged.text': '{n} giochi trovati e aggiunti alla tua Libreria.',
+    'banner.unplugged': 'Disco USB scollegato', 'banner.unplugged.text': 'I suoi giochi tornano quando lo ricolleghi.',
+    'choose.title': 'Quale file avvia {title}?', 'choose.text': 'La console ne ha trovati diversi. Ricorda la tua scelta; puoi cambiarla dalle Opzioni.',
+    'opt.choose': 'Scegli il file da avviare', 'toast.chosen': '{title} partirà con {file}', 'file.top': 'nella cartella del gioco', 'file.in': 'in {folder}',
+    'sort.recent': 'Giocati di recente', 'sort.name': 'Nome', 'sort.time': 'Più giocati', 'sort.title': 'Ordina per',
+    'disk.internal': 'SSD interno', 'disk.hdd': 'HDD interno', 'disk.usb': 'Disco USB', 'disk.free': '{n} liberi',
+    'disk.windows': 'Disco di Windows', 'disk.games': 'SSD giochi', 'disk.of': '{free} liberi su {total}',
+    'disks.title': 'Dischi', 'disks.summary': '{n} dischi · {free} liberi', 'p.disks': 'Dischi', 'p.close': 'Chiudi',
+    'disk.note.readonly': 'Sola lettura: Windows non è stato spento del tutto. Spegnilo da Windows (o disattiva l’avvio rapido) per aggiungere giochi qui.',
+    'disk.note.ntfs': 'I giochi Windows su questo disco potrebbero non funzionare bene: spostali su un disco Linux.',
+    'src.local': 'Locale',
+    'empty.favorites': 'Ancora nessun preferito', 'empty.favorites.hint': 'Premi Menu su un gioco e scegli “Aggiungi ai preferiti”.',
+    'empty.filter': 'Nessun gioco qui',
+    'played.never': 'Mai giocato', 'played.today': 'Giocato oggi', 'played.yesterday': 'Giocato ieri', 'played.days': 'Giocato {n} giorni fa',
+    'time.total': '{h} h {m} min in totale', 'time.min': '{m} min in totale',
+    'det.source': 'Origine', 'det.last': 'Ultima partita', 'det.time': 'Tempo di gioco', 'det.disk': 'Installato su', 'det.size': 'Dimensione',
+    'p.play': 'Gioca', 'p.install': 'Installa', 'p.details': 'Dettagli', 'p.options': 'Opzioni', 'p.sort': 'Ordina', 'p.filter': 'Filtro',
+    'p.sections': 'Sezioni', 'p.home': 'Home', 'p.select': 'Seleziona', 'p.back': 'Indietro',
+    'opt.play': 'Gioca', 'opt.install': 'Installa', 'opt.details': 'Dettagli', 'opt.fav': 'Aggiungi ai preferiti', 'opt.unfav': 'Togli dai preferiti',
+    'toast.launch': 'Avvio di {title}…', 'toast.fav': 'Aggiunto ai preferiti', 'toast.unfav': 'Tolto dai preferiti',
+    'add.tile': 'Aggiungi giochi', 'p.add': 'Aggiungi giochi', 'p.menu': 'Menu', 'toast.quick': '(demo) Qui B apre il menu rapido (demo 3.13)',
+    'add.title': 'Aggiungi giochi', 'add.steam': 'Steam', 'add.steam.sub': 'Compra nuovi giochi nel negozio di Steam: quelli che possiedi sono già nella tua libreria',
+    'add.disk': 'Da chiavetta USB o disco', 'add.disk.sub': 'Giochi copiati in una cartella “Giochi”',
+    'disk.title': 'Giochi su chiavetta USB o disco',
+    'tree.root': 'Chiavetta USB o disco', 'tree.games': 'Giochi/  (o Games/)', 'tree.c.games': 'nella radice del disco',
+    'tree.c.game': 'una cartella per gioco, col suo nome', 'tree.c.any': 'qualsiasi contenuto, anche sottocartelle',
+    'tree.c.cover': 'facoltativa: la copertina', 'tree.setup': 'setup.exe',
+    'tree.c.setup': 'va bene anche un installer',
+    'step.plug': 'Collega il disco alla console: i giochi compaiono da soli nella Libreria.',
+    'step.find': 'In ogni cartella la console trova da sola cosa avviare. Se non è sicura, te lo chiede una volta.',
+    'step.install': 'I giochi con un installer li installa la console, dopo che hai accettato la loro licenza.',
+    'step.win': 'Funzionano anche i giochi per Windows: non devi fare altro.',
+    'steam.title': 'Qui si apre il negozio di Steam',
+    'steam.text': 'Finché non arriva l’app del browser (step 5.1) è il negozio di Steam stesso, usato col controller. Un gioco che compri compare nella Libreria, pronto da installare.',
+    'steam.back': 'Home ti riporta alla Libreria, su “Aggiungi giochi”.',
+    'steam.key': 'Demo: premi <kbd>H</kbd> (o il tasto Guide) per Home.',
+  };
+  let lang = 'en';
+  const tr = (k, args = {}) => ((lang === 'it' ? IT[k] : null) || EN[k] || k).replace(/\{(\w+)\}/g, (_, a) => args[a] ?? '');
+
+  /* ---------- Glyphs ---------- */
+  let glyphSetting = 'auto', padKind = 'xbox';
+  const circle = inner => `<svg class="g" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11.5" fill="none" stroke="currentColor" stroke-width="1.8"/>${inner}</svg>`;
+  const letter = l => circle(`<text x="13" y="17.6" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="600" font-size="13" fill="currentColor">${l}</text>`);
+  const pill = (t, w) => `<svg class="g" viewBox="0 0 ${w} 26"><rect x="1" y="1" width="${w - 2}" height="24" rx="7" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="${w / 2}" y="17.4" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="600" font-size="11.5" fill="currentColor">${t}</text></svg>`;
+  const S = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  const home = circle(`<path d="M8 13.2 13 8.8l5 4.4M9.6 12v5.4h6.8V12" ${S}/>`);
+  const GLYPHS = {
+    xbox: { a: letter('A'), b: letter('B'), x: letter('X'), y: letter('Y'), lb: pill('LB', 34), rb: pill('RB', 34), lt: pill('LT', 32), rt: pill('RT', 32),
+            menu: circle(`<path d="M8.5 10h9M8.5 13h9M8.5 16h9" ${S}/>`), guide: home },
+    ps: { a: circle(`<path d="M9.2 9.2l7.6 7.6M16.8 9.2l-7.6 7.6" ${S}/>`), b: circle(`<circle cx="13" cy="13" r="4.6" ${S}/>`),
+          x: circle(`<rect x="8.8" y="8.8" width="8.4" height="8.4" rx="1" ${S}/>`), y: circle(`<path d="M13 8.4l4.8 8.2H8.2z" ${S}/>`),
+          lb: pill('L1', 30), rb: pill('R1', 30), lt: pill('L2', 30), rt: pill('R2', 30), menu: pill('OPTIONS', 62), guide: home },
+    nintendo: { a: letter('A'), b: letter('B'), x: letter('X'), y: letter('Y'), lb: pill('L', 28), rb: pill('R', 28), lt: pill('ZL', 32), rt: pill('ZR', 32),
+                menu: circle(`<path d="M13 8.5v9M8.5 13h9" ${S}/>`), guide: home },
+  };
+  const glyphHTML = b => GLYPHS[glyphSetting === 'auto' ? padKind : glyphSetting][b];
+  const P = (btns, label) => `<span class="prompt">${btns.map(glyphHTML).join('')}<span>${label}</span></span>`;
+  const ICON = n => `<svg viewBox="0 0 24 24" ${S}>${{
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    store: '<path d="M4 9h16l-1.2 10a1 1 0 0 1-1 .9H6.2a1 1 0 0 1-1-.9z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/>',
+    usb: '<path d="M9 3h6v6H9zM7 9h10v8a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4z"/><path d="M11 5.5v1M13 5.5v1"/>' }[n]}</svg>`;
+  const HEART = '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>';
+
+  /* ---------- Sounds (Web Audio, one per press) ---------- */
+  let soundOn = true, ctx = null;
+  const SOUNDS = { move: 'nav-move', edge: 'nav-edge', confirm: 'nav-confirm', back: 'nav-confirm', section: 'nav-section',
+    tab: 'nav-confirm', 'sheet-open': 'sheet-open', 'sheet-close': 'sheet-close', launch: 'game-launch', notify: 'notify', error: 'error' };
+  const buffers = {};
+  function startAudio() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    if (!window.OWNEET_SOUNDS) return;
+    ctx = new AudioContext();
+    for (const [kind, file] of Object.entries(SOUNDS)) {
+      const url = window.OWNEET_SOUNDS[file];
+      if (!url) continue;
+      const bytes = Uint8Array.from(atob(url.split(',')[1]), c => c.charCodeAt(0));
+      ctx.decodeAudioData(bytes.buffer).then(b => { buffers[kind] = b; });
+    }
+  }
+  addEventListener('keydown', startAudio, true);
+  addEventListener('pointerdown', startAudio, true);
+  function play(kind) {
+    if (!soundOn || !ctx || !buffers[kind]) return;
+    const src = ctx.createBufferSource(); src.buffer = buffers[kind]; src.connect(ctx.destination); src.start();
+  }
+  let pendingConfirm = false;
+  function feedback(kind) {
+    if (kind === 'confirm') { pendingConfirm = true; queueMicrotask(() => { if (pendingConfirm) { pendingConfirm = false; play('confirm'); } }); return; }
+    pendingConfirm = false; play(kind);
+  }
+
+  /* ---------- Data (invented) ---------- */
+  const N = ['Nebula Drift', 'Moss Garden', 'SuperTuxKart', 'Ember Run', 'Harbor Lights', '0 A.D.', 'Velvet Road', 'Copper Coast',
+    'Quiet Orbit', 'Saltwind', 'Pixel Quest', 'Tiny Tactics', 'Glass Canyon', 'Paper Comets',
+    'Northbound', 'Rust & Rain', 'Hollow Pines', 'Signal Lost', 'Bright Harbour', 'Clockwork Bay', 'Lumen', 'Oak & Iron',
+    'Sky Ferry', 'Tidebreak', 'Wildflower', 'Zephyr Run', 'Night Market', 'Coral Line'];
+  // The USB disk's Games folder: one folder per game, its name as the user wrote it, and the files
+  // the console can start in it (name, sub-folder); a cover.jpg in Starfall's folder
+  const ON_DISK = [
+    { title: 'Beneath a steel sky', files: [['start.sh', '']] },
+    { title: 'Cayne', files: [['start.sh', '']] },
+    { title: 'Lantern Keep', files: [['lantern.x86_64', 'bin'], ['launcher.sh', ''], ['editor.x86_64', 'tools']] },
+    { title: 'Starfall', cover: true, files: [['Starfall.AppImage', '']] },
+  ];
+  const hue = t => { let h = 2166136261; for (const ch of t) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h % 360; };
+  const GAMES = N.map((title, i) => {
+    const local = ['SuperTuxKart', '0 A.D.', 'Pixel Quest', 'Lumen', 'Wildflower', 'Glass Canyon', 'Night Market'].includes(title);
+    const played = i % 3 !== 2;
+    return { id: 'g' + i, title, h: hue(title), src: local ? 'local' : 'Steam', fav: i % 7 === 0,
+             last: played ? (i % 11) : -1, total: played ? (i * 97) % 2400 : 0, disk: i % 3 === 0 ? 'internal' : 'hdd', size: 2 + (i * 7) % 60 };
+  }).concat(ON_DISK.map((d, i) => ({ id: 'd' + i, title: d.title, h: hue(d.title), src: 'local', fav: false, cover: !!d.cover,
+    last: i === 0 ? 1 : -1, total: i === 0 ? 42 : 0, disk: 'ssd', size: [0.15, 3.9, 1.2, 0.8][i], files: d.files, choice: null })));
+  // Disks found by the system: the console's own disk, and the USB disk while it is plugged in
+  const ALL_DISKS = [
+    { key: 'internal', free: 18, total: 96 },
+    { key: 'hdd', free: 1420, total: 2000 },
+    { key: 'ssd', name: 'SSD-256GB-D', free: 229, total: 256 },
+    { key: 'stick', name: 'USB-STICK-16GB', free: 3, total: 16 },
+    { key: 'windows', free: 310, total: 1000, ro: true, notes: ['disk.note.readonly'] },
+  ];
+  // 5.0.1a: the USB disk's folder "Other" (one more row of the list, never a game of the library); on the console's
+  // disks, the names of the files already in their own "Other" (invented: the internal disk has two of the stick's)
+  const OTHER = { id: 'other', other: true, files: 14, size: 0.9, disk: 'ssd', names: ['firmware.bin', 'boot.rom', 'readme.txt'] };
+  const OTHER_THERE = { internal: ['firmware.bin', 'boot.rom'] };
+  let onlyOther = false;          // (demo, O) a stick with nothing but an "Other" folder
+  let diskOn = true;
+  const disks = () => ALL_DISKS.filter(d => d.key !== 'ssd' || diskOn);
+  const diskName = d => d.name || tr('disk.' + d.key);
+  const gb = n => n >= 1000 ? (n / 1000).toLocaleString(lang, { maximumFractionDigits: 1 }) + ' TB' : n + ' GB';
+  const FILTERS = ['all', 'installed', 'favorites', 'steam', 'local'];
+  const SORTS = ['recent', 'name', 'time'];
+  let filter = 'all', sort = 'recent', section = 'library';
+
+  const srcName = g => g.src === 'local' ? tr('src.local') : g.src;
+  const lastPlayed = g => g.last < 0 ? tr('played.never') : g.last === 0 ? tr('played.today') : g.last === 1 ? tr('played.yesterday') : tr('played.days', { n: g.last });
+  const totalTime = g => g.total < 60 ? tr('time.min', { m: g.total }) : tr('time.total', { h: Math.floor(g.total / 60), m: g.total % 60 });
+  // a game on the USB disk is there only while the disk is plugged in
+  const present = g => g.disk !== 'ssd' || diskOn;
+  const matches = (g, f) => present(g) && (f === 'all' || f === 'installed' || (f === 'favorites' && g.fav)
+    || (f === 'steam' && g.src === 'Steam') || (f === 'local' && g.src === 'local'));
+  function shown() {
+    const list = GAMES.filter(g => matches(g, filter));
+    const byName = (a, b) => a.title.localeCompare(b.title);
+    if (sort === 'name') list.sort(byName);
+    else if (sort === 'time') list.sort((a, b) => b.total - a.total || byName(a, b));
+    else list.sort((a, b) => (a.last < 0) - (b.last < 0) || a.last - b.last || byName(a, b));
+    return list;
+  }
+
+  /* ---------- Rendering ---------- */
+  function renderHead() {
+    const list = shown();
+    $('#count').textContent = list.length === 1 ? tr('count.one') : tr('count', { n: list.length });
+    $('#filters').innerHTML = glyphHTML('lt') + FILTERS.map(f => `<span class="chip" aria-pressed="${f === filter}">${tr('f.' + f)} ${GAMES.filter(g => matches(g, f)).length}</span>`).join('') + glyphHTML('rt') +
+      `<span class="sortnote">${glyphHTML('y')}<span>${tr('sort.' + sort)}</span></span>`;
+    // Up to two disks are shown; with more, one summary. Either way it opens the list of disks.
+    const found = disks();
+    const bar = d => `<span class="bar"><i style="width:${Math.round(100 - d.free / d.total * 100)}%"></i></span>`;
+    if (found.length <= 2) {
+      $('#disks').innerHTML = found.map(d => `<div class="disk"><span>${diskName(d)} · ${tr('disk.free', { n: gb(d.free) })}</span>${bar(d)}</div>`).join('');
+    } else {
+      const free = found.reduce((s, d) => s + d.free, 0), total = found.reduce((s, d) => s + d.total, 0);
+      $('#disks').innerHTML = `<div class="summary"><span>${tr('disks.summary', { n: found.length, free: gb(free) })}</span>${bar({ free, total })}</div>`;
+    }
+  }
+  function renderGrid(keepId) {
+    const list = shown();
+    const add = filter === 'favorites' ? '' : `<button class="cover add" data-f data-add><span class="plus">${ICON('plus')}</span><span class="t-m">${tr('add.tile')}</span></button>`;
+    $('#grid').innerHTML = list.length || add ? list.map(g => `<button class="cover${g.cover ? ' photo' : ''}" data-f data-game="${g.id}" style="--h:${g.h}">
+        <span class="src t-xs">${srcName(g)}</span>${g.fav ? `<span class="fav">${HEART}</span>` : ''}
+        <span class="ttl t-m">${g.title}</span>${disks().length > 1 ? `<span class="where t-xs">${diskName(ALL_DISKS.find(d => d.key === g.disk))}</span>` : ''}</button>`).join('') + add
+      : `<div class="empty" style="grid-column: 1 / -1; padding-top: 120px"><span class="disp t-l">${tr('empty.favorites')}</span><span class="t-m">${tr('empty.favorites.hint')}</span></div>`;
+    if (focused && focused.hasAttribute('data-disks')) return;   // the selection stays on the disks
+    const keep = keepId && $(`#grid [data-game="${keepId}"]`);
+    focus(keep || $('#grid [data-f]'), true);
+    if (!keep) $('#grid-wrap').scrollTop = 0;
+  }
+  function renderAll() {
+    $$('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
+    $$('[data-glyph]').forEach(el => { el.innerHTML = glyphHTML(el.dataset.glyph); });
+    renderHead(); renderGrid(focused && focused.dataset.game); renderPrompts();
+  }
+  const game = id => GAMES.find(g => g.id === id);
+  function renderPrompts() {
+    const g = focused && game(focused.dataset.game);
+    const page = [P(['y'], tr('p.sort')), P(['lt', 'rt'], tr('p.filter')), P(['b'], tr('p.menu'))];
+    const left = section !== 'library' ? [] : focused && focused.hasAttribute('data-disks') ? [P(['a'], tr('p.disks')), ...page]
+      : focused && focused.hasAttribute('data-add') ? [P(['a'], tr('p.add')), ...page]
+      : [...(g ? [P(['a'], tr('p.play')), P(['x'], tr('p.details')), P(['menu'], tr('p.options'))] : []), ...page];
+    $('#prompts').innerHTML = `<div class="set">${left.join('')}</div><div class="set">${P(['lb', 'rb'], tr('p.sections'))}${P(['guide'], tr('p.home'))}</div>`;
+  }
+
+  /* ---------- Focus and navigation (one group: the grid; rows and columns) ---------- */
+  let focused = null;
+  function focus(el, silent) {
+    if (focused) focused.classList.remove('focus');
+    focused = el || null;
+    if (!el) { renderPrompts(); return; }
+    el.classList.add('focus');
+    // the grid scrolls to follow the selection (at once with "Reduce motion")
+    el.scrollIntoView({ block: 'nearest', behavior: getComputedStyle(document.documentElement).getPropertyValue('--motion').trim() === '0' ? 'auto' : 'smooth' });
+    if (!silent) feedback('move');
+    if (!sheetOpen) renderPrompts();
+  }
+  const overlap = (a0, a1, b0, b1) => Math.max(0, Math.min(a1, b1) - Math.max(a0, b0));
+  function best(items, from, dir, aligned) {
+    const a = from.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+    let pick = null, score = Infinity;
+    for (const el of items) {
+      if (el === from) continue;
+      const b = el.getBoundingClientRect(), dx = b.left + b.width / 2 - ax, dy = b.top + b.height / 2 - ay;
+      if (!(dir === 'left' ? dx < -4 : dir === 'right' ? dx > 4 : dir === 'up' ? dy < -4 : dy > 4)) continue;
+      const horiz = dir === 'left' || dir === 'right';
+      if (aligned && (horiz ? overlap(a.top, a.bottom, b.top, b.bottom) : overlap(a.left, a.right, b.left, b.right)) < 4) continue;
+      const s = horiz ? Math.abs(dx) + 2.5 * Math.abs(dy) : Math.abs(dy) + 2.5 * Math.abs(dx);
+      if (s < score) { score = s; pick = el; }
+    }
+    return pick;
+  }
+  function move(dir) {
+    if (sheetOpen) { const n = best($$('#sheet [data-f]'), focused, dir); n ? focus(n) : feedback('edge'); return; }
+    if (section !== 'library' || !focused) { feedback('edge'); return; }
+    if (focused.hasAttribute('data-disks')) {
+      if (dir !== 'down') { feedback('edge'); return; }
+      const back = lastInGrid && document.contains(lastInGrid) ? lastInGrid : $('#grid [data-f]');
+      back ? focus(back) : feedback('edge');
+      return;
+    }
+    const n = best($$('#grid [data-f]'), focused, dir, true);
+    if (n) focus(n);
+    else if (dir === 'up') { lastInGrid = focused; focus($('#disks')); }   // from the first row
+    else feedback('edge');
+  }
+  let lastInGrid = null;
+  // Right stick: about three rows at a time
+  function scroll(step) {
+    if (sheetOpen || section !== 'library' || !focused) { feedback('edge'); return; }
+    const items = $$('#grid [data-f]'), i = items.indexOf(focused);
+    const target = Math.max(0, Math.min(items.length - 1, i + step * 7 * 3));
+    target === i ? feedback('edge') : focus(items[target]);
+  }
+
+  /* ---------- Windows ---------- */
+  let sheetOpen = false, sheetReturn = null, sheetAccept = null, sheetBack = null;
+  function openSheet(html, prompts, onAccept, defaultSel, onBack, quiet) {
+    if (!sheetOpen) sheetReturn = focused;       // a window opened from another keeps where to go back
+    sheetOpen = true; sheetAccept = onAccept; sheetBack = onBack || null;
+    $('#sheet').innerHTML = html;
+    $('#sheet-prompts').innerHTML = `<div class="set">${prompts.join('')}</div><div class="set">${P(['guide'], tr('p.home'))}</div>`;
+    $('#overlay').classList.add('open'); stage.classList.add('has-sheet');
+    if (!quiet) feedback('sheet-open');
+    focus((defaultSel && $(defaultSel)) || $('#sheet [data-default]') || $('#sheet [data-f]'), true);
+  }
+  function closeSheet(sound = true) {
+    if (!sheetOpen) return;
+    sheetOpen = false; $('#overlay').classList.remove('open'); stage.classList.remove('has-sheet');
+    if (sound) feedback('sheet-close');
+    focus(sheetReturn && document.contains(sheetReturn) ? sheetReturn : $('#grid [data-f]'), true);
+  }
+  function detailsSheet(g) {
+    const facts = [['det.source', srcName(g)], ['det.last', lastPlayed(g)], ['det.time', g.last < 0 ? '—' : totalTime(g)],
+      ['det.disk', diskName(ALL_DISKS.find(d => d.key === g.disk))],
+      ['det.size', g.size.toLocaleString(lang, { maximumFractionDigits: 2 }) + ' GB']];
+    openSheet(`<span class="disp t-l">${g.title}</span><div class="facts t-s">${facts.map(([k, v]) => `<span>${tr(k)}</span><span>${v}</span>`).join('')}</div>
+      <div class="list t-m"><button class="item primary" data-f>${tr('opt.play')}</button></div>`,
+      [P(['a'], tr('p.play')), P(['b'], tr('p.back'))], () => { closeSheet(false); start(g); });
+  }
+  function optionsSheet(g) {
+    openSheet(`<span class="disp t-l">${g.title}</span><div class="list t-m">
+      <button class="item primary" data-f data-sheet="play">${tr('opt.play')}</button>
+      <button class="item" data-f data-sheet="details">${tr('opt.details')}</button>
+      <button class="item" data-f data-sheet="fav">${tr(g.fav ? 'opt.unfav' : 'opt.fav')}</button>
+      ${g.files && g.files.length > 1 ? `<button class="item" data-f data-sheet="choose">${tr('opt.choose')}</button>` : ''}
+      <button class="item" data-f data-sheet="move">${tr('opt.move')}</button></div>`,
+      [P(['a'], tr('p.select')), P(['b'], tr('p.back'))], el => {
+        const what = el.dataset.sheet;
+        if (what === 'play') { closeSheet(false); start(g); }
+        else if (what === 'details') { closeSheet(false); detailsSheet(g); }
+        else if (what === 'choose') { closeSheet(false); chooseSheet(g, false); }
+        else if (what === 'move') { closeSheet(false); g.src === 'Steam' ? steamMoveSheet(g) : moveSheet(g); }
+        else { g.fav = !g.fav; closeSheet(); toast(tr(g.fav ? 'toast.fav' : 'toast.unfav')); renderHead(); renderGrid(g.id); }
+      });
+  }
+  function disksSheet() {
+    openSheet(`<span class="disp t-l">${tr('disks.title')}</span><div class="disk-list">${disks().map(d => `<div class="disk-row">
+        <div class="name t-m"><span>${diskName(d)}</span><span class="muted t-s">${tr('disk.of', { free: gb(d.free), total: gb(d.total) })}</span></div>
+        <span class="bar"><i style="width:${Math.round(100 - d.free / d.total * 100)}%"></i></span>
+        ${(d.notes || []).map(n => `<span class="note t-xs">${tr(n)}</span>`).join('')}</div>`).join('')}</div>
+      <div class="list t-m"><button class="item primary" data-f>${tr('p.close')}</button></div>`,
+      [P(['a'], tr('p.close')), P(['b'], tr('p.back'))], () => closeSheet());
+  }
+  function sortSheet() {
+    openSheet(`<span class="disp t-l">${tr('sort.title')}</span><div class="list t-m">${SORTS.map(s =>
+      `<button class="item${s === sort ? ' primary' : ''}" data-f data-sort="${s}">${tr('sort.' + s)}</button>`).join('')}</div>`,
+      [P(['a'], tr('p.select')), P(['b'], tr('p.back'))], el => {
+        sort = el.dataset.sort; const keep = sheetReturn && sheetReturn.dataset.game;
+        closeSheet(); renderHead(); renderGrid(keep);
+      }, `#sheet [data-sort="${sort}"]`);
+  }
+
+  // Add games: where the games come from (for now Steam, and games on a disk)
+  function addSheet(sel, quiet) {
+    openSheet(`<span class="disp t-l">${tr('add.title')}</span><div class="choices">
+        <button class="choice" data-f data-src="steam">${ICON('store')}<span class="t-m">${tr('add.steam')}</span><span class="sub t-xs">${tr('add.steam.sub')}</span></button>
+        <button class="choice" data-f data-src="disk">${ICON('usb')}<span class="t-m">${tr('add.disk')}</span><span class="sub t-xs">${tr('add.disk.sub')}</span></button></div>`,
+      [P(['a'], tr('p.select')), P(['b'], tr('p.back'))], el => {
+        if (el.dataset.src === 'steam') { closeSheet(false); openSteam(); }
+        else diskGuide();
+      }, sel || '#sheet [data-src="steam"]', null, quiet);
+  }
+  // Read only: how to put games on a disk (B goes back to the choice)
+  function diskGuide() {
+    const row = (depth, name, kind, cmt) => `<div class="row"><span class="name ${kind}">${'   '.repeat(depth)}${name}</span><span class="cmt t-xs">${cmt ? '← ' + tr(cmt) : ''}</span></div>`;
+    openSheet(`<span class="disp t-l">${tr('disk.title')}</span><div class="guide">
+        <div class="tree t-s">${[
+          row(0, tr('tree.root'), 'dir'),
+          row(1, tr('tree.games'), 'dir', 'tree.c.games'),
+          row(2, 'Celeste/', 'dir', 'tree.c.game'),
+          row(3, 'bin/ …  Celeste', 'file', 'tree.c.any'),
+          row(3, 'cover.jpg', 'file', 'tree.c.cover'),
+          row(2, 'Stardew Valley/', 'dir'),
+          row(3, tr('tree.setup'), 'file', 'tree.c.setup')].join('')}</div>
+        <ul class="steps t-s">${['step.plug', 'step.find', 'step.install', 'step.win'].map(k => `<li>${tr(k)}</li>`).join('')}</ul>
+        </div><div class="list t-m"><button class="item primary" data-f>${tr('p.back')}</button></div>`,
+      [P(['a', 'b'], tr('p.back'))], () => backToAdd(), null, () => backToAdd());
+  }
+  function backToAdd() { feedback('sheet-close'); addSheet('#sheet [data-src="disk"]', true); }
+  // Steam's own interface takes the screen; Guide (Home) brings back the library on "Add games"
+  let steamOpen = false;
+  function openSteam() {
+    steamOpen = true; feedback('launch');
+    $('#steam-sim').innerHTML = `<span class="disp t-l">${tr('steam.title')}</span><span>${tr('steam.text')}</span>
+      <span class="note t-s">${tr('steam.back')}</span><span class="note t-s">${tr('steam.key')}</span>`;
+    $('#steam-sim').classList.add('open');
+  }
+  function guide() {
+    if (!steamOpen) { feedback('edge'); return; }
+    steamOpen = false; $('#steam-sim').classList.remove('open');
+    feedback('launch');
+    focus($('#grid [data-add]') || $('#grid [data-f]'), true);
+  }
+
+  /* ---------- Actions ---------- */
+  let toastTimer;
+  function toast(text) { const t = $('#toast'); t.textContent = text; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1600); }
+  function start(g) {
+    if (g.files && g.files.length > 1 && g.choice === null) { chooseSheet(g, true); return; }
+    feedback('launch'); toast(tr('toast.launch', { title: g.title })); g.last = 0;
+  }
+  // "Which file starts {game}?": every file the console could start (uninstallers, configurators,
+  // redistributables never listed), with the folder it is in; remembered, changed from Options
+  function chooseSheet(g, thenStart) {
+    openSheet(`<span class="disp t-l">${tr('choose.title', { title: g.title })}</span><span class="t-s muted">${tr('choose.text')}</span>
+      <div class="filelist">${g.files.map(([name, folder], i) => `<button class="file${g.choice === i ? ' current' : ''}" data-f data-file="${i}">
+        <span class="t-m">${name}</span><span class="where t-xs">${folder ? tr('file.in', { folder }) : tr('file.top')}</span></button>`).join('')}</div>`,
+      [P(['a'], tr('p.select')), P(['b'], tr('p.back'))], el => {
+        g.choice = +el.dataset.file;
+        closeSheet(false);
+        if (thenStart) start(g); else toast(tr('toast.chosen', { title: g.title, file: g.files[g.choice][0] }));
+      }, g.choice !== null ? `#sheet [data-file="${g.choice}"]` : null);
+  }
+  /* ---------- Moving and copying games (6.6) ---------- */
+  const sizeOf = n => n.toLocaleString(lang, { maximumFractionDigits: 2 }) + ' GB';
+  const diskOf = key => ALL_DISKS.find(d => d.key === key);
+  // the disks a game (or games) of `size` can go to, off with the reason when they cannot
+  function diskRows(size, exclude) {
+    return disks().filter(d => d.key !== exclude).map(d => {
+      const why = d.ro ? tr('move.readonly') : d.free < size ? tr('move.nospace', { size: sizeOf(size) }) : '';
+      return `<button class="disk-row" data-f data-to="${d.key}"${why ? ' disabled' : ''}><div class="name t-m"><span>${diskName(d)}</span>
+        <span class="muted t-s">${tr('move.free', { free: gb(d.free) })}</span></div><span class="bar"><i style="width:${Math.round(100 - d.free / d.total * 100)}%"></i></span>
+        ${why ? `<span class="why t-xs">${why}</span>` : ''}</button>`;
+    }).join('');
+  }
+  // the usable disk with the most room comes first
+  const roomiest = (size, exclude) => disks().filter(d => d.key !== exclude && !d.ro && d.free >= size).sort((a, b) => b.free - a.free)[0];
+  function moveSheet(g) {
+    const best = roomiest(g.size, g.disk);
+    openSheet(`<span class="disp t-l">${tr('move.title', { title: g.title })}</span><span class="t-m muted">${tr('move.where', { size: sizeOf(g.size), disk: diskName(diskOf(g.disk)) })}</span>
+      <div class="move-list">${diskRows(g.size, g.disk)}</div>`,
+      [P(['a'], tr('p.select')), P(['b'], tr('p.back'))], el => {
+        if (!el.dataset.to || el.disabled) { feedback('edge'); return; }
+        confirmSheet(g, diskOf(el.dataset.to), true);
+      }, best ? `#sheet [data-to="${best.key}"]` : null);
+  }
+  // the last word before anything is written: the original removed after the check, or kept
+  function confirmSheet(g, to, remove) {
+    const from = diskOf(g.disk);
+    openSheet(`<span class="disp t-l">${tr('move.confirm', { title: g.title, disk: diskName(to) })}</span><span class="t-m muted">${tr('move.confirm.text', { size: sizeOf(g.size) })}</span>
+      <button class="opt-row" data-f data-k="remove" role="switch" aria-checked="${remove}"><span class="t-m">${tr('move.remove')}</span><span class="switch"></span></button>
+      <span class="t-s muted" data-note>${remove ? tr('move.remove.on', { to: diskName(to) }) : tr('move.remove.off', { from: diskName(from) })}</span>
+      <div class="list t-m"><button class="item primary" data-f data-k="start">${tr('move.start')}</button><button class="item" data-f data-k="back">${tr('move.back')}</button></div>`,
+      [P(['a'], tr('p.select')), P(['b'], tr('p.back'))], el => {
+        // the switch changes in place: the sheet is not drawn again, so the focus never leaves it
+        if (el.dataset.k === 'remove') {
+          remove = !remove;
+          el.setAttribute('aria-checked', remove);
+          $('#sheet [data-note]').textContent = remove ? tr('move.remove.on', { to: diskName(to) }) : tr('move.remove.off', { from: diskName(from) });
+          return;
+        }
+        if (el.dataset.k === 'back') { moveSheet(g); return; }
+        run([g], to, remove, failed => {
+          closeSheet(false); renderHead(); renderGrid(g.id);
+          if (!failed.length) banner(tr(remove ? 'move.done' : 'copy.done', { title: g.title, disk: diskName(to) }), tr(remove ? 'move.done.text' : 'copy.done.text'));
+        });
+      }, '#sheet [data-k="start"]', null, true);
+  }
+  // the steps, one after the other, each ticked when done: copy (Cancel), check, remove the original.
+  // A check that fails: the copy is removed, the original never touched; the other games go on,
+  // then "The copy did not work" (one game) or a summary, with Close (selected) and Try again.
+  let runTimer = null, failNext = false;
+  function run(list, to, removeAll, done) {
+    let i = 0, p = 0, phase = 'copy';
+    const failed = [];
+    const g = () => list[i];
+    // 6.6c: the original of this game removed after the check (one choice for all, or game by game)
+    const removeOf = x => typeof removeAll === 'boolean' ? removeAll : removeAll.has(x.id);
+    // where each game was before: the steps name it even after the game has moved
+    const origin = list.map(x => x.disk);
+    // Cancel asks first: the copy waits while the question is open; "Keep going" is the default
+    let asking = false;
+    const draw = () => {
+      const from = diskOf(origin[i]);
+      if (asking) {
+        $('#sheet').innerHTML = `<span class="disp t-l">${tr('cancel.ask')}</span><span class="t-m muted" style="max-width:600px">${tr('cancel.text', { title: g().title, disk: diskName(from) })}</span>
+          <div class="list t-m"><button class="item primary" data-f data-keep>${tr('cancel.keep')}</button><button class="item" data-f data-stop>${tr('cancel.stop')}</button></div>`;
+        focus($('#sheet [data-keep]'), true);
+        $('#sheet-prompts').innerHTML = `<div class="set">${P(['a'], tr('p.select'))}${P(['b'], tr('cancel.keep'))}</div>`;
+        return;
+      }
+      if (phase === 'failed') {
+        const ok = list.length - failed.length;
+        const head = list.length > 1 ? tr('fail.some', { ok, n: list.length, to: diskName(to) }) : tr('fail.title', { title: failed[0].title });
+        const where = { from: diskName(diskOf(failed[0].disk)), to: diskName(to) };
+        const text = (list.length > 1 ? tr('fail.some.text', { titles: failed.map(x => x.title).join(', ') }) + ' ' : '')
+          + tr(failed.length > 1 ? 'fail.many.text' : 'fail.text', where);
+        const steps = list.length > 1 ? '' : `<div class="steps-list t-m"><div class="st done"><span class="mark">✓</span><span>${tr('step.copy', { disk: diskName(to) })}</span><span></span></div>
+          <div class="st bad"><span class="mark">✕</span><span>${tr('step.check')}</span><span></span></div></div>`;
+        $('#sheet').innerHTML = `<span class="disp t-l">${head}</span>${steps}<span class="t-m muted" style="max-width:620px">${text}</span>
+          <div class="list t-m"><button class="item primary" data-f data-close>${tr('fail.close')}</button><button class="item" data-f data-retry>${tr('fail.retry')}</button></div>`;
+        focus($('#sheet [data-close]'), true);
+        $('#sheet-prompts').innerHTML = `<div class="set">${P(['a'], tr('p.select'))}${P(['b'], tr('fail.close'))}</div>`;
+        return;
+      }
+      const steps = [['copy', tr('step.copy', { disk: diskName(to) })], ['check', tr('step.check')],
+        ['remove', removeOf(g()) ? tr('step.remove', { disk: diskName(from) }) : tr('step.keep', { disk: diskName(from) })]];
+      const order = ['copy', 'check', 'remove', 'end'];
+      const state = k => order.indexOf(k) < order.indexOf(phase) ? 'done' : k === phase ? 'now' : '';
+      const title = list.length > 1 ? tr('plug.copying', { title: g().title, i: i + 1, n: list.length }) : tr(removeOf(g()) ? 'move.title' : 'copy.title', { title: g().title });
+      $('#sheet').innerHTML = `<span class="disp t-l">${title}</span><div class="steps-list t-m">${steps.map(([k, l]) =>
+        `<div class="st ${state(k)}"><span class="mark">${state(k) === 'done' ? '✓' : ''}</span><span>${l}</span><span class="t-s">${k === 'copy' && phase === 'copy' ? p + '%' : ''}</span>
+          ${k === 'copy' && phase === 'copy' ? `<span class="bar"><i style="width:${p}%"></i></span>` : ''}</div>`).join('')}</div>
+        ${phase === 'copy' ? `<div class="list t-m"><button class="item" data-f data-cancel>${tr('p.cancel')}</button></div>` : ''}`;
+      focus($('#sheet [data-cancel]'), true);
+      $('#sheet-prompts').innerHTML = phase === 'copy' ? `<div class="set">${P(['a'], tr('p.cancel'))}</div>` : '<div class="set"></div>';
+    };
+    // Cancel (the button or B) during the copy: the partial copy is removed, nothing else changes;
+    // the check and the removal are never stopped half way
+    const cancel = () => { clearInterval(runTimer); sheetBack = null; closeSheet(); toast(tr('move.cancelled', { title: g().title, disk: diskName(diskOf(origin[i])) })); };
+    const ask = () => { asking = true; feedback('sheet-open'); draw(); };
+    const resume = () => { asking = false; feedback('sheet-close'); draw(); };
+    sheetAccept = el => {
+      if (!el) return;
+      if (phase === 'failed') { if (el.hasAttribute('data-retry')) { feedback('confirm'); run(failed, to, removeAll, done); } else { feedback('sheet-close'); done(failed); } return; }
+      if (asking) { if (el.hasAttribute('data-stop')) cancel(); else resume(); return; }
+      if (el.hasAttribute('data-cancel') && phase === 'copy') ask();
+    };
+    // B: during the copy it asks; on the question it keeps going; the check and the removal go on
+    sheetBack = () => { if (phase === 'failed') { feedback('sheet-close'); done(failed); } else if (asking) resume(); else if (phase === 'copy') ask(); else feedback('edge'); };
+    draw();
+    clearInterval(runTimer);
+    let wait = 0;
+    runTimer = setInterval(() => {
+      if (asking) return;
+      if (phase === 'copy') { p = Math.min(100, p + 4); if (p >= 100) { phase = 'check'; wait = 0; } }
+      else if (phase === 'check') {
+        if (++wait > 8) {
+          wait = 0;
+          // the copy is not the same as the original: it is removed, the original stays as it was
+          if (failNext) { failNext = false; failed.push(g()); phase = 'skip'; }
+          else phase = removeOf(g()) ? 'remove' : 'end';
+        }
+      }
+      else if (phase === 'remove') { if (++wait > 6) phase = 'end'; }
+      if (phase === 'end' || phase === 'skip') {
+        if (phase === 'end') {
+          const from = diskOf(origin[i]);
+          to.free = Math.round((to.free - g().size) * 10) / 10;
+          if (removeOf(g())) from.free = Math.round((from.free + g().size) * 10) / 10;
+          g().disk = to.key;
+        }
+        // the last game: every step ticked, then done or what did not work (never read past the end)
+        if (i + 1 >= list.length) {
+          clearInterval(runTimer);
+          if (failed.length) { phase = 'failed'; feedback('error'); draw(); return; }
+          phase = 'end'; draw(); sheetBack = null; setTimeout(() => done(failed), 700); return;
+        }
+        i++; p = 0; phase = 'copy';
+      }
+      draw();
+    }, 160);
+  }
+  // (demo) K: the next check fails
+  const failDemo = () => { failNext = true; toast(tr('fail.demo')); };
+  const roDemo = () => { const d = usb(); d.ro = !d.ro; d.notes = d.ro ? ['disk.note.readonly'] : []; toast(tr(d.ro ? 'plug.ro.on' : 'plug.ro.off')); };
+  function steamMoveSheet(g) {
+    openSheet(`<span class="disp t-l">${tr('steam.move.title')}</span><span class="t-m muted" style="max-width:640px">${tr('steam.move.text', { title: g.title })}</span>
+      <div class="list t-m"><button class="item primary" data-f data-k="open">${tr('steam.move.open')}</button><button class="item" data-f data-k="cancel">${tr('p.cancel')}</button></div>`,
+      [P(['a'], tr('p.select')), P(['b'], tr('p.back'))], el => { closeSheet(); if (el.dataset.k === 'open') toast(tr('steam.move.demo')); });
+  }
+  // a USB disk with games plugged in: play from it, or copy its games to the disk the player chooses
+  function plugSheet() {
+    const games = onlyOther ? [] : GAMES.filter(g => g.disk === 'ssd');
+    const other = OTHER.disk === 'ssd' ? [OTHER] : [];
+    OTHER.title = tr('oth.name');
+    const list = games.concat(other);
+    if (!games.length && other.length) {
+      // only "Other": as a disk with one game, no list
+      openSheet(`<span class="disp t-l">${tr('only.title')}</span><span class="t-m muted" style="max-width:640px">${tr('only.text', { f: OTHER.files, size: sizeOf(OTHER.size) })}</span>
+        <div class="list t-m"><button class="item primary" data-f data-k="copy">${tr('plug.copy')}</button><button class="item" data-f data-k="later">${tr('only.later')}</button></div>`,
+        [P(['a'], tr('p.select')), P(['b'], tr('p.back'))], el => { if (el.dataset.k === 'copy') plugWhereSheet(list, list); else closeSheet(); });
+      return;
+    }
+    const title = other.length ? tr('plug.title.o', { n: games.length }) : tr('plug.title', { n: games.length });
+    openSheet(`<span class="disp t-l">${title}</span><span class="t-m muted" style="max-width:640px">${tr('plug.text')}</span>
+      <div class="list t-m"><button class="item primary" data-f data-k="here">${tr('plug.here')}</button><button class="item" data-f data-k="copy">${tr('plug.copy')}</button></div>`,
+      [P(['a'], tr('p.select')), P(['b'], tr('p.back'))], el => {
+        if (el.dataset.k === 'here') { closeSheet(); return; }
+        if (list.length > 1) plugChooseSheet(list);
+        else plugWhereSheet(list, list);
+      });
+  }
+  const sizeOfList = l => Math.round(l.reduce((a, g) => a + g.size, 0) * 100) / 100;
+  // 6.6c: which games to copy, and for each one whether its original is removed from the USB disk
+  // after the check. "Copy": all on at first; "Remove the original": off at first, only for a game
+  // that is copied, and never on a read-only disk. "All games" switches a whole column. The button
+  // (selected at first) copies the games that are on; the note says what happens to the originals.
+  const usb = () => ALL_DISKS.find(d => d.key === 'ssd');
+  const originalsNote = (list, rm) => {
+    const r = list.filter(g => rm.has(g.id));
+    if (usb().ro) return tr('plug.readonly');
+    return r.length === 0 ? tr('plug.keep.all') : r.length === 1 ? tr('plug.remove.one', { title: r[0].title }) : tr('plug.remove.many', { n: r.length });
+  };
+  function plugChooseSheet(list, on, rm) {
+    on = on || new Set(list.map(g => g.id));
+    rm = rm || new Set();
+    const ro = !!usb().ro;
+    if (ro) rm.clear();
+    const chosen = () => list.filter(g => on.has(g.id));
+    const goText = () => {
+      const c = chosen();
+      const o = list.some(g => g.other);
+      return c.length === 0 ? tr(o ? 'plug.go.none.o' : 'plug.go.none') : c.length === 1 ? tr('plug.go.one', { title: c[0].title, size: sizeOf(c[0].size) })
+        : tr(o ? 'plug.go.n' : 'plug.go', { n: c.length, size: sizeOf(sizeOfList(c)) });
+    };
+    const cell = (k, checked, enabled) => `<button class="sw-cell" ${enabled ? 'data-f' : 'disabled'} data-k="${k}" role="switch" aria-checked="${checked}"><span class="switch"></span></button>`;
+    // drawn in their state at once (no switch slides when the window opens)
+    const copiedNow = list.filter(g => on.has(g.id));
+    const row = (id, label, size) => {
+      const all = id === 'all';
+      const c = all ? on.size === list.length : on.has(id);
+      const r = all ? copiedNow.length > 0 && copiedNow.every(g => rm.has(g.id)) : rm.has(id);
+      const rOk = !ro && (all ? copiedNow.length > 0 : on.has(id));
+      const sub = id === 'other' ? tr('oth.size', { f: OTHER.files, size }) : size;
+      return `<div class="pick-row"><span class="t-m">${label} <span class="t-s muted">· ${sub}</span></span>
+      ${cell('c:' + id, c, true)}${cell('r:' + id, r, rOk)}</div>`;
+    };
+    const withOther = list.some(g => g.other);
+    openSheet(`<span class="disp t-l">${tr(withOther ? 'plug.choose.o' : 'plug.choose')}</span><span class="t-m muted" style="max-width:720px">${tr(withOther ? 'plug.choose.o.text' : 'plug.choose.text6c')}</span>
+      <div class="pick-list"><div class="pick-head t-s muted"><span></span><span>${tr('plug.col.copy')}</span><span>${tr('plug.col.remove')}</span></div>
+      ${row('all', tr(withOther ? 'plug.all.o' : 'plug.all'), sizeOf(sizeOfList(list)))}${list.map(g => row(g.id, g.title, sizeOf(g.size))).join('')}</div>
+      <span class="t-s muted" data-note></span>
+      <div class="list t-m"><button class="item primary" data-f data-k="go"></button></div>`,
+      [P(['a'], tr('p.select')), P(['b'], tr('p.back'))], el => {
+        const k = el.dataset.k;
+        if (k === 'go') {
+          if (!on.size) { feedback('edge'); return; }
+          plugWhereSheet(chosen(), list, on, rm);
+          return;
+        }
+        const [col, id] = [k.slice(0, 1), k.slice(2)];
+        if (col === 'c') {
+          if (id === 'all') { if (on.size === list.length) { on.clear(); rm.clear(); } else list.forEach(g => on.add(g.id)); }
+          else if (on.has(id)) { on.delete(id); rm.delete(id); } else on.add(id);
+        } else {
+          const copied = list.filter(g => on.has(g.id));
+          if (id === 'all') { if (copied.every(g => rm.has(g.id))) rm.clear(); else copied.forEach(g => rm.add(g.id)); }
+          else if (rm.has(id)) rm.delete(id); else rm.add(id);
+        }
+        update();
+      }, '#sheet [data-k="go"]', () => plugSheet(), true);
+    // the switches change in place: the sheet is not drawn again, so the focus never leaves the row
+    function update() {
+      const copied = list.filter(g => on.has(g.id));
+      const set = (k, checked, enabled) => {
+        const b = $(`#sheet [data-k="${k}"]`);
+        b.setAttribute('aria-checked', checked);
+        if (enabled) { b.setAttribute('data-f', ''); b.removeAttribute('disabled'); }
+        else { b.removeAttribute('data-f'); b.setAttribute('disabled', ''); }
+      };
+      list.forEach(g => { set('c:' + g.id, on.has(g.id), true); set('r:' + g.id, rm.has(g.id), on.has(g.id) && !ro); });
+      set('c:all', on.size === list.length, true);
+      set('r:all', copied.length > 0 && copied.every(g => rm.has(g.id)), copied.length > 0 && !ro);
+      $('#sheet [data-note]').textContent = originalsNote(list, rm);
+      const go = $('#sheet [data-k="go"]');
+      go.textContent = goText();
+      go.classList.toggle('off', !on.size);
+    }
+    update();
+  }
+  function plugWhereSheet(list, all, on, rm) {
+    rm = rm || new Set();
+    const size = sizeOfList(list);
+    const best = roomiest(size, 'ssd');
+    const title = list.length === 1 ? tr('plug.where.one', { title: list[0].title, size: sizeOf(size) }) : tr('plug.where', { n: list.length, size: sizeOf(size) });
+    openSheet(`<span class="disp t-l">${title}</span><span class="t-m muted" style="max-width:640px">${originalsNote(list, rm)}</span>
+      <div class="move-list">${diskRows(size, 'ssd')}</div>`,
+      [P(['a'], tr('p.select')), P(['b'], tr('p.back'))], el => {
+        if (!el.dataset.to || el.disabled) { feedback('edge'); return; }
+        const to = diskOf(el.dataset.to);
+        const same = list.some(g => g.other) ? (OTHER_THERE[to.key] || []).filter(n => OTHER.names.includes(n)) : [];
+        if (same.length) { sameSheet(list, all, on, rm, to, same); return; }
+        go(list, to, rm);
+      }, best ? `#sheet [data-to="${best.key}"]` : null, () => (all.length > 1 ? plugChooseSheet(all, on, rm) : plugSheet()));
+  }
+  // 5.0.1a: files of "Other" with the same names already there: one question for all of them, "Keep both" first
+  function sameSheet(list, all, on, rm, to, same) {
+    const ex = same[0].replace(/(\.[^.]*)?$/, m => ' (2)' + m);
+    openSheet(`<span class="disp t-l">${tr('same.title', { n: same.length, disk: diskName(to) })}</span><span class="t-m muted" style="max-width:640px">${tr('same.text', { names: same.join(', ') })} ${tr('same.keep.text', { example: ex })}</span>
+      <div class="list t-m"><button class="item primary" data-f data-k="keep">${tr('same.keep')}</button><button class="item" data-f data-k="replace">${tr('same.replace')}</button></div>`,
+      [P(['a'], tr('p.select')), P(['b'], tr('p.back'))], el => go(list, to, rm), null, () => plugWhereSheet(list, all, on, rm));
+  }
+  function go(list, to, rm) {
+        run(list, to, rm, failed => {
+          closeSheet(false); renderHead(); renderGrid();
+          if (failed.length) return;
+          const gone = list.filter(g => rm.has(g.id));
+          const after = gone.length === 0 ? tr('plug.keep.all') : gone.length === 1 ? tr('plug.removed.one', { title: gone[0].title }) : tr('plug.removed.many', { count: gone.length });
+          if (list.length === 1) banner(tr('copy.done', { title: list[0].title, disk: diskName(to) }), after);
+          else banner(tr(list.some(g => g.other) ? 'plug.done.n' : 'plug.done', { n: list.length, disk: diskName(to) }), after);
+        });
+  }
+
+  // the notices of demo 3.11: top right, for a few seconds
+  function banner(title, text) {
+    feedback('notify');
+    const el = document.createElement('div');
+    el.className = 'banner';
+    el.innerHTML = `<span class="ico">${ICON('usb')}</span><span class="txt"><span class="t-m">${title}</span><span class="t-xs muted">${text}</span></span>`;
+    $('#banners').append(el);
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, 4500);
+  }
+  // the USB disk plugged in or out: its games come and go, the notice says so
+  function plug(on) {
+    diskOn = on;
+    $('#disk-state').textContent = on ? 'plugged in' : 'unplugged';
+    const keepId = focused && focused.dataset.game;
+    if (sheetOpen) closeSheet(false);
+    renderHead(); renderGrid(keepId);
+    if (on && GAMES.some(g => g.disk === 'ssd')) plugSheet();
+    else if (on) banner(tr('banner.plugged'), tr('banner.plugged.text', { n: 0 }));
+    else banner(tr('banner.unplugged'), tr('banner.unplugged.text'));
+  }
+  function accept() {
+    if (sheetOpen) { feedback('confirm'); sheetAccept && sheetAccept(focused); return; }
+    if (section !== 'library' || !focused) return;
+    feedback('confirm');
+    if (focused.hasAttribute('data-disks')) disksSheet();
+    else if (focused.hasAttribute('data-add')) addSheet();
+    else start(game(focused.dataset.game));
+  }
+  function cycleFilter(step) {
+    if (sheetOpen || section !== 'library') { feedback('edge'); return; }
+    filter = FILTERS[(FILTERS.indexOf(filter) + step + FILTERS.length) % FILTERS.length];
+    feedback('tab'); renderHead(); renderGrid(focused && focused.dataset.game);
+  }
+  function goSection(name) {
+    section = name;
+    $$('[data-tab]').forEach(t => t.dataset.tab === name ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current'));
+    $$('.page').forEach(p => p.classList.toggle('on', p.id === 'page-' + name));
+    feedback('section');
+    if (name === 'library') focus($('#grid [data-f]'), true); else focus(null);
+  }
+  const press = {
+    a: accept,
+    b: () => { if (sheetOpen) { if (sheetBack) sheetBack(); else closeSheet(); } else if (section === 'library') toast(tr('toast.quick')); else feedback('back'); },
+    x: () => { if (!sheetOpen && focused && focused.dataset.game && section === 'library') { feedback('confirm'); detailsSheet(game(focused.dataset.game)); } else feedback('edge'); },
+    y: () => { if (!sheetOpen && section === 'library') sortSheet(); else feedback('edge'); },
+    menu: () => { if (!sheetOpen && focused && focused.dataset.game && section === 'library') optionsSheet(game(focused.dataset.game)); else feedback('edge'); },
+    lb: () => sheetOpen ? feedback('edge') : goSection(['home', 'library', 'settings'][(['home', 'library', 'settings'].indexOf(section) + 2) % 3]),
+    rb: () => sheetOpen ? feedback('edge') : goSection(['home', 'library', 'settings'][(['home', 'library', 'settings'].indexOf(section) + 1) % 3]),
+    lt: () => cycleFilter(-1), rt: () => cycleFilter(1),
+    'rs-up': () => scroll(-1), 'rs-down': () => scroll(1),
+  };
+  const DEMO = {
+    u: () => { onlyOther = false; plug(!diskOn); },
+    o: () => { onlyOther = true; OTHER.disk = 'ssd'; diskOn = false; plug(true); },
+    k: () => failDemo(),
+    r: () => roDemo(),
+    f: () => { GAMES.find(g => g.title === 'Lantern Keep').choice = null; toast('(demo) Lantern Keep asks again'); },
+    p: () => { setPalette(palIndex + 1); toast(PALETTES[palIndex][0]); },
+    t: () => { const sizes = [0.9, 1, 1.2, 1.4]; const cur = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ts')) || 1;
+               const next = sizes[(sizes.indexOf(cur) + 1) % sizes.length]; document.documentElement.style.setProperty('--ts', next); toast('Text ' + next); },
+    g: () => { glyphSetting = { auto: 'xbox', xbox: 'ps', ps: 'nintendo', nintendo: 'auto' }[glyphSetting]; renderAll(); },
+    l: () => { lang = lang === 'en' ? 'it' : 'en'; renderAll(); },
+    n: () => { soundOn = !soundOn; $('#snd-state').textContent = soundOn ? 'on' : 'off'; },
+  };
+  // Held sections (LB / RB) and filters (LT / RT) repeat at half the speed of the directions:
+  // the first step at once, the next after 0.72 s, then every 0.36 s.
+  const REPEAT_FIRST = 720, REPEAT_NEXT = 360;
+  const heldKeys = {};
+  function holdStart(name) {
+    if (heldKeys[name]) return;
+    press[name]();
+    const step = () => { press[name](); heldKeys[name] = setTimeout(step, REPEAT_NEXT); };
+    heldKeys[name] = setTimeout(step, REPEAT_FIRST);
+  }
+  function holdEnd(name) { clearTimeout(heldKeys[name]); delete heldKeys[name]; }
+  const REPEATING = { q: 'lb', e: 'rb', z: 'lt', c: 'rt' };
+  document.addEventListener('keyup', e => { const n = REPEATING[e.key.toLowerCase()]; if (n) holdEnd(n); });
+  document.addEventListener('keydown', e => {
+    if (e.key.toLowerCase() === 'h') { e.preventDefault(); guide(); return; }
+    if (steamOpen) return;                    // Steam has the controller: only Guide comes to the console
+    const rep = e.key.length === 1 && REPEATING[e.key.toLowerCase()];
+    if (rep) { e.preventDefault(); if (!e.repeat) holdStart(rep); return; }
+    const dirs = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+    const keys = { Enter: 'a', ' ': 'a', Escape: 'b', Backspace: 'b', x: 'x', y: 'y', m: 'menu', q: 'lb', e: 'rb', z: 'lt', c: 'rt', PageUp: 'rs-up', PageDown: 'rs-down' };
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (dirs[e.key]) { e.preventDefault(); move(dirs[e.key]); }
+    else if (keys[k]) { e.preventDefault(); if (!e.repeat || k.startsWith('Page')) press[keys[k]](); }
+    else if (DEMO[k]) { e.preventDefault(); DEMO[k](); }
+  });
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-f]');
+    if (el) { focus(el, true); accept(); } else if (sheetOpen && e.target === $('#overlay')) closeSheet();
+  });
+
+  /* ---------- Gamepad ---------- */
+  const prev = {};
+  let guidePrev = false;
+  const on16 = pad => { const p = !!(pad.buttons[16] && pad.buttons[16].pressed), edge = p && !guidePrev; guidePrev = p; return edge; };
+  let repeatAt = 0, lastDir = null, scrollAt = 0;
+  const padRepeat = {};
+  const kindOf = id => /xbox|microsoft|045e/i.test(id) ? 'xbox' : /nintendo|switch|joy-?con|057e/i.test(id) ? 'nintendo'
+    : /054c|sony|dualsense|dualshock|playstation|wireless controller|\bps[345]\b/i.test(id) ? 'ps' : 'xbox';
+  function poll(ts) {
+    const pad = (navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [])[0];
+    if (pad && on16(pad)) guide();
+    if (pad && !steamOpen) {
+      const k = kindOf(pad.id);
+      if (k !== padKind) { padKind = k; renderAll(); }
+      const on = i => !!(pad.buttons[i] && pad.buttons[i].pressed);
+      const edge = i => { const p = on(i), was = prev[i]; prev[i] = p; return p && !was; };
+      const ax = pad.axes[0] || 0, ay = pad.axes[1] || 0, ry = pad.axes[3] || 0;
+      const dir = on(14) || ax < -0.5 ? 'left' : on(15) || ax > 0.5 ? 'right' : on(12) || ay < -0.5 ? 'up' : on(13) || ay > 0.5 ? 'down' : null;
+      if (dir && ts > repeatAt) { move(dir); repeatAt = ts + (lastDir === dir ? 140 : 360); }
+      lastDir = dir; if (!dir) repeatAt = 0;
+      if (Math.abs(ry) > 0.5 && ts > scrollAt) { press[ry < 0 ? 'rs-up' : 'rs-down'](); scrollAt = ts + (scrollAt ? 90 : 360); }
+      if (Math.abs(ry) <= 0.5) scrollAt = 0;
+      [['a', 0], ['b', 1], ['x', 2], ['y', 3], ['menu', 9]].forEach(([name, i]) => { if (edge(i)) press[name](); });
+      // LB / RB / LT / RT: once, then repeated while held (same timing as the directions)
+      [['lb', 4], ['rb', 5], ['lt', 6], ['rt', 7]].forEach(([name, i]) => {
+        const p = on(i);
+        if (p && !prev[i]) { press[name](); padRepeat[name] = ts + REPEAT_FIRST; }
+        else if (p && ts > padRepeat[name]) { press[name](); padRepeat[name] = ts + REPEAT_NEXT; }
+        prev[i] = p;
+      });
+    }
+    requestAnimationFrame(poll);
+  }
+  requestAnimationFrame(poll);
+  const tick = () => { $('#clock').textContent = new Date().toTimeString().slice(0, 5); };
+  tick(); setInterval(tick, 10000);
+
+  /* ---------- Start state from the address ---------- */
   const q = new URLSearchParams(location.hash.slice(1));
-  const press = (k, v) => $$(`[data-${k}]`).forEach(x => x.setAttribute('aria-pressed', String(x.dataset[k] === v)));
-  if (q.get('lang') === 'en') { lang = 'en'; press('lang', 'en'); }
-  if (q.get('ts')) { document.documentElement.style.setProperty('--ts', q.get('ts')); press('ts', q.get('ts')); }
-  if (q.get('at')) focusIndex = +q.get('at');
-  drawLibrary();
-  const open = { play, options, details, add: () => addGames(2), name: () => newName('FunContainer'), disk: () => newDisk('FunContainer'), ready: () => newReady('FunContainer', 'k.int'),
-    failed, how: g => how(g), emu: openEmu }[q.get('open')];
-  if (open) open(GAMES[focusIndex]);
-  const m = { disks: () => moveDisks('FunContainer'), confirm: () => confirmMove('FunContainer', 'k.int', true), run: () => { start('FunContainer', 'k.int', true); clearInterval(timer); job.p = 42; showRun(); drawLibrary(); }, ask: () => { start('FunContainer', 'k.int', true); ask(); }, plug: () => plugged(false), only: () => plugged(true), choose: () => chooseCopy(['FunContainer', 'OldBox'], GAMES.filter(g => g.usb), {}) }[q.get('open')];
-  if (m) m();
+  const pi = PALETTES.findIndex(p => p[0] === q.get('pal'));
+  setPalette(pi >= 0 ? pi : 0);
+  if (q.get('ts')) document.documentElement.style.setProperty('--ts', q.get('ts'));
+  if (q.get('motion') === 'off') document.documentElement.style.setProperty('--motion', 0);
+  if (['xbox', 'ps', 'nintendo'].includes(q.get('glyphs'))) glyphSetting = q.get('glyphs');
+  if (q.get('lang') === 'it') lang = 'it';
+  if (q.get('sound') === 'off') { soundOn = false; $('#snd-state').textContent = 'off'; }
+  if (FILTERS.includes(q.get('filter'))) filter = q.get('filter');
+  if (SORTS.includes(q.get('sort'))) sort = q.get('sort');
+  if (q.get('disk') === '0') { diskOn = false; $('#disk-state').textContent = 'unplugged'; }
+  renderAll();
+  const open = q.get('open');
+  if (open) setTimeout(() => {
+    const lk = GAMES.find(g => g.title === 'Lantern Keep');
+    focus($(`#grid [data-game="${lk.id}"]`) || $('#grid [data-add]'), true);
+    if (open === 'choose') chooseSheet(lk, true);
+    else if (open === 'options') optionsSheet(lk);
+    else if (open === 'move') moveSheet(GAMES.find(g => g.title === 'SuperTuxKart'));
+    else if (open === 'movebig') moveSheet(GAMES.find(g => g.src === 'local' && g.size > 20) || lk);
+    else if (open === 'plug') plugChooseSheet(GAMES.filter(g => g.disk === 'ssd'));
+    else if (open === 'confirm') { const g = GAMES.find(x => x.title === 'SuperTuxKart'); moveSheet(g); confirmSheet(g, roomiest(g.size, g.disk), true); }
+    else if (open === 'copying') { const g = GAMES.find(x => x.title === 'SuperTuxKart'); moveSheet(g); run([g], roomiest(g.size, g.disk), true, () => { closeSheet(false); renderGrid(g.id); }); }
+    else if (open === 'steam') steamMoveSheet(GAMES.find(g => g.src === 'Steam'));
+    else if (open === 'plug') plugSheet();
+    else if (open === 'plugwhere') { plugSheet(); { const l = GAMES.filter(g => g.disk === 'ssd'); plugWhereSheet(l, l); } }
+    else if (open === 'cancelask') { const g = GAMES.find(x => x.title === 'SuperTuxKart'); moveSheet(g); run([g], roomiest(g.size, g.disk), true, () => { closeSheet(false); renderGrid(g.id); }); setTimeout(() => press.b(), 800); }
+    else if (open === 'fail') { const g = GAMES.find(x => x.title === 'SuperTuxKart'); failNext = true; moveSheet(g); run([g], roomiest(g.size, g.disk), true, failed => { closeSheet(false); renderGrid(g.id); }); }
+    else if (open === 'plugfail') { failNext = true; plugSheet(); { const l = GAMES.filter(g => g.disk === 'ssd'); plugWhereSheet(l, l); } setTimeout(() => press.a(), 400); }
+    else if (open === 'plugrun') { plugSheet(); { const l = GAMES.filter(g => g.disk === 'ssd'); plugWhereSheet(l, l); } setTimeout(() => press.a(), 400); }
+    else if (open === 'details') detailsSheet(lk);
+    else if (open === 'add') { focus($('#grid [data-add]'), true); addSheet(); }
+  }, 300);
+  if (q.get('keys')) q.get('keys').split(',').forEach((k, i) => setTimeout(() =>
+    ['left', 'right', 'up', 'down'].includes(k) ? move(k) : press[k] ? press[k]() : DEMO[k] && DEMO[k](), 700 + 300 * i));
 })();
 </script>
 </body>
