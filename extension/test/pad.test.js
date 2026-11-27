@@ -64,3 +64,19 @@ test('other layouts are read as they come', () => {
   const p = { mapping: '', buttons: new Array(13).fill({ pressed: false, value: 0 }), axes: [0, 0, 0, 0] };
   assert.strictEqual(Pad.standard(p), p);
 });
+
+// Steam's virtual controller, listed first by Brave while Steam runs, gives nothing outside Steam
+// (open item 36, the page's log on the FrankenPC, 2026-11-27)
+test('the page reads the real controller, never Steam\'s virtual one while another is there', () => {
+  const steam = { id: 'Microsoft X-Box 360 pad 0 (STANDARD GAMEPAD Vendor: 28de Product: 11ff)', mapping: 'standard' };
+  const real = { id: 'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)', mapping: 'standard' };
+  assert.strictEqual(Pad.choose([steam, real]), real);
+  assert.strictEqual(Pad.choose([null, steam, null, real]), real);
+  // a controller Brave does not know, besides Steam's: still the real one
+  const unknown = xpad();
+  assert.strictEqual(Pad.choose([steam, unknown]), unknown);
+  // Steam's alone (nothing else to read), none, and the first standard one as before
+  assert.strictEqual(Pad.choose([steam]), steam);
+  assert.strictEqual(Pad.choose([]), null);
+  assert.strictEqual(Pad.choose([unknown, real]), real);
+});

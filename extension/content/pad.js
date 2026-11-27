@@ -45,7 +45,24 @@ var OwneetPad = (() => {
     return p;
   }
 
-  return { standard, BUTTONS };
+  // Steam's virtual controller (Steam Input, made while Steam runs: Valve's vendor 28de, product
+  // 11ff). Outside Steam's own windows it gives nothing, and Brave lists it first, in the standard
+  // layout: the page read it, and the real controller did nothing while Steam was open behind the
+  // console (owner, 2026-11-27, open item 36; the page's log: "0:Microsoft X-Box 360 pad 0
+  // (STANDARD GAMEPAD Vendor: 28de Product: 11ff) still, 1:Xbox Wireless Controller live").
+  const STEAM_VIRTUAL = /Vendor: 28de Product: 11ff\)/i;
+  const steamVirtual = p => STEAM_VIRTUAL.test(p.id || '');
+
+  // The controller the page reads: the first in the standard layout, else the first, never
+  // Steam's virtual one while another is there
+  function choose(pads) {
+    const all = (pads || []).filter(Boolean);
+    const real = all.filter(p => !steamVirtual(p));
+    const list = real.length ? real : all;
+    return list.find(p => p.mapping === 'standard') || list[0] || null;
+  }
+
+  return { standard, choose, BUTTONS };
 })();
 
 if (typeof module !== 'undefined') module.exports = OwneetPad;
