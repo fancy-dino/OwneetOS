@@ -74,6 +74,11 @@ private slots:
     {
         QVERIFY(owneet::Media::folderNames(QStringLiteral("videos")).contains(QStringLiteral("video")));
         QVERIFY(owneet::Media::folderNames(QStringLiteral("music")).contains(QStringLiteral("musica")));
+        // open item 41: Film / Movies and Songs, with their translations; Videos and Music in every language
+        for (const char* name : { "movies", "film", "films", "filme", "películas", "vidéos", "vídeos" })
+            QVERIFY2(owneet::Media::folderNames(QStringLiteral("videos")).contains(QString::fromUtf8(name)), name);
+        for (const char* name : { "songs", "canzoni", "brani", "chansons", "canciones", "lieder", "musik", "musique", "música" })
+            QVERIFY2(owneet::Media::folderNames(QStringLiteral("music")).contains(QString::fromUtf8(name)), name);
         QCOMPARE(owneet::Media::mediaFolders(QStringLiteral("videos")).size(), 1);
     }
 

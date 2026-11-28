@@ -404,8 +404,15 @@ Media::~Media()
 
 const QStringList& Media::folderNames(const QString& kind)
 {
-    static const QStringList videos { QStringLiteral("videos"), QStringLiteral("video") };
-    static const QStringList music { QStringLiteral("music"), QStringLiteral("musica") };
+    // owner, 2026-11-28 (open item 41): also Film / Movies for the videos and Songs for the music, with their
+    // translations; and "Videos" and "Music" in German, French and Spanish
+    static const QStringList videos { QStringLiteral("videos"), QStringLiteral("video"), QString::fromUtf8("vidéos"),
+                                      QString::fromUtf8("vídeos"), QStringLiteral("movies"), QStringLiteral("film"),
+                                      QStringLiteral("films"), QStringLiteral("filme"), QString::fromUtf8("películas") };
+    static const QStringList music { QStringLiteral("music"), QStringLiteral("musica"), QStringLiteral("musik"),
+                                     QStringLiteral("musique"), QString::fromUtf8("música"), QStringLiteral("songs"),
+                                     QStringLiteral("canzoni"), QStringLiteral("brani"), QStringLiteral("chansons"),
+                                     QStringLiteral("canciones"), QStringLiteral("lieder") };
     return kind == QLatin1String("videos") ? videos : music;
 }
 
