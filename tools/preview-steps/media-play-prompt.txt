@@ -11,7 +11,7 @@ pad down a
 wait 1
 pad b lb
 wait 1
-pad lb
+pad lb lb
 wait 1
 shot mpp-00-home
 pad right right

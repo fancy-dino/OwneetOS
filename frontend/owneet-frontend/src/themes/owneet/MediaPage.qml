@@ -440,9 +440,16 @@ FocusScope {
             id: sidePanel
             width: Theme.px(340)
             spacing: Theme.px(10)
+            // Open item 40 (owner, 2026-11-28: the first way): with larger text the details under the picture may not fit
+            // above the prompts; the picture then gets smaller, as much as needed (its shape kept), so that nothing is lost.
+            // At the usual size it is as before.
+            readonly property real fullHeight: page.side && page.side.square ? Theme.px(240) : width * 9 / 16
+            readonly property real belowHeight: sideTitle.height + spacing + (sideFacts.visible ? sideFacts.height + spacing : 0)
+                + (sideLine.visible ? sideLine.height + sideDetails.height + spacing * 2 : 0)
+            readonly property real pictureHeight: Math.max(Theme.px(48), Math.min(fullHeight, listArea.height - belowHeight))
             Item {
-                width: page.side && page.side.square ? Theme.px(240) : parent.width
-                height: page.side && page.side.square ? width : width * 9 / 16
+                width: page.side && page.side.square ? height : height * 16 / 9
+                height: sidePanel.pictureHeight
                 GameArt {
                     anchors.fill: parent
                     radius: Theme.radiusL
@@ -460,6 +467,7 @@ FocusScope {
                 }
             }
             Text {
+                id: sideTitle
                 width: parent.width
                 text: page.side ? (page.side.title || "") : ""
                 color: Theme.fg
@@ -470,23 +478,31 @@ FocusScope {
                 font.weight: Font.Bold
                 font.pixelSize: Theme.fs(24)
             }
-            Repeater {
-                model: page.side ? page.side.facts : []
-                Text {
-                    width: sidePanel.width
-                    text: modelData
-                    color: Theme.muted
-                    elide: Text.ElideRight
-                    font.family: Theme.textFont
-                    font.pixelSize: Theme.fs(14.5)
+            Column {                            // its facts, spaced as the rest of the column
+                id: sideFacts
+                visible: page.side !== null && (page.side.facts || []).length > 0
+                width: parent.width
+                spacing: sidePanel.spacing
+                Repeater {
+                    model: page.side ? page.side.facts : []
+                    Text {
+                        width: sidePanel.width
+                        text: modelData
+                        color: Theme.muted
+                        elide: Text.ElideRight
+                        font.family: Theme.textFont
+                        font.pixelSize: Theme.fs(14.5)
+                    }
                 }
             }
             Rectangle {
+                id: sideLine
                 visible: page.selectedVideo !== null
                 width: parent.width; height: Math.max(1, Theme.px(1))
                 color: Theme.line
             }
             Column {
+                id: sideDetails
                 visible: page.selectedVideo !== null
                 width: parent.width
                 spacing: Theme.px(3)

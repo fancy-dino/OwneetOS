@@ -6,7 +6,7 @@ pad right a
 wait 1
 pad b lb
 wait 1
-pad lb
+pad lb lb
 wait 1
 pad right right
 pad a
