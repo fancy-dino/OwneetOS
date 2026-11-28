@@ -35,6 +35,9 @@
 #                    folders with only an installer (GOG .sh, Inno Setup, too big, Galaxy, unknown)
 #   @otherfolder     (5.0.1a) a folder "Altro" on RETRO-STICK (with @emulators), a USB disk "BIOS-STICK" with only a
 #                    folder "Other", and the console's own "Altro" with a file of the same name
+#   @keptmedia       (6.6f) a "Movies" and a "Songs" folder on RETRO-STICK (with @emulators @otherfolder), a USB disk
+#                    "MOVIE-STICK" with only a "Video" and a "Musica" folder, and the console's own "Video" with a file
+#                    of the same name
 #   @pictures        (6.9) an invented USB disk "USB-FOTO" with an Immagini folder: pictures at its
 #                    top and in sub-folders, a file that is not a picture, a hidden one; and two
 #                    games on the console's disk, Moss Garden (no cover) and Quiet Orbit (a cover)
@@ -319,6 +322,17 @@ if grep -q '^@otherfolder' /steps.txt; then
     done
     mkdir -p /tmp/unplugged "$HOME/Altro"; echo old > "$HOME/Altro/firmware.bin"
     export OWNEET_DISKS="${OWNEET_DISKS:+$OWNEET_DISKS:}/tmp/disks/BIOS-STICK"
+fi
+# @keptmedia (6.6f, open item 43): videos and music folders copied as "Other" is
+if grep -q '^@keptmedia' /steps.txt; then
+    for r in /tmp/disks/RETRO-STICK/Movies /tmp/disks/MOVIE-STICK/Video; do
+        mkdir -p "$r/Trip"; head -c 900000 /dev/zero > "$r/Trip/day 1.mkv"; head -c 400000 /dev/zero > "$r/bike.mp4"
+    done
+    for r in /tmp/disks/RETRO-STICK/Songs /tmp/disks/MOVIE-STICK/Musica; do
+        mkdir -p "$r"; head -c 300000 /dev/zero > "$r/rain.flac"; head -c 200000 /dev/zero > "$r/morning.mp3"
+    done
+    mkdir -p /tmp/unplugged "$HOME/Video"; echo old > "$HOME/Video/bike.mp4"
+    export OWNEET_DISKS="${OWNEET_DISKS:+$OWNEET_DISKS:}/tmp/disks/MOVIE-STICK"
 fi
 
 # @pictures (6.9): a disk of pictures, and local games to give a cover to

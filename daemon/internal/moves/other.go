@@ -10,6 +10,9 @@ package moves
 // into a hidden folder beside it on the same disk, is checked there, and only then are its files
 // put in place, each one replacing a file with the same name or kept beside it with a new name (the
 // player's choice). A copy that stops or fails never touches what was there.
+//
+// A disk's videos folder and music folder are copied the same way, each into the destination's
+// folder of the same kind (open item 43, approved demo 6.6f): the three are the "kept folders".
 
 import (
 	"errors"
@@ -23,53 +26,69 @@ import (
 	"github.com/fancy-dino/OwneetOS/daemon/internal/syncdisk"
 )
 
-// OtherFolders are the names of a folder "Other", in any case: Other, Altro, Autre / Autres, Otro,
-// Andere / Sonstiges (owner, 2026-11-27). A new one gets the name the request gives (the console's
-// language), else the original's.
-var OtherFolders = []string{"other", "altro", "autre", "autres", "otro", "andere", "sonstiges"}
+// FolderKinds are the names of the kept folders, in any case. "other": Other, Altro, Autre / Autres,
+// Otro, Andere / Sonstiges (owner, 2026-11-27); "videos" and "music": the names the Videos and Music
+// pages read (the frontend's Media::folderNames, owner 2026-11-28: Film / Movies, Songs and their
+// translations). A new one gets the name the request gives (the console's language), else the
+// original's.
+var FolderKinds = map[string][]string{
+	"other":  {"other", "altro", "autre", "autres", "otro", "andere", "sonstiges"},
+	"videos": {"videos", "video", "vidéos", "vídeos", "movies", "film", "films", "filme", "películas"},
+	"music":  {"music", "musica", "musik", "musique", "música", "songs", "canzoni", "brani", "chansons", "canciones", "lieder"},
+}
 
 // staging is the start of the hidden folder a folder "Other" is copied into before its check.
 const staging = ".owneet-other-copy"
 
-func isOtherFolder(name string) bool {
-	for _, o := range OtherFolders {
-		if strings.EqualFold(name, o) {
-			return true
+// folderKind is the kind of a kept folder's name ("other", "videos", "music"), "" for any other name.
+func folderKind(name string) string {
+	for kind, names := range FolderKinds {
+		for _, n := range names {
+			if strings.EqualFold(name, n) {
+				return kind
+			}
 		}
 	}
-	return false
+	return ""
 }
 
-// isOther: dir is the folder "Other" at the top of a mounted disk or of the console's own disk.
+// isOther: dir is a kept folder (Other, videos, music) at the top of a mounted disk or of the
+// console's own disk.
 func (m *Manager) isOther(dir string) bool {
-	if !isOtherFolder(filepath.Base(dir)) {
+	if folderKind(filepath.Base(dir)) == "" {
 		return false
 	}
 	parent := filepath.Dir(dir)
 	return parent == filepath.Clean(m.Home) || filepath.Dir(parent) == filepath.Clean(m.Media)
 }
 
-// otherFolder is a destination's folder "Other": the one it has, or a new one named name.
+// otherFolder is a destination's kept folder of name's kind: the one it has, or a new one named name.
 func otherFolder(root, name string) string {
+	kind := folderKind(name)
 	entries, _ := os.ReadDir(root)
 	for _, e := range entries {
-		if e.IsDir() && isOtherFolder(e.Name()) {
+		if e.IsDir() && folderKind(e.Name()) == kind {
 			return filepath.Join(root, e.Name())
 		}
 	}
 	return filepath.Join(root, name)
 }
 
-// newOtherName: the name a new folder "Other" gets: the request's when it is one of the names,
-// else the original's.
+// newOtherName: the name a new kept folder gets: the request's for its kind (FolderNames; OtherName
+// for "Other") when it is one of that kind's names, else the original's.
 func newOtherName(req Request, dir string) string {
-	if isOtherFolder(req.OtherName) && !strings.ContainsAny(req.OtherName, `/\`) {
-		return req.OtherName
+	kind := folderKind(filepath.Base(dir))
+	name := req.FolderNames[kind]
+	if name == "" && kind == "other" {
+		name = req.OtherName
+	}
+	if name != "" && folderKind(name) == kind && !strings.ContainsAny(name, `/\`) {
+		return name
 	}
 	return filepath.Base(dir)
 }
 
-// SameNames tells which files of a folder "Other" (dir) the destination's folder "Other" has
+// SameNames tells which files of a kept folder (dir) the destination's folder of its kind has
 // already, by their path in it, sorted: the player chooses what becomes of them before the copy.
 func (m *Manager) SameNames(dir, to string) ([]string, error) {
 	dir = filepath.Clean(dir)
@@ -213,7 +232,7 @@ func (m *Manager) runOther(req Request, g Game, remove bool, root string) bool {
 		}
 		_ = syncdisk.Dir(filepath.Dir(g.Dir))
 	}
-	m.Log.Info("folder Other copied", "to", dest, "replace", req.Replace, "removed", remove)
+	m.Log.Info("kept folder copied", "to", dest, "replace", req.Replace, "removed", remove)
 	m.set(func(s *Status) { s.Moved = append(s.Moved, dest) }, true)
 	return true
 }

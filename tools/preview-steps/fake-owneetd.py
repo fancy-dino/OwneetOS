@@ -532,9 +532,13 @@ class Handler(BaseHTTPRequestHandler):
             later(3, installed)
             return self.reply(202)
         if path == "/v1/moves/same":
-            # 5.0.1a: the files of a folder "Other" that the destination's "Other" has already
-            names = ("other", "altro", "autre", "autres", "otro", "andere", "sonstiges")
+            # 5.0.1a / 6.6f: the files of a kept folder (Other, videos, music) that the destination's folder of
+            # the same kind has already
+            kinds = (("other", "altro", "autre", "autres", "otro", "andere", "sonstiges"),
+                     ("videos", "video", "vidéos", "vídeos", "movies", "film", "films", "filme", "películas"),
+                     ("music", "musica", "musik", "musique", "música", "songs", "canzoni", "brani", "chansons", "canciones", "lieder"))
             src, to = body.get("dir", ""), body.get("to", "")
+            names = next((k for k in kinds if os.path.basename(src).lower() in k), ())
             root = os.path.expanduser("~") if to == "internal" else to
             dest = next((os.path.join(root, d) for d in (os.listdir(root) if os.path.isdir(root) else [])
                          if d.lower() in names and os.path.isdir(os.path.join(root, d))), "")
@@ -545,6 +549,16 @@ class Handler(BaseHTTPRequestHandler):
                     if dest and os.path.exists(os.path.join(dest, rel)):
                         same.append(rel)
             return self.reply(200, {"names": sorted(same)})
+        if path == "/v1/disks/eject":
+            # 6.12: the disk's folder goes, as when it is unplugged; a file ".busy" on it: still in use
+            disk = body.get("path", "")
+            if not disk.startswith("/tmp/disks/") or not os.path.isdir(disk):
+                return self.reply(400, {"error": {"code": "disks.invalid", "message": "not a disk"}})
+            if os.path.exists(os.path.join(disk, ".busy")):
+                return self.reply(409, {"error": {"code": "disks.busy", "message": "in use"}})
+            os.makedirs("/tmp/unplugged", exist_ok=True)
+            os.rename(disk, os.path.join("/tmp/unplugged", os.path.basename(disk)))
+            return self.reply(200, {})
         if path == "/v1/moves":
             games = body.get("games") or []
             with lock:

@@ -69,6 +69,22 @@ function matches(kinds, filter) {
     return filter === "all" || kinds.indexOf(filter) >= 0;
 }
 
+// The Apps section's sorts (owner, 2026-11-28, approved demo 5.7c, open item 42): the default order (the page's
+// order above), by name, or the most used first (equal counts in the default order)
+var SORTS = ["fixed", "name", "used"];
+
+function sortKeys(keys, sort, nameOf, uses) {
+    if (sort === "name")
+        return keys.slice().sort(function (a, b) { return nameOf(a).localeCompare(nameOf(b)); });
+    if (sort === "used") {
+        var count = function (k) { return (uses && uses[k]) || 0; };
+        return keys.map(function (k, i) { return { k: k, i: i }; })
+            .sort(function (x, y) { return count(y.k) - count(x.k) || x.i - y.i; })
+            .map(function (x) { return x.k; });
+    }
+    return keys.slice();
+}
+
 // The uses without the apps that are not installed (removing an app clears its count); null when
 // nothing changes
 function pruneUses(apps, uses) {
@@ -83,4 +99,5 @@ function pruneUses(apps, uses) {
 
 if (typeof module !== "undefined")
     module.exports = { HOME_PLACES: HOME_PLACES, ALL_APPS: ALL_APPS, fixedOrder: fixedOrder, pageOrder: pageOrder,
-                       homeOrder: homeOrder, pruneUses: pruneUses, FILTERS: FILTERS, kindsOf: kindsOf, matches: matches };
+                       homeOrder: homeOrder, pruneUses: pruneUses, FILTERS: FILTERS, kindsOf: kindsOf, matches: matches,
+                       SORTS: SORTS, sortKeys: sortKeys };

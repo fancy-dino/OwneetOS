@@ -3,6 +3,7 @@
 
 #include "Emulators.h"
 #include "Log.h"
+#include "Media.h"
 #include "Paths.h"
 #include "model/gaming/Game.h"
 
@@ -264,26 +265,69 @@ QString DiskGames::otherFolderName(const QString& language) const
          : QStringLiteral("Other");
 }
 
+namespace {
+// A folder's files (in its sub-folders too) and their bytes: {dir, files, size}; empty with no file
+QVariantMap countFiles(const QString& dir)
+{
+    qint64 bytes = 0;
+    int files = 0;
+    QDirIterator it(dir, QDir::Files | QDir::Hidden | QDir::NoSymLinks, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        it.next();
+        bytes += it.fileInfo().size();
+        ++files;
+    }
+    if (files == 0)
+        return {};
+    return { { QStringLiteral("dir"), dir }, { QStringLiteral("files"), files }, { QStringLiteral("size"), static_cast<double>(bytes) } };
+}
+} // namespace
+
 QVariantMap DiskGames::otherFolder(const QString& root) const
 {
     const QStringList dirs = QDir(root).entryList(QDir::Dirs | QDir::NoDotAndDotDot);
     for (const QString& name : dirs) {
-        if (!otherNames().contains(name.toLower()))
-            continue;
-        const QString dir = QDir(root).filePath(name);
-        qint64 bytes = 0;
-        int files = 0;
-        QDirIterator it(dir, QDir::Files | QDir::Hidden | QDir::NoSymLinks, QDirIterator::Subdirectories);
-        while (it.hasNext()) {
-            it.next();
-            bytes += it.fileInfo().size();
-            ++files;
-        }
-        if (files == 0)
-            return {};
-        return { { QStringLiteral("dir"), dir }, { QStringLiteral("files"), files }, { QStringLiteral("size"), static_cast<double>(bytes) } };
+        if (otherNames().contains(name.toLower()))
+            return countFiles(QDir(root).filePath(name));
     }
     return {};
+}
+
+QVariantList DiskGames::keptFolders(const QString& root) const
+{
+    QVariantList out;
+    const QStringList dirs = QDir(root).entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+    for (const QString kind : { QStringLiteral("videos"), QStringLiteral("music") }) {
+        for (const QString& name : dirs) {
+            if (!Media::folderNames(kind).contains(name.toLower()))
+                continue;
+            QVariantMap folder = countFiles(QDir(root).filePath(name));
+            if (folder.isEmpty())
+                continue;
+            folder.insert(QStringLiteral("kind"), kind);
+            out.append(folder);
+        }
+    }
+    QVariantMap other = otherFolder(root);
+    if (!other.isEmpty()) {
+        other.insert(QStringLiteral("kind"), QStringLiteral("other"));
+        out.append(other);
+    }
+    return out;
+}
+
+QString DiskGames::keptFolderName(const QString& kind, const QString& language) const
+{
+    if (kind == QLatin1String("other"))
+        return otherFolderName(language);
+    // the Videos and Music pages' names in the console's language (owner, 2026-11-28)
+    const QString lang = language.left(2);
+    if (kind == QLatin1String("videos"))
+        return lang == QLatin1String("it") ? QStringLiteral("Video") : lang == QLatin1String("fr") ? QString::fromUtf8("Vidéos")
+             : lang == QLatin1String("es") ? QString::fromUtf8("Vídeos") : QStringLiteral("Videos");
+    return lang == QLatin1String("it") ? QStringLiteral("Musica") : lang == QLatin1String("fr") ? QStringLiteral("Musique")
+         : lang == QLatin1String("es") ? QString::fromUtf8("Música") : lang == QLatin1String("de") ? QStringLiteral("Musik")
+         : QStringLiteral("Music");
 }
 
 double DiskGames::installerSize(const QString& installer, const QString& game_dir) const

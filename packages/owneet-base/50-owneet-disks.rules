@@ -10,3 +10,14 @@ polkit.addRule(function (action, subject) {
         return polkit.Result.YES;
     }
 });
+// Settings → Advanced → "Remove a disk safely" (open item 44): owneetd starts owneet-eject@<kernel
+// name>.service, which unmounts a USB disk mounted by owneet-mount, without force. Only start, only
+// the console user in the active local session.
+polkit.addRule(function (action, subject) {
+    if (action.id === "org.freedesktop.systemd1.manage-units" &&
+            subject.user === "owneet" && subject.local && subject.active &&
+            /^owneet-eject@[a-z0-9]+\.service$/.test(action.lookup("unit") || "") &&
+            action.lookup("verb") === "start") {
+        return polkit.Result.YES;
+    }
+});

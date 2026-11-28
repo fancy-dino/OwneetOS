@@ -25,6 +25,7 @@ import (
 	"github.com/fancy-dino/OwneetOS/daemon/internal/config"
 	"github.com/fancy-dino/OwneetOS/daemon/internal/diskprep"
 	"github.com/fancy-dino/OwneetOS/daemon/internal/display"
+	"github.com/fancy-dino/OwneetOS/daemon/internal/eject"
 	"github.com/fancy-dino/OwneetOS/daemon/internal/events"
 	"github.com/fancy-dino/OwneetOS/daemon/internal/gamepad"
 	"github.com/fancy-dino/OwneetOS/daemon/internal/installer"
@@ -360,6 +361,13 @@ func run(configPath string) error {
 	}
 
 	movesMgr := &moves.Manager{Broker: broker, Log: log, Home: os.Getenv("HOME"), Media: "/run/media/owneet"}
+	// Settings → Advanced → "Remove a disk safely" (open item 44): owneet-eject@ units, which polkit lets
+	// the console user start; the limit only stops a wait for a unit that never ends (it has its own)
+	var ejectAPI api.Eject
+	if runner, err := eject.NewSystemdRunner(3 * time.Minute); err == nil {
+		defer runner.Close()
+		ejectAPI = &eject.Manager{Log: log, Units: runner, StateDir: "/run/owneet-mount"}
+	}
 	// The Videos and Music pages' player ([[step-5.6-local-videos-and-music]]): mpv with OwneetOS's
 	// configuration, one at a time like a game; its saved positions on the console's disk, where
 	// the interface reads them
@@ -405,6 +413,7 @@ func run(configPath string) error {
 		Installer:       installerAPI,
 		DiskPrep:        diskPrepAPI,
 		Moves:           movesMgr,
+		Eject:           ejectAPI,
 		Player:          playerAPI,
 		Legend:          legendAPI,
 	}

@@ -1003,6 +1003,17 @@
   "settings.advanced": "Advanced",
   "advanced.files": "File manager",
   "advanced.files.detail": "Look through the files on the disks and delete what is not needed",
+  "advanced.remove": "Remove a disk safely",
+  "advanced.remove.detail": "Before unplugging a USB disk or stick",
+  "advanced.remove.none": "No disk to remove",
+  "remove.title": "Which disk do you want to remove?",
+  "remove.text": "The disks inside the console are not listed: they are not unplugged.",
+  "remove.busy.game": "One of its games is open: close it first",
+  "remove.busy.copy": "A copy is going on: wait for its end",
+  "remove.done": "You can unplug {disk}",
+  "remove.done.text": "To use it again, unplug it and plug it back in.",
+  "remove.error.busy": "{disk} cannot be removed now: something is still using it",
+  "remove.error": "{disk} could not be removed",
   "files.places": "Places",
   "files.games": "Games · {disk}",
   "files.windows": "Windows games’ data",
@@ -1205,6 +1216,9 @@
   "apps.filter.local": "Local",
   "apps.filter.online": "Online",
   "apps.empty.filter": "No apps here",
+  "apps.sort.fixed": "Default order",
+  "apps.sort.name": "Name",
+  "apps.sort.used": "Most used",
   "apps.count": {
     "one": "{n} app",
     "other": "{n} apps"
@@ -1301,6 +1315,13 @@
   "other.same.keep.text": "The USB disk’s ones get a new name, for example {example}.",
   "other.same.keep": "Keep both",
   "other.same.replace": "Replace them",
+  "kept.videos": "Videos",
+  "kept.music": "Music",
+  "kept.plug.only.text": "Watch and listen to them from the USB disk, or copy them to the console to have them without it too.",
+  "kept.same.title": {
+    "one": "{n} file with the same name is already on {disk}",
+    "other": "{n} files with the same names are already on {disk}"
+  },
   "emu.consoles": {
     "one": "{n} console",
     "other": "{n} consoles"

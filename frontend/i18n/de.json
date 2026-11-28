@@ -1003,6 +1003,17 @@
   "settings.advanced": "Erweitert",
   "advanced.files": "Dateiverwaltung",
   "advanced.files.detail": "Dateien auf den Laufwerken ansehen und Unnötiges löschen",
+  "advanced.remove": "Laufwerk sicher entfernen",
+  "advanced.remove.detail": "Bevor du ein USB-Laufwerk oder einen USB-Stick absteckst",
+  "advanced.remove.none": "Kein Laufwerk zum Entfernen",
+  "remove.title": "Welches Laufwerk möchtest du entfernen?",
+  "remove.text": "Die Laufwerke in der Konsole erscheinen hier nicht, denn sie werden nicht abgesteckt.",
+  "remove.busy.game": "Eines seiner Spiele ist offen: Schließe es zuerst",
+  "remove.busy.copy": "Eine Kopie läuft: Warte, bis sie fertig ist",
+  "remove.done": "Du kannst {disk} abstecken",
+  "remove.done.text": "Um es wieder zu nutzen, stecke es ab und wieder an.",
+  "remove.error.busy": "{disk} kann jetzt nicht entfernt werden: Etwas nutzt es noch",
+  "remove.error": "{disk} konnte nicht entfernt werden",
   "files.places": "Orte",
   "files.games": "Spiele · {disk}",
   "files.windows": "Daten der Windows-Spiele",
@@ -1205,6 +1216,9 @@
   "apps.filter.local": "Lokal",
   "apps.filter.online": "Online",
   "apps.empty.filter": "Hier sind keine Apps",
+  "apps.sort.fixed": "Standardreihenfolge",
+  "apps.sort.name": "Name",
+  "apps.sort.used": "Meistgenutzt",
   "apps.count": {
     "one": "{n} App",
     "other": "{n} Apps"
@@ -1301,6 +1315,13 @@
   "other.same.keep.text": "Die vom USB-Laufwerk bekommen einen neuen Namen, zum Beispiel {example}.",
   "other.same.keep": "Beide behalten",
   "other.same.replace": "Ersetzen",
+  "kept.videos": "Videos",
+  "kept.music": "Musik",
+  "kept.plug.only.text": "Sieh und hör sie dir vom USB-Laufwerk an oder kopiere sie auf die Konsole, um sie auch ohne es zu haben.",
+  "kept.same.title": {
+    "one": "{n} Datei mit demselben Namen ist schon auf {disk}",
+    "other": "{n} Dateien mit denselben Namen sind schon auf {disk}"
+  },
   "emu.consoles": {
     "one": "{n} Konsole",
     "other": "{n} Konsolen"

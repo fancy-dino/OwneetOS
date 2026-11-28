@@ -61,6 +61,7 @@ NavArea {
     signal openPalettes()
     signal adjustDisplayArea()           // Display → "Display area" (3y)
     signal openFiles()                   // Advanced → "File manager" (6.11)
+    signal removeDisk()                  // Advanced → "Remove a disk safely" (6.12)
     signal openLanguages()
     signal openTimeZones()              // Language → Time zone (6.1)
     signal openClock()                  // Language → Date and time: by hand without the internet
@@ -1052,6 +1053,15 @@ NavArea {
                         text: Tr.tr("advanced.files")
                         detail: Tr.tr("advanced.files.detail")
                         onActivated: page.openFiles()
+                    }
+                    // 6.12 (open item 44): the USB disks to unplug; with none, the row says so
+                    SettingRow {
+                        readonly property bool any: page.volumes.some(v => v.key !== "internal" && v.usb === true)
+                        width: parent.width
+                        kind: "picker"
+                        text: Tr.tr("advanced.remove")
+                        detail: Tr.tr(any ? "advanced.remove.detail" : "advanced.remove.none")
+                        onActivated: if (any) page.removeDisk()
                     }
                 }
             }

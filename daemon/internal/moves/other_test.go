@@ -179,3 +179,65 @@ func TestFreeFile(t *testing.T) {
 		}
 	}
 }
+
+// The videos and music folders are copied as "Other" is (open item 43, approved demo 6.6f): each into
+// the destination's folder of its kind, a new one named as the request says for its kind.
+func TestMediaFoldersGoIntoTheirKind(t *testing.T) {
+	m, _, media := setup(t)
+	videos := filepath.Join(media, "USB", "Movies")
+	music := filepath.Join(media, "USB", "Songs")
+	os.MkdirAll(videos, 0o755)
+	os.MkdirAll(music, 0o755)
+	os.WriteFile(filepath.Join(videos, "trip.mp4"), []byte("new"), 0o644)
+	os.WriteFile(filepath.Join(music, "rain.flac"), []byte("song"), 0o644)
+	// the console has a videos folder already (another name of the same kind), no music folder
+	there := filepath.Join(m.Home, "Film")
+	os.MkdirAll(there, 0o755)
+	os.WriteFile(filepath.Join(there, "trip.mp4"), []byte("old"), 0o644)
+	if names, err := m.SameNames(videos, Internal); err != nil || !reflect.DeepEqual(names, []string{"trip.mp4"}) {
+		t.Fatalf("same names: %v %v", names, err)
+	}
+	req := Request{Games: []Game{{Dir: videos, Title: "Video"}, {Dir: music, Title: "Musica"}}, To: Internal,
+		FolderNames: map[string]string{"videos": "Video", "music": "Musica", "other": "Altro"}}
+	if err := m.Start(req); err != nil {
+		t.Fatal(err)
+	}
+	st := finish(t, m)
+	if len(st.Moved) != 2 || len(st.Failed) != 0 {
+		t.Fatalf("status %+v", st)
+	}
+	if read(t, filepath.Join(there, "trip.mp4")) != "old" || read(t, filepath.Join(there, "trip (2).mp4")) != "new" {
+		t.Error("the video with the same name was not kept beside the old one")
+	}
+	if read(t, filepath.Join(m.Home, "Musica", "rain.flac")) != "song" {
+		t.Error("the music folder was not made in the console's language")
+	}
+	if _, err := os.Stat(filepath.Join(m.Home, "Movies")); !os.IsNotExist(err) {
+		t.Error("a second videos folder was made")
+	}
+	noStaging(t, m.Home)
+}
+
+func TestFolderNameOfAnotherKindIsRefused(t *testing.T) {
+	m, _, media := setup(t)
+	music := filepath.Join(media, "USB", "Music")
+	os.MkdirAll(music, 0o755)
+	os.WriteFile(filepath.Join(music, "a.mp3"), []byte("a"), 0o644)
+	// a name of another kind is not used: the original's name is kept
+	if err := m.Start(Request{Games: []Game{{Dir: music, Title: "Music"}}, To: Internal, FolderNames: map[string]string{"music": "Video"}}); err != nil {
+		t.Fatal(err)
+	}
+	finish(t, m)
+	if read(t, filepath.Join(m.Home, "Music", "a.mp3")) != "a" {
+		t.Error("the music folder did not keep its own name")
+	}
+}
+
+func TestFolderKind(t *testing.T) {
+	for name, want := range map[string]string{"VIDÉOS": "videos", "Películas": "videos", "Lieder": "music", "Altro": "other",
+		"Giochi": "", "filmes": ""} {
+		if got := folderKind(name); got != want {
+			t.Errorf("%s: %q, want %q", name, got, want)
+		}
+	}
+}

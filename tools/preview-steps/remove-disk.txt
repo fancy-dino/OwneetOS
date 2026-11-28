@@ -1,0 +1,26 @@
+@nogames
+@owneetd
+@emulators
+@otherfolder
+# Removing a disk safely (approved demo 6.12, open item 44): Settings > Advanced > "Remove a disk safely": the USB disks
+# with their free space; A on one removes it and a notice says it can be unplugged; the disk leaves the list.
+wait 3
+pad lb
+pad up
+wait 0.5
+pad right
+pad down
+wait 0.5
+shot rd-01-advanced
+pad a
+wait 1
+shot rd-02-which-disk
+pad a
+wait 1.5
+shot rd-03-notice
+pad a
+wait 1
+shot rd-04-one-left
+pad a
+wait 1.5
+shot rd-05-none-left

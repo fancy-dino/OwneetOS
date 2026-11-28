@@ -2,6 +2,7 @@
 #include <QtTest/QtTest>
 
 #include "owneet/DiskGames.h"
+#include "owneet/Media.h"
 
 #include <QDir>
 #include <QFile>
@@ -52,6 +53,36 @@ private slots:
         QCOMPARE(games.otherFolderName(QStringLiteral("en")), QStringLiteral("Other"));
         for (const QString& lang : { "it", "de", "fr", "es", "en" })
             QVERIFY(owneet::DiskGames::otherNames().contains(games.otherFolderName(lang).toLower()));
+    }
+    // 6.6f (open item 43): the videos and music folders, then "Other"; empty folders left out
+    void keptFolders()
+    {
+        QTemporaryDir disk;
+        owneet::DiskGames games;
+        write(disk.filePath(QStringLiteral("Movies/a.mkv")), 4);
+        write(disk.filePath(QStringLiteral("Songs/b.flac")), 2);
+        write(disk.filePath(QStringLiteral("Altro/c.bin")), 1);
+        QDir().mkpath(disk.filePath(QStringLiteral("Musique")));
+        write(disk.filePath(QStringLiteral("Giochi/d.exe")), 1);
+        const QVariantList kept = games.keptFolders(disk.path());
+        QCOMPARE(kept.size(), 3);
+        QCOMPARE(kept[0].toMap().value(QStringLiteral("kind")).toString(), QStringLiteral("videos"));
+        QCOMPARE(kept[0].toMap().value(QStringLiteral("dir")).toString(), disk.filePath(QStringLiteral("Movies")));
+        QCOMPARE(kept[1].toMap().value(QStringLiteral("kind")).toString(), QStringLiteral("music"));
+        QCOMPARE(kept[1].toMap().value(QStringLiteral("size")).toDouble(), 2.0);
+        QCOMPARE(kept[2].toMap().value(QStringLiteral("kind")).toString(), QStringLiteral("other"));
+    }
+    void keptFolderName()
+    {
+        owneet::DiskGames games;
+        QCOMPARE(games.keptFolderName(QStringLiteral("videos"), QStringLiteral("it")), QStringLiteral("Video"));
+        QCOMPARE(games.keptFolderName(QStringLiteral("music"), QStringLiteral("de-DE")), QStringLiteral("Musik"));
+        QCOMPARE(games.keptFolderName(QStringLiteral("other"), QStringLiteral("es")), QStringLiteral("Otro"));
+        // every new name is one the Videos and Music pages read (and owneetd takes)
+        for (const QString lang : { QStringLiteral("en"), QStringLiteral("it"), QStringLiteral("fr"), QStringLiteral("es"), QStringLiteral("de") }) {
+            for (const QString kind : { QStringLiteral("videos"), QStringLiteral("music") })
+                QVERIFY(owneet::Media::folderNames(kind).contains(games.keptFolderName(kind, lang).toLower()));
+        }
     }
 };
 

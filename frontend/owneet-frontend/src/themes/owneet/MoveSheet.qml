@@ -54,7 +54,10 @@ Dialog {
     readonly property bool consoles: games.some(g => g.console === true)    // 4.9b: other words
     // a plugged-in disk with consoles or a folder "Other": the words for several kinds of items (4.9b, 5.0.1a)
     readonly property bool mixed: plugGames.some(g => g.console === true || g.other === true)
-    readonly property var otherItem: plugGames.find(g => g.other === true) || null
+    readonly property var otherItem: plugGames.find(g => g.kind === "other") || null
+    // 6.6f: the kept folders (Other, videos, music), and whether a videos or music folder is among them
+    readonly property var keptItems: plugGames.filter(g => g.other === true)
+    readonly property bool keptMedia: keptItems.some(g => g.kind !== "other")
     readonly property real need: games.reduce((a, g) => a + g.size, 0)
     readonly property string fromName: theme ? theme.diskName(from) : ""
     readonly property string toName: theme ? theme.diskName(to) : ""
@@ -118,10 +121,13 @@ Dialog {
         plugGames = list.filter(g => GameInfo.emulated(g) && !seen[g.extra["emu.console"]] && (seen[g.extra["emu.console"]] = true)).map(g => consoleOf(g))
             .concat(list.filter(g => !GameInfo.emulated(g))
                     .map(g => ({ dir: String(g.extra["disk.dir"]), title: g.title, size: diskGames.folderSize(String(g.extra["disk.dir"])) })));
-        // 5.0.1a: its folder "Other", one more item
-        const other = diskGames.otherFolder(key);
-        if (other.dir !== undefined)
-            plugGames = plugGames.concat([{ dir: String(other.dir), title: Tr.tr("other.name"), size: other.size, files: other.files, other: true }]);
+        // 5.0.1a / 6.6f: its kept folders (videos, music, then "Other"), one more item each; two of
+        // the same kind are told apart by their own names
+        const kept = diskGames.keptFolders(key), kinds = {};
+        kept.forEach(f => kinds[f.kind] = (kinds[f.kind] || 0) + 1);
+        plugGames = plugGames.concat(kept.map(f => ({
+            dir: String(f.dir), size: f.size, files: f.files, other: true, kind: String(f.kind),
+            title: kinds[f.kind] > 1 ? String(f.dir).split("/").pop() : Tr.tr(f.kind === "other" ? "other.name" : "kept." + f.kind) })));
         replace = false;
         games = plugGames;
         const all = {};
@@ -135,19 +141,26 @@ Dialog {
     }
     function showPlug() {
         mode = "plug";
-        const cons = plugGames.filter(g => g.console === true).length, other = otherItem !== null;
-        const n = plugGames.length - cons - (other ? 1 : 0);
+        const cons = plugGames.filter(g => g.console === true).length, kept = keptItems;
+        const n = plugGames.length - cons - kept.length;
         const words = [];
         if (n > 0) words.push(Tr.trn("games.count", n));
         if (cons > 0) words.push(Tr.trn("emu.consoles", cons));
-        if (other) words.push(Tr.tr("other.plug.folder", { folder: Tr.tr("other.name") }));
+        // 6.6f: with videos or music, each folder by its name ("3 games, Videos, Music and Other");
+        // only "Other": "the folder Other" (5.0.1a)
+        if (keptMedia) kept.forEach(g => words.push(g.title));
+        else if (otherItem) words.push(Tr.tr("other.plug.folder", { folder: Tr.tr("other.name") }));
         title = !mixed ? Tr.tr("move.plug.title", { n: n })
-              : Tr.tr("emu.plug.title", { what: words.length > 2 ? Tr.tr("emu.plug.and3", { a: words[0], b: words[1], c: words[2] })
+              : Tr.tr("emu.plug.title", { what: words.length > 3 ? Tr.tr("emu.plug.and", { a: words.slice(0, -1).join(", "), b: words[words.length - 1] })
+                                              : words.length > 2 ? Tr.tr("emu.plug.and3", { a: words[0], b: words[1], c: words[2] })
                                               : words.length > 1 ? Tr.tr("emu.plug.and", { a: words[0], b: words[1] }) : words[0] });
-        if (other && plugGames.length === 1) {
-            // 5.0.1a: only a folder "Other": its copy, or not now; no word on what it is for
-            text = Tr.tr("other.plug.only.text", { files: Tr.trn("other.plug.files", otherItem.files), size: GameInfo.sizeAuto(otherItem.size) });
-            buttons = [{ text: Tr.tr("move.plug.copy"), style: "primary", action: () => root.showDisks() },
+        if (kept.length > 0 && kept.length === plugGames.length) {
+            // 5.0.1a: only a folder "Other": its copy, or not now; no word on what it is for. 6.6f: only
+            // kept folders with videos or music: watch them from the disk, or copy them (the list first
+            // when there are several)
+            text = keptMedia ? Tr.tr("kept.plug.only.text")
+                 : Tr.tr("other.plug.only.text", { files: Tr.trn("other.plug.files", otherItem.files), size: GameInfo.sizeAuto(otherItem.size) });
+            buttons = [{ text: Tr.tr("move.plug.copy"), style: "primary", action: () => kept.length > 1 ? root.showChoose() : root.showDisks() },
                        { text: Tr.tr("other.plug.later"), action: () => root.close() }];
         } else {
             text = Tr.tr("move.plug.text");
@@ -278,23 +291,32 @@ Dialog {
         defaultIndex = 0;
         Qt.callLater(focusDefault);
     }
-    // a plugged-in disk's items go to this disk at once; a folder "Other" first asks about the files
-    // with the same names that the disk's "Other" has (5.0.1a)
+    // a plugged-in disk's items go to this disk at once; its kept folders first ask about the files
+    // with the same names that the disk's folders of the same kinds have, one question for all
+    // (5.0.1a, 6.6f)
     function pickDisk(key) {
         to = key;
-        const other = games.find(g => g.other === true);
-        if (!other) {
+        const kept = games.filter(g => g.other === true);
+        if (kept.length === 0) {
             start();
             return;
         }
-        owneetd.post("/v1/moves/same", { dir: other.dir, to: key }, (status, data) => {
-            const names = status === 200 && data && data.names ? data.names : [];
+        let names = [], left = kept.length;
+        kept.forEach(g => owneetd.post("/v1/moves/same", { dir: g.dir, to: key }, (status, data) => {
+            if (status === 200 && data && data.names)
+                names = names.concat(data.names);
+            if (--left > 0)
+                return;
             if (names.length > 0) root.showSame(names); else root.start();
-        });
+        }));
     }
     function showSame(names) {
         mode = "same";
-        title = Tr.trn("other.same.title", names.length, { folder: Tr.tr("other.name"), disk: toName });
+        // only "Other": "N files of Other are already on ..." (5.0.1a); with videos or music, "N files
+        // with the same names are already on ..." (6.6f)
+        title = games.some(g => g.other === true && g.kind !== "other")
+            ? Tr.trn("kept.same.title", names.length, { disk: toName })
+            : Tr.trn("other.same.title", names.length, { folder: Tr.tr("other.name"), disk: toName });
         const shown = names.slice(0, 3).join(", ");
         const list = names.length > 3 ? Tr.tr("other.same.more", { names: shown, n: names.length - 3 }) : shown;
         // the example: the first one's new name, " (2)" before its extension (owneetd's freeFile)
@@ -316,8 +338,12 @@ Dialog {
         // a plugged-in disk: each game's own choice (6.6c); otherwise one for all
         owneetd.post("/v1/moves", { games: games.map(g => ({ dir: g.dir, title: g.title, remove: plugged && removing[g.dir] === true })),
                                     to: to, remove: remove,
-                                    // 5.0.1a: a new folder "Other" in the console's language; the same names' choice
-                                    otherName: diskGames.otherFolderName(Tr.language), replace: replace }, (status, data) => {
+                                    // 5.0.1a / 6.6f: a new kept folder in the console's language; the same names' choice
+                                    otherName: diskGames.otherFolderName(Tr.language),
+                                    folderNames: { other: diskGames.keptFolderName("other", Tr.language),
+                                                   videos: diskGames.keptFolderName("videos", Tr.language),
+                                                   music: diskGames.keptFolderName("music", Tr.language) },
+                                    replace: replace }, (status, data) => {
             if (status === 202)
                 return;
             Nav.feedback("error");
@@ -439,6 +465,9 @@ Dialog {
         const copied = games.filter(g => skippedTitles.indexOf(g.title) < 0 && failedTitles.indexOf(g.title) < 0);
         running = false;
         close(true);
+        // 6.6f: videos or music copied (or their originals removed): the Videos and Music pages read again
+        if (copied.some(g => g.other === true && g.kind !== "other"))
+            media.disksChanged();
         if (root.theme) {
             root.theme.readGamesQuietly();
             if (copied.length > 0 && failedTitles.length === 0) {

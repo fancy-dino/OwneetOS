@@ -72,6 +72,8 @@ type Server struct {
 	DiskPrep DiskPrep
 	// Moves copies and moves games between disks.
 	Moves Moves
+	// Eject unmounts a USB disk before it is unplugged (nil without a system bus).
+	Eject Eject
 	// Player plays the Videos and Music pages' files (nil: not available).
 	Player Player
 	// Legend is the command legend's state (nil: not available).
@@ -176,6 +178,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/disks", s.handleDisks)
 	mux.HandleFunc("GET /v1/disks/prepare", s.handleDiskPrepStatus)
 	mux.HandleFunc("POST /v1/disks/prepare", s.handleDiskPrep)
+	if s.Eject != nil {
+		mux.HandleFunc("POST /v1/disks/eject", s.handleDiskEject)
+	}
 	mux.HandleFunc("GET /v1/windows", s.handleWindows)
 	mux.HandleFunc("POST /v1/windows/needed", s.handleWindowsNeeded)
 	mux.HandleFunc("GET /v1/installs", s.handleInstalls)

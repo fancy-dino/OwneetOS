@@ -67,6 +67,12 @@ public:
     Q_INVOKABLE QString otherFolderName(const QString& language) const;
     /// A disk's folder "Other" with files in it: {dir, files, size}; empty when there is none, or no file
     Q_INVOKABLE QVariantMap otherFolder(const QString& root) const;
+    /// A disk's kept folders with files in them (open item 43, approved demo 6.6f): its videos folders
+    /// and music folders (Media::folderNames), then its folder "Other"; each {dir, files, size, kind}
+    /// (kind "videos", "music" or "other"), copied by owneetd into the destination's folder of its kind
+    Q_INVOKABLE QVariantList keptFolders(const QString& root) const;
+    /// The name a new kept folder of a kind gets, in the console's language (as owneetd makes it)
+    Q_INVOKABLE QString keptFolderName(const QString& kind, const QString& language) const;
     /// What deleting a game's installer frees (6.8): the installer with its parts (GOG's setup_*.exe and
     /// setup_*-N.bin); the whole folder when it is a folder of its own. 0 when it is gone.
     Q_INVOKABLE double installerSize(const QString& installer, const QString& game_dir) const;

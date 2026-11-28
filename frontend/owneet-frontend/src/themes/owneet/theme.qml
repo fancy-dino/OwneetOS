@@ -28,6 +28,9 @@ FocusScope {
     ]
     property string librarySort: "recent"
     onLibrarySortChanged: save("librarySort", librarySort)
+    // The Apps section's sort (5.7c, approved demo design/demos/5.7c-apps-disks-sort.html): fixed, name, used
+    property string appsSort: "fixed"
+    onAppsSortChanged: save("appsSort", appsSort)
     // Videos (5.6): the next video of the folder starts by itself (on for a new console)
     property bool mediaAutoplay: true
     onMediaAutoplayChanged: save("mediaAutoplay", mediaAutoplay)
@@ -45,6 +48,8 @@ FocusScope {
     Component.onCompleted: {
         prefs.forEach(p => { if (api.memory.has(p[0])) Theme[p[1]] = api.memory.get(p[0]); });
         if (api.memory.has("librarySort")) librarySort = api.memory.get("librarySort");
+        if (api.memory.has("appsSort") && Apps.SORTS.indexOf(String(api.memory.get("appsSort"))) >= 0)
+            appsSort = String(api.memory.get("appsSort"));
         if (api.memory.has("mediaAutoplay")) mediaAutoplay = api.memory.get("mediaAutoplay") === true;
         if (api.memory.has("mediaAudioLanguage")) mediaAudioLanguage = String(api.memory.get("mediaAudioLanguage"));
         if (api.memory.has("mediaSubtitles")) mediaSubtitles = String(api.memory.get("mediaSubtitles"));
@@ -259,7 +264,7 @@ FocusScope {
             return;
         const was = windowOpen || fileManager.visible;
         if (moveSheet.visible) { if (moveSheet.running) moveSheet.hide(); else moveSheet.close(true); }
-        for (const w of [osk, dialog, quick, notices, controls, credits, palettes, languages, zoneSheet, versionsSheet, coverSheet])
+        for (const w of [osk, dialog, quick, notices, controls, credits, palettes, languages, zoneSheet, versionsSheet, removeSheet, coverSheet])
             if (w.visible) w.close(true);
         if (clockSheet.visible) clockSheet.close(true);
         if (displayArea.visible) displayArea.close(false);
@@ -281,7 +286,7 @@ FocusScope {
     readonly property bool modalOpen: firstStart.visible || installer.visible || windowOpen
     // a window over the pages (the first start is not one: the Wi-Fi window opens over it)
     readonly property bool windowOpen: palettes.visible || languages.visible || credits.visible || dialog.visible || osk.visible
-                                       || zoneSheet.visible || clockSheet.visible || displayArea.visible || fileManager.visible || moveSheet.visible || versionsSheet.visible
+                                       || zoneSheet.visible || clockSheet.visible || displayArea.visible || fileManager.visible || moveSheet.visible || versionsSheet.visible || removeSheet.visible
                                        || coverSheet.visible
                                        || notices.visible || quick.visible || controls.visible || steamPrep.visible || webPrep.visible
                                        || webKeys.shown || legend.visible
@@ -2038,6 +2043,7 @@ FocusScope {
         // and the disks' free space (owner, 2026-11-10: after a move it changed only when the
         // library was shown again)
         library.refreshVolumes();
+        appsPage.refreshVolumes();
     }
     // The home screen's notice of the install in progress (and how many wait)
     readonly property var installNotices: {
@@ -2377,10 +2383,25 @@ FocusScope {
     property bool disksPending: false
     onRunningGameChanged: if (disksPending && !runningGame) checkDisks()
     function volumeKeys() { return storage.volumes().map(v => v.key).filter(k => k !== "internal"); }
+    // Settings → Advanced → "Remove a disk safely" (6.12): why a disk cannot go now ("game": one of its
+    // games is open; "copy": a copy to or from it is going on; "" it can); the disks being removed
+    // leave without the notice of a disk unplugged (the window's own notice says it)
+    property var ejecting: []
+    function diskBusy(key) {
+        if (runningGame && GameInfo.placeRoot(runningGame) === key)
+            return "game";
+        if (moveSheet.running && (moveSheet.from === key || moveSheet.to === key))
+            return "copy";
+        return "";
+    }
+    function diskEjecting(key, on) {
+        ejecting = on ? ejecting.concat([key]) : ejecting.filter(k => k !== key);
+    }
     function checkDisks() {
         const now = volumeKeys();
-        const plugged = now.filter(k => knownVolumes.indexOf(k) < 0 && (diskGames.hasGames(k) || diskGames.otherFolder(k).dir !== undefined));
-        const unplugged = knownVolumes.filter(k => now.indexOf(k) < 0 && games.some(g => GameInfo.placeRoot(g) === k));
+        const plugged = now.filter(k => knownVolumes.indexOf(k) < 0 && (diskGames.hasGames(k) || diskGames.keptFolders(k).length > 0));
+        const unplugged = knownVolumes.filter(k => now.indexOf(k) < 0 && ejecting.indexOf(k) < 0 && games.some(g => GameInfo.placeRoot(g) === k));
+        ejecting = ejecting.filter(k => now.indexOf(k) >= 0);
         knownVolumes = now;
         if (plugged.length > 0 || unplugged.length > 0) {
             const prev = api.memory.has("diskNotice") ? JSON.parse(api.memory.get("diskNotice")) : { plugged: [], unplugged: [] };
@@ -2407,9 +2428,9 @@ FocusScope {
             return;
         d.plugged.forEach(k => {
             const list = games.filter(g => GameInfo.placeRoot(g) === k);
-            // 5.0.1a: a disk with only a folder "Other" offers its copy too (no notice of its own when
-            // the question cannot come now)
-            const other = list.length === 0 && diskGames.otherFolder(k).dir !== undefined;
+            // 5.0.1a / 6.6f: a disk with only kept folders (Other, videos, music) offers their copy too
+            // (no notice of its own when the question cannot come now)
+            const other = list.length === 0 && diskGames.keptFolders(k).length > 0;
             if (list.length === 0 && !other)
                 return;
             // 6.6, approved demo 6.6: "Play from here / Copy to the console" (the notice when the
@@ -2427,7 +2448,7 @@ FocusScope {
         target: storage
         // the library's disks too, at once (owner, 2026-11-19: an SSD taken out stayed listed
         // until the library was shown again)
-        function onVolumesChanged() { root.checkDisks(); root.findCoverPictures(); library.refreshVolumes(); }
+        function onVolumesChanged() { root.checkDisks(); root.findCoverPictures(); library.refreshVolumes(); appsPage.refreshVolumes(); }
     }
     Connections {                         // the games read again quietly are ready
         target: api
@@ -3487,6 +3508,18 @@ FocusScope {
         dialog.defaultIndex = sorts.indexOf(librarySort);
         dialog.open();
     }
+    // The Apps section's sort (5.7c), a window as the Library's
+    function showAppsSort() {
+        dialog.game = null;
+        dialog.mode = "sort";
+        dialog.contentWidth = 0;
+        dialog.title = Tr.tr("library.sort.title");
+        dialog.text = "";
+        dialog.buttons = Apps.SORTS.map(s => ({ text: Tr.tr("apps.sort." + s), style: s === appsSort ? "primary" : "secondary",
+                                                action: () => { root.appsSort = s; dialog.close(); } }));
+        dialog.defaultIndex = Apps.SORTS.indexOf(appsSort);
+        dialog.open();
+    }
     function showDisks(volumes) {
         dialog.game = null;
         dialog.mode = "disks";
@@ -3748,6 +3781,10 @@ FocusScope {
             onOpenStore: root.openSteam("store")
             onSteamOptions: root.confirmCloseSteam()
             onLeave: quick.openMenu()
+            sort: root.appsSort
+            uses: root.appUses
+            onChooseSort: root.showAppsSort()
+            onOpenDisks: root.showDisks(volumes)
         }
         MediaPage {
             id: mediaPage
@@ -3793,6 +3830,7 @@ FocusScope {
             onOpenPalettes: palettes.openPicker()
             onAdjustDisplayArea: displayArea.open()
             onOpenFiles: fileManager.open()
+            onRemoveDisk: removeSheet.openList()
             onOpenLanguages: languages.openPicker()
             onOpenTimeZones: root.openTimeZones()
             onOpenClock: root.online ? toast.show(Tr.tr("language.time.auto")) : root.openClock()
@@ -5330,6 +5368,12 @@ FocusScope {
     VersionsSheet {
         id: versionsSheet
         theme: root
+        onVisibleChanged: if (!visible) root.backToPage()
+    }
+    RemoveSheet {
+        id: removeSheet
+        theme: root
+        toast: toast
         onVisibleChanged: if (!visible) root.backToPage()
     }
     Installer {

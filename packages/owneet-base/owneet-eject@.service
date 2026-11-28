@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Settings → Advanced → "Remove a disk safely" (open item 44, approved demo 6.12): unmounts a USB
+# disk's file system mounted by owneet-mount@%i, without force, so that it can be unplugged; fails
+# when something still uses it. %i is its kernel name (e.g. sdb1). Started by owneetd for the
+# console user (polkit: 50-owneet-disks.rules).
+[Unit]
+Description=OwneetOS safe removal of disk %i
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/owneet/owneet-mount eject %i
+TimeoutSec=120

@@ -1003,6 +1003,17 @@
   "settings.advanced": "Avanzate",
   "advanced.files": "Gestione file",
   "advanced.files.detail": "Guarda i file sui dischi e cancella quello che non serve",
+  "advanced.remove": "Rimuovi un disco in sicurezza",
+  "advanced.remove.detail": "Prima di scollegare un disco o una chiavetta USB",
+  "advanced.remove.none": "Nessun disco da rimuovere",
+  "remove.title": "Quale disco vuoi rimuovere?",
+  "remove.text": "I dischi dentro la console non compaiono: non si scollegano.",
+  "remove.busy.game": "Un suo gioco è aperto: chiudilo prima",
+  "remove.busy.copy": "È in corso una copia: aspetta che finisca",
+  "remove.done": "Puoi scollegare {disk}",
+  "remove.done.text": "Per usarlo ancora, scollegalo e ricollegalo.",
+  "remove.error.busy": "Non si può rimuovere {disk} adesso: qualcosa lo sta ancora usando",
+  "remove.error": "Non è stato possibile rimuovere {disk}",
   "files.places": "Posti",
   "files.games": "Giochi · {disk}",
   "files.windows": "Dati dei giochi Windows",
@@ -1205,6 +1216,9 @@
   "apps.filter.local": "Locali",
   "apps.filter.online": "Online",
   "apps.empty.filter": "Nessuna app qui",
+  "apps.sort.fixed": "Ordine predefinito",
+  "apps.sort.name": "Nome",
+  "apps.sort.used": "Più usate",
   "apps.count": {
     "one": "{n} app",
     "other": "{n} app"
@@ -1301,6 +1315,13 @@
   "other.same.keep.text": "Quelli del disco USB prendono un nome nuovo, per esempio {example}.",
   "other.same.keep": "Tieni entrambi",
   "other.same.replace": "Sostituiscili",
+  "kept.videos": "Video",
+  "kept.music": "Musica",
+  "kept.plug.only.text": "Guardali e ascoltali dal disco USB, oppure copiali sulla console per averli anche senza.",
+  "kept.same.title": {
+    "one": "{n} file con lo stesso nome c’è già su {disk}",
+    "other": "{n} file con lo stesso nome ci sono già su {disk}"
+  },
   "emu.consoles": {
     "one": "{n} console",
     "other": "{n} console"

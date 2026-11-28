@@ -1,0 +1,39 @@
+@nogames
+@owneetd
+@emulators
+@otherfolder
+@keptmedia
+# Copying videos and music (approved demo 6.6f, open item 43): a USB disk with consoles, a game, "Movies", "Songs" and
+# "Altro": the window names each folder, "What to copy?" lists them, the disk, one question for the files with the same
+# names; then a USB disk with only "Video" and "Musica": watch them from the disk or copy them, the list first.
+wait 3
+unplug RETRO-STICK
+wait 3
+plug RETRO-STICK
+wait 4
+shot mfc-01-plugged
+pad right a
+wait 1
+shot mfc-02-what-to-copy
+stick ls-down 2500
+shot mfc-03-what-to-copy-end
+pad b b
+unplug MOVIE-STICK
+wait 3
+plug MOVIE-STICK
+wait 4
+shot mfc-04-only-media
+pad a
+wait 0.5
+shot mfc-05-only-media-list
+pad a
+wait 1
+shot mfc-06-which-disk
+pad a
+wait 1.5
+shot mfc-07-same-names
+pad a
+wait 1
+shot mfc-08-copying
+wait 25
+shot mfc-09-done

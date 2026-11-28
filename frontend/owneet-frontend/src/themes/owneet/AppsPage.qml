@@ -4,7 +4,9 @@
 // opened by "All apps" (the home's sixth place with more than six apps). The tiles of the home,
 // larger, five to a row: the built-in apps first (Videos, Music, the store), then the catalogue's
 // apps, the installed ones before the missing ones (foundation/apps.js). The Library's row of
-// filters: All, Games, Media, Local, Online, each with its count (LT / RT). The home grid's buttons
+// filters: All, Games, Media, Local, Online, each with its count (LT / RT); the Library's disks at the right of the
+// title (up from the first row, A their window) and a sort on Y: default order, name, most used (approved demo
+// 5.7c, open item 42). The home grid's buttons
 // ([[controller-input-map]], "The Apps section"): A opens the app or installs a missing one, Menu
 // its options (Remove; on Steam's tile, close Steam while it runs), B the quick menu as on the
 // Library, the right stick scrolls; the grid goes round like the library's.
@@ -25,6 +27,19 @@ FocusScope {
     signal openStore()
     signal steamOptions()
     signal leave()                             // B: the quick menu, as on the Library
+    signal chooseSort()                        // Y: the sort's window (5.7c)
+    signal openDisks(var volumes)              // A on the disks: their window, as the Library's
+    property string sort: "fixed"              // saved by the shell
+    property var uses: ({})                    // each app's openings (the shell's), for "most used"
+    // the disks, as the Library's: refreshed whenever the section is shown
+    property var volumes: []
+    function refreshVolumes() { volumes = storage.volumes(); }
+    onVisibleChanged: if (visible) refreshVolumes()
+    function appName(key) {
+        if (key === "videos" || key === "music" || key === "store") return Tr.tr("app." + key);
+        const w = webApp(key.slice(4));
+        return w ? Tr.tr(w.nameKey) : key;
+    }
 
     readonly property int columns: 5
     function webApp(id) { return webApps.find(a => a.id === id) || null; }
@@ -44,14 +59,16 @@ FocusScope {
 
     // The page's order, changed only when it changes: the tiles stay while an app is installed or
     // removed; when one moves, the selection follows it
-    readonly property var keysNow: allKeys.filter(k => Apps.matches(kindsOf(k), filter))
+    readonly property var keysNow: Apps.sortKeys(allKeys.filter(k => Apps.matches(kindsOf(k), filter)), sort, appName, uses)
     property var keys: []
     onKeysNowChanged: {
         if (keysNow.join() === keys.join()) return;
         keys = keysNow;
         Qt.callLater(keepSelected);
     }
-    Component.onCompleted: keys = keysNow
+    Component.onCompleted: { keys = keysNow; refreshVolumes(); }
+    // a new sort selects the first app, as in demo 5.7c
+    onSortChanged: selectedKey = keysNow.length ? keysNow[0] : ""
     property string selectedKey: ""
     function remember() { selectedKey = grid.currentItem ? grid.currentItem.key : ""; }
     function select(i) {
@@ -69,23 +86,26 @@ FocusScope {
         const P = (b, l) => ({ buttons: b, label: Tr.tr(l) });
         const t = grid.currentItem;
         let out = [];
-        if (t && t.webApp)
+        if (disks.activeFocus)
+            out = [P(["a"], "prompt.disks")];
+        else if (t && t.webApp)
             out = t.webApp.busy ? [] : [P(["a"], isOpen(t.webApp) ? "prompt.resume" : t.webApp.installed ? "prompt.open" : "prompt.install"),
                                         P(["menu"], "prompt.options")];
         else if (t && t.steamStore && steamRunning)
             out = [P(["a"], "prompt.open"), P(["menu"], "prompt.options")];
         else if (t)
             out = [P(["a"], "prompt.open")];
-        return out.concat([P(["lt", "rt"], "prompt.filter"), P(["b"], "prompt.menu")]);
+        return out.concat([P(["y"], "prompt.sort"), P(["lt", "rt"], "prompt.filter"), P(["b"], "prompt.menu")]);
     }
 
-    // ---- Header: the page's name and how many apps there are
+    // ---- Header: the page's name, how many apps there are, and the disks (5.7c, as the Library's)
     Item {
         id: header
         anchors { left: parent.left; right: parent.right; top: parent.top }
-        height: title.height
+        height: Math.max(title.height, disks.height)
         Text {
             id: title
+            anchors.bottom: parent.bottom
             text: Tr.tr("apps.title")
             color: Theme.fg
             font.family: Theme.displayFont
@@ -93,12 +113,70 @@ FocusScope {
             font.pixelSize: Theme.fs(40)
         }
         Text {
-            anchors { left: title.right; leftMargin: Theme.px(14); right: parent.right; baseline: title.baseline }
+            anchors { left: title.right; leftMargin: Theme.px(14); right: disks.left; rightMargin: Theme.px(14); baseline: title.baseline }
             text: Tr.trn("apps.count", page.allKeys.length)
             color: Theme.muted
             elide: Text.ElideRight
             font.family: Theme.textFont
             font.pixelSize: Theme.fs(17)
+        }
+        Rectangle {
+            // Up to two disks; with more, one summary (overflow rule, [[home-and-library]]), as the Library's
+            id: disks
+            readonly property bool navigable: true
+            visible: page.volumes.length > 0
+            anchors { right: parent.right; bottom: parent.bottom }
+            width: diskRow.width + Theme.px(24)
+            height: diskRow.height + Theme.px(16)
+            radius: Theme.radiusM
+            color: "transparent"
+            Row {
+                id: diskRow
+                anchors.centerIn: parent
+                spacing: Theme.px(22)
+                Repeater {
+                    model: {
+                        const v = page.volumes;
+                        if (v.length <= 2) return v;
+                        const free = v.reduce((s, d) => s + d.free, 0), total = v.reduce((s, d) => s + d.total, 0);
+                        return [{ summary: true, count: v.length, free: free, total: total }];
+                    }
+                    Column {
+                        spacing: Theme.px(5)
+                        width: Math.max(Theme.px(150), label.implicitWidth)
+                        Text {
+                            id: label
+                            text: modelData.summary
+                                ? Tr.tr("disks.summary", { n: modelData.count, free: GameInfo.size(modelData.free) })
+                                : Tr.tr("disk.free", { name: modelData.name || Tr.tr("disk.internal"), free: GameInfo.size(modelData.free) })
+                            color: Theme.muted
+                            font.family: Theme.textFont
+                            font.pixelSize: Theme.fs(12.5)
+                        }
+                        Rectangle {
+                            width: parent.width; height: Theme.px(6); radius: height / 2
+                            color: Theme.raised
+                            Rectangle {
+                                width: parent.width * Math.min(1, 1 - modelData.free / modelData.total)
+                                height: parent.height; radius: height / 2
+                                color: Theme.accent
+                            }
+                        }
+                    }
+                }
+            }
+            FocusFrame {}
+            Keys.onPressed: {
+                const a = Nav.action(event);
+                if (a === "down" && grid.count > 0) { Nav.feedback("move"); grid.forceActiveFocus(); }
+                else if (a === "up" || a === "left" || a === "right" || a === "down") Nav.feedback("edge");
+                else if (a === "accept") { Nav.feedback("confirm"); page.openDisks(page.volumes); }
+                else if (a === "filter-prev" || a === "filter-next") page.setFilter(a === "filter-next" ? 1 : -1);
+                else if (a === "page") page.chooseSort();
+                else if (a === "back") page.leave();
+                else return;
+                event.accepted = true;
+            }
         }
     }
 
@@ -134,6 +212,18 @@ FocusScope {
                 }
             }
             Glyph { button: "rt"; color: Theme.muted; anchors.verticalCenter: parent.verticalCenter }
+        }
+        Row {                                   // the current sort (Y), as the Library's
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            spacing: Theme.px(8)
+            Glyph { button: "y"; color: Theme.muted; anchors.verticalCenter: parent.verticalCenter }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: Tr.tr("apps.sort." + page.sort)
+                color: Theme.muted
+                font.family: Theme.textFont
+                font.pixelSize: Theme.fs(14.5)
+            }
         }
     }
 
@@ -177,6 +267,13 @@ FocusScope {
             // up from the last / first row to the first / last, the same column or the row's last
             let target = -1;
             if (n === 0) target = -1;
+            else if (a === "up" && row === 0 && disks.visible) {
+                Nav.feedback("move");                  // from the first row up to the disks (5.7c)
+                page.remember();
+                disks.forceActiveFocus();
+                event.accepted = true;
+                return;
+            }
             else if (a === "left") target = col > 0 ? i - 1 : row * cols + rowLength(row) - 1;
             else if (a === "right") target = col < rowLength(row) - 1 ? i + 1 : row * cols;
             else if (a === "up" || a === "down") {
@@ -201,6 +298,8 @@ FocusScope {
                 page.webAppOptions(t.webApp);
             } else if (a === "options" && t && t.steamStore && page.steamRunning) {
                 page.steamOptions();
+            } else if (a === "page") {
+                page.chooseSort();
             } else if (a === "filter-prev" || a === "filter-next") {
                 page.setFilter(a === "filter-next" ? 1 : -1);
             } else if (a === "back") {

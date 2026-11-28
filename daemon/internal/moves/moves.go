@@ -51,10 +51,12 @@ type Request struct {
 	Games  []Game `json:"games"`
 	To     string `json:"to"`
 	Remove bool   `json:"remove"`
-	// A folder "Other" among them (other.go): the name of a new one in the console's language, and
-	// whether its files replace the ones with the same names (else they are kept beside them)
-	OtherName string `json:"otherName,omitempty"`
-	Replace   bool   `json:"replace,omitempty"`
+	// Kept folders among them (other.go: Other, videos, music): the name of a new one of each kind in
+	// the console's language (FolderNames by kind; OtherName, the older field, for "Other"), and
+	// whether their files replace the ones with the same names (else they are kept beside them)
+	OtherName   string            `json:"otherName,omitempty"`
+	FolderNames map[string]string `json:"folderNames,omitempty"`
+	Replace     bool              `json:"replace,omitempty"`
 }
 
 // Status is the body of GET /v1/moves.
@@ -142,7 +144,7 @@ func isGamesFolder(name string) bool {
 }
 
 // gameDir checks that dir is a game's folder in a games folder, a console's in a folder "Emulation"
-// (consoles.go), or a disk's folder "Other" (other.go), on a mounted disk or in the home.
+// (consoles.go), or a disk's kept folder (other.go: Other, videos, music), on a mounted disk or in the home.
 func (m *Manager) gameDir(dir string) (string, error) {
 	dir = filepath.Clean(dir)
 	if !filepath.IsAbs(dir) || !(within(dir, m.Media) || within(dir, m.Home)) {
@@ -208,7 +210,7 @@ func (m *Manager) Start(req Request) error {
 			return ErrInvalid
 		}
 		if m.isOther(dir) {
-			// into the destination's own folder "Other", never onto itself
+			// into the destination's own folder of the same kind, never onto itself
 			if dest := otherFolder(root, newOtherName(req, dir)); dest == dir || within(dest, dir) {
 				return ErrInvalid
 			}

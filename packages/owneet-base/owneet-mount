@@ -16,10 +16,14 @@
 #
 #   owneet-mount start <kernel name>   mount /dev/<kernel name> (e.g. sdb1)
 #   owneet-mount stop <kernel name>    unmount it and remove its folder
+#   owneet-mount eject <kernel name>   Settings → Advanced → "Remove a disk safely" (open item 44): a USB
+#                                      disk's file system unmounted without force, so that it can be
+#                                      unplugged; exit 1 when something still uses it (it stays mounted)
 #
 # Runs as root, started by owneet-mount@<kernel name>.service, which the udev rule
 # 90-owneet-disks.rules pulls in when a file system appears (at start too) and which stops when it
 # goes. What it did is in /run/owneet-mount/<kernel name>: the folder, rw or ro, and why ro.
+# "eject" runs from owneet-eject@<kernel name>.service, which polkit lets the console user start.
 # The disks OwneetOS is being installed on (/run/owneet-mount/installing, owneet-install) or that are
 # being prepared for games (/run/owneet-mount/preparing, owneet-prepare-disk) are left alone.
 
@@ -29,7 +33,7 @@ MODE="${1:-}"
 NAME="${2:-}"
 BASE=/run/media/owneet
 STATE=/run/owneet-mount
-[[ "$NAME" =~ ^[a-z0-9]+$ ]] || { echo "usage: owneet-mount start|stop <kernel name>" >&2; exit 2; }
+[[ "$NAME" =~ ^[a-z0-9]+$ ]] || { echo "usage: owneet-mount start|stop|eject <kernel name>" >&2; exit 2; }
 dev="/dev/$NAME"
 mkdir -p "$STATE"
 
@@ -139,8 +143,21 @@ case "$MODE" in
         rmdir "$target" 2>/dev/null
         rm -f "$STATE/$NAME"
         ;;
+    eject)
+        # Only a USB disk's file system mounted here. Never "umount -l": a disk something still uses
+        # (a game, a copy, a video playing) stays mounted, and the console says so. owneet-mount@
+        # stays started until the disk is unplugged, so the disk is mounted again only when it is
+        # plugged back in.
+        [[ -f "$STATE/$NAME" && -b "$dev" ]] || exit 2
+        udevadm info -q property -n "$dev" 2>/dev/null | grep -q '^ID_PATH=.*-usb-' || exit 2
+        target="$(head -1 "$STATE/$NAME")"
+        umount "$target" || exit 1
+        rmdir "$target" 2>/dev/null
+        rm -f "$STATE/$NAME"
+        echo "owneet-mount: $dev unmounted from $target: it can be unplugged"
+        ;;
     *)
-        echo "usage: owneet-mount start|stop <kernel name>" >&2
+        echo "usage: owneet-mount start|stop|eject <kernel name>" >&2
         exit 2
         ;;
 esac

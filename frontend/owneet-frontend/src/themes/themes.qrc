@@ -16,6 +16,7 @@
         <file>owneet/Installer.qml</file>
         <file>owneet/MoveSheet.qml</file>
         <file>owneet/VersionsSheet.qml</file>
+        <file>owneet/RemoveSheet.qml</file>
         <file>owneet/FileManager.qml</file>
         <file>owneet/Intro.qml</file>
         <file>owneet/PoweringOff.qml</file>

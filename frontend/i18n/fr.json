@@ -1003,6 +1003,17 @@
   "settings.advanced": "Avancé",
   "advanced.files": "Gestionnaire de fichiers",
   "advanced.files.detail": "Parcourez les fichiers des disques et supprimez ce qui ne sert plus",
+  "advanced.remove": "Retirer un disque en toute sécurité",
+  "advanced.remove.detail": "Avant de débrancher un disque ou une clé USB",
+  "advanced.remove.none": "Aucun disque à retirer",
+  "remove.title": "Quel disque voulez-vous retirer ?",
+  "remove.text": "Les disques à l’intérieur de la console n’apparaissent pas : ils ne se débranchent pas.",
+  "remove.busy.game": "Un de ses jeux est ouvert : fermez-le d’abord",
+  "remove.busy.copy": "Une copie est en cours : attendez qu’elle se termine",
+  "remove.done": "Vous pouvez débrancher {disk}",
+  "remove.done.text": "Pour l’utiliser à nouveau, débranchez-le et rebranchez-le.",
+  "remove.error.busy": "Impossible de retirer {disk} maintenant : quelque chose l’utilise encore",
+  "remove.error": "Impossible de retirer {disk}",
   "files.places": "Emplacements",
   "files.games": "Jeux · {disk}",
   "files.windows": "Données des jeux Windows",
@@ -1205,6 +1216,9 @@
   "apps.filter.local": "Locales",
   "apps.filter.online": "En ligne",
   "apps.empty.filter": "Aucune appli ici",
+  "apps.sort.fixed": "Ordre par défaut",
+  "apps.sort.name": "Nom",
+  "apps.sort.used": "Les plus utilisées",
   "apps.count": {
     "one": "{n} appli",
     "other": "{n} applis"
@@ -1301,6 +1315,13 @@
   "other.same.keep.text": "Ceux du disque USB prennent un nouveau nom, par exemple {example}.",
   "other.same.keep": "Garder les deux",
   "other.same.replace": "Les remplacer",
+  "kept.videos": "Vidéos",
+  "kept.music": "Musique",
+  "kept.plug.only.text": "Regardez-les et écoutez-les depuis le disque USB, ou copiez-les sur la console pour les avoir aussi sans lui.",
+  "kept.same.title": {
+    "one": "{n} fichier du même nom est déjà sur {disk}",
+    "other": "{n} fichiers du même nom sont déjà sur {disk}"
+  },
   "emu.consoles": {
     "one": "{n} console",
     "other": "{n} consoles"

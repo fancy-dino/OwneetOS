@@ -2,7 +2,7 @@
 # Maintainer: OwneetOS project <https://github.com/fancy-dino/OwneetOS>
 
 pkgname=owneet-base
-pkgver=0.0.94
+pkgver=0.0.95
 pkgrel=1
 pkgdesc="OwneetOS base system: release information and the packages every OwneetOS system needs"
 arch=('any')
@@ -35,7 +35,7 @@ source=('owneet-base-src.tar.gz' 'owneet-release' 'owneet-diagnostics' 'owneet-d
         'getty-tty1-tester-install.conf' 'owneet-update' 'owneet-update@.service'
         'owneet-update-boot.service' '50-owneet-update.rules' 'apps.json' 'owneet-apps'
         'owneet-apps-install@.service' 'owneet-apps-remove@.service' '50-owneet-apps.rules'
-        'brave-policies.json' 'owneet-mount' 'owneet-mount@.service' '90-owneet-disks.rules'
+        'brave-policies.json' 'owneet-mount' 'owneet-mount@.service' '90-owneet-disks.rules' 'owneet-eject@.service'
         'owneet-mode' 'owneet-mode.service' 'owneet-prepare-disk' 'owneet-prepare-disk.service'
         '50-owneet-disks.rules' 'owneet-base.tmpfiles'
         'owneet-clean-cache' 'owneet-clean-cache.hook' 'owneet-coredump.conf')
@@ -59,14 +59,15 @@ sha256sums=('SKIP'
             '9fc9e8f3f152c33c5c8afd95795e496bd6df0a1464f2f438720d0d37c01c509a'
             '64e0f5f898a6d10d8d005e3244228efefe4c09ca2af8a5ca312a2a52c98ee231'
             '7ae7527a27c0132648798510a901ca9205ebbf8f10c38ad10cc2b412b1606e5f'
-            '32d35f3103f22bcbde24983061023ccd21bb6d9d0b5c7772176bf527d795fb05'
+            '4ab391402f82171fc817daed9cab10f3ff8010f8f1936610c0bd825881f52d52'
             '616e6460df0bf81a064c423fe4e2477e3e97a3d64691ed4d65911d6ea30f91f6'
             '45571ee88b45a595744256e9f413269f19e28c521cd7cf83f3db299c2f18dada'
+            '444a2e2022ebf9d58f7549bd493c884c1b05e667d7c97ecc2c99b9fe9202aa66'
             '33dbc77bad7179e64888234d203fbe6ff41bddd109260322efabfda9cf6c2dd5'
             '9fdd68d620cf7729b3a37b455eb9e04910bd1525550247873782b7cfe3329544'
             '85dbac3cb402f4c5c528db72fa0dae1cf1823016997207476b4972b59a284ef1'
             '01a0e23a1cd17a762d3c6b4124132fd86d21abc06909986153703c09dadf9b0f'
-            '316fbb08c79fdef6579b2fecd7085a51c900593d5a39ff1c1507681d62617b84'
+            '5d4ae594038e0a08bd63cdfde229b99eccff5d49fdd87de0d08760b03418abd9'
             '614c20e481e78dc443e427504bc55163a832b8525cdec3c002d069b40d49eec6'
             'b1fc585e7246c0412a235f7789c168e3f8ccf2d5bcbfe83934f364f99a7e4ca5'
             'b2d73904507bd45f5de843bcce7a8e0f2f034dd6a9ce56c456e268bcf3086dc1'
@@ -117,7 +118,7 @@ package() {
   install -Dm644 extension/content/*.js -t "$ext/content/"
   # The disks, mounted at start and when plugged in ([[step-6.5-automatic-disk-mounting]])
   install -Dm755 owneet-mount "$pkgdir/usr/lib/owneet/owneet-mount"
-  install -Dm644 owneet-mount@.service -t "$pkgdir/usr/lib/systemd/system/"
+  install -Dm644 owneet-mount@.service owneet-eject@.service -t "$pkgdir/usr/lib/systemd/system/"
   install -Dm644 90-owneet-disks.rules "$pkgdir/usr/lib/udev/rules.d/90-owneet-disks.rules"
   # Other disks prepared for games, from Settings and the installer ([[step-6.7-preparing-other-disks]])
   install -Dm755 owneet-prepare-disk "$pkgdir/usr/lib/owneet/owneet-prepare-disk"

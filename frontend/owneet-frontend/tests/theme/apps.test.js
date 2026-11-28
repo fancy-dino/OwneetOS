@@ -78,3 +78,17 @@ test('the filters: games and media, local and online', () => {
   assert.deepStrictEqual(shown('local'), ['videos', 'web:emulation']);
   assert.deepStrictEqual(shown('online'), ['store', 'web:netflix']);
 });
+
+// The Apps section's sorts (approved demo 5.7c, open item 42)
+test('the sorts: default order, name, most used', () => {
+  assert.deepStrictEqual(Apps.SORTS, ['fixed', 'name', 'used']);
+  const keys = ['videos', 'music', 'store', 'web:netflix', 'web:emulation'];
+  const names = { videos: 'Video', music: 'Musica', store: 'Steam', 'web:netflix': 'Netflix', 'web:emulation': 'Emulazione' };
+  const nameOf = k => names[k];
+  assert.deepStrictEqual(Apps.sortKeys(keys, 'fixed', nameOf, {}), keys);
+  assert.deepStrictEqual(Apps.sortKeys(keys, 'name', nameOf, {}), ['web:emulation', 'music', 'web:netflix', 'store', 'videos']);
+  // the most used first; equal counts keep the default order
+  assert.deepStrictEqual(Apps.sortKeys(keys, 'used', nameOf, { 'web:netflix': 9, store: 2, music: 2 }),
+    ['web:netflix', 'music', 'store', 'videos', 'web:emulation']);
+  assert.notStrictEqual(Apps.sortKeys(keys, 'fixed', nameOf, {}), keys);   // a new list, the page's own untouched
+});
