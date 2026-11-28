@@ -31,38 +31,27 @@ exec 3<> "$pipe"
 if [[ -f /usr/share/owneet/gamecontrollerdb.txt ]]; then
     export SDL_GAMECONTROLLERCONFIG_FILE=/usr/share/owneet/gamecontrollerdb.txt
 fi
-# Its system files (BIOS): the folders "Other" of every disk ([[disks]], open item 37; owner, 2026-11-28: on
-# any disk, not only the console's), whatever their name (Other, Altro, Autre / Autres, Otro, Andere / Sonstiges,
-# in any case). RetroArch takes one system folder: at each start a folder on the console's disk gets a link to
-# every file of those folders, sub-folders kept; the console's disk first, then the other disks by name; a name
-# already there is kept. Links of disks no longer there go; what RetroArch writes there itself stays. No folder
-# "Other" anywhere: RetroArch's own choice. OwneetOS does not handle those files by itself.
+# Its system files (BIOS): the folder "Other" of the console's disk ([[disks]], open item 37; owner, 2026-11-28: the
+# console's disk only, as at first), whatever its name (Other, Altro, Autre / Autres, Otro, Andere / Sonstiges, in
+# any case). The console copies a stick's "Other" there; OwneetOS does not handle its files by itself. None there:
+# RetroArch's own choice ("default"), also over a folder an earlier start chose.
 configs=/usr/share/owneet/emulation.cfg
-media="${OWNEET_MEDIA:-/run/media/$(id -un)}"
-system="${OWNEET_EMULATION_SYSTEM:-$HOME/.local/share/owneet/emulation-system}"
-others=()
-for root in "$HOME" "$media"/*; do
-    [[ -d "$root" ]] || continue
-    for dir in "$root"/*/; do
-        dir="${dir%/}"
-        name="${dir##*/}"
-        case "${name,,}" in
-            other|altro|autre|autres|otro|andere|sonstiges) others+=("$dir"); break ;;
-        esac
-    done
-done
-if (( ${#others[@]} > 0 )) && mkdir -p -- "$system"; then
-    find "$system" -type l -delete 2>/dev/null
-    for dir in "${others[@]}"; do
-        while IFS= read -r -d '' file; do
-            rel="${file#"$dir"/}"
-            [[ -e "$system/$rel" || -L "$system/$rel" ]] && continue
-            mkdir -p -- "$(dirname -- "$system/$rel")" && ln -s -- "$file" "$system/$rel"
-        done < <(find "$dir" -type f -print0 2>/dev/null)
-    done
-    find "$system" -mindepth 1 -type d -empty -delete 2>/dev/null
-    cfg="$(dirname -- "$pipe")/emulation-system.cfg"
-    printf 'system_directory = "%s"\n' "$system" > "$cfg" && configs="$configs|$cfg"
+# owneetd 0.29.3 gathered links to every disk's "Other" here (taken back, owner 2026-11-28): its links go, and the
+# folder too once empty; a file RetroArch wrote there itself stays
+old="$HOME/.local/share/owneet/emulation-system"
+if [[ -d "$old" ]]; then
+    find "$old" -type l -delete 2>/dev/null
+    find "$old" -depth -type d -empty -delete 2>/dev/null
 fi
+system="default"
+for dir in "$HOME"/*/; do
+    dir="${dir%/}"
+    name="${dir##*/}"
+    case "${name,,}" in
+        other|altro|autre|autres|otro|andere|sonstiges) system="$dir"; break ;;
+    esac
+done
+cfg="$(dirname -- "$pipe")/emulation-system.cfg"
+printf 'system_directory = "%s"\n' "$system" > "$cfg" && configs="$configs|$cfg"
 cd -- "$HOME" || cd /
 exec retroarch --appendconfig="$configs" <&3 3<&-
