@@ -15,7 +15,7 @@ pad right right a
 shot 07-favorite
 pad rb
 shot 08-library
-pad rb
+pad rb rb
 shot 09-settings
 pad a
 shot 10-appearance

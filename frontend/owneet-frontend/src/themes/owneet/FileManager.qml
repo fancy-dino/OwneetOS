@@ -7,7 +7,8 @@
 // name, "Game no longer here" when it is gone), the games' logs, Steam's leftovers. A opens a
 // folder, B goes up (and closes on the places), Options: Delete, which asks first (Cancel
 // selected); Windows data first say they may hold saves; Steam's leftovers only with Steam closed.
-// Only the games folders' folders open: the other places' items are only deleted.
+// Only the games folders' folders open (and the Emulation and Other folders': 4.9, open item 37): the other places'
+// items are only deleted.
 import QtQuick 2.15
 import "foundation"
 
@@ -73,8 +74,10 @@ FocusScope {
             if (GameInfo.isSteam(g)) map[GameInfo.appid(g)] = g.title;
         return map;
     }
+    // a disk's own folders, opened as they are: its games, its Emulation, its Other (open item 37)
+    function browsable(kind) { return kind === "games" || kind === "emulation" || kind === "other"; }
     function placeName(p) {
-        if (p.kind !== "games" && p.kind !== "emulation")
+        if (!browsable(p.kind))
             return Tr.tr("files." + p.kind);
         const name = Tr.tr("files." + p.kind, { disk: diskName(p.root) });
         // two games folders on one disk ("Games" and "Giochi"): which one
@@ -97,7 +100,7 @@ FocusScope {
         if (x.place || (place !== "windows" && place !== "logs")) return "";
         return windowsGames[x.name] ? "installed" : "gone";
     }
-    function opens(x) { return !!x && (x.place || (path.length && (path[0].kind === "games" || path[0].kind === "emulation") && x.folder)); }
+    function opens(x) { return !!x && (x.place || (path.length && browsable(path[0].kind) && x.folder)); }
     function deletable(x) { return !!x && !x.place; }
     function isWindowsData(x) { return !!x && ((path.length && path[0].kind === "windows") || x.steam === "data"); }
 
@@ -304,7 +307,7 @@ FocusScope {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: Theme.px(16)
                 width: Theme.px(96); height: Theme.px(80)
-                readonly property bool folder: modelData.place || modelData.folder || root.path.length && root.path[0].kind !== "games" && root.path[0].kind !== "emulation" && root.path[0].kind !== "logs"
+                readonly property bool folder: modelData.place || modelData.folder || root.path.length && !root.browsable(root.path[0].kind) && root.path[0].kind !== "logs"
                 Rectangle {             // the folder's tab
                     visible: icon.folder
                     x: Theme.px(6); y: Theme.px(8)
@@ -425,7 +428,7 @@ FocusScope {
             anchors { right: parent.right; rightMargin: Theme.px(16); verticalCenter: parent.verticalCenter }
             spacing: Theme.px(20)
             Text {
-                text: !status.sel ? "" : status.sel.place ? (status.sel.kind === "games" || status.sel.kind === "emulation" ? "" : Tr.tr("files." + status.sel.kind + ".detail"))
+                text: !status.sel ? "" : status.sel.place ? (root.browsable(status.sel.kind) ? "" : Tr.tr("files." + status.sel.kind + ".detail"))
                       : root.itemState(status.sel) ? Tr.tr("files." + root.itemState(status.sel))
                       : Tr.tr(status.sel.folder ? "files.folder" : "files.file")
                 color: Theme.muted

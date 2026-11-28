@@ -1256,6 +1256,7 @@
   "details.emu.how": "Come si avvia",
   "emu.pointer": "Resta attivo finché chiudi l’emulatore.",
   "files.emulation": "Emulazione · {disk}",
+  "files.other": "Altro · {disk}",
   "emu.move": "Sposta {console} su un altro disco",
   "emu.move.where": "{size}: {emulators} e {games} · ora su {disk}",
   "emu.move.taken": "C’è già una console con questo nome",

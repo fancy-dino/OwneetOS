@@ -157,10 +157,12 @@ QVariantList FileManager::places() const
     for (const auto& root : diskRoots()) {
         for (const QString& folder : QDir(root.first).entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
             const bool games = DiskGames::folderNames().contains(folder.toLower());
-            if (!games && !Emulators::isBase(folder))
+            // a disk's folder "Other" too (open item 37, owner 2026-11-28: what was copied there is seen and deleted here)
+            const bool other = DiskGames::otherNames().contains(folder.toLower());
+            if (!games && !other && !Emulators::isBase(folder))
                 continue;
             out.append(QVariantMap {
-                { QStringLiteral("kind"), games ? QStringLiteral("games") : QStringLiteral("emulation") },
+                { QStringLiteral("kind"), games ? QStringLiteral("games") : other ? QStringLiteral("other") : QStringLiteral("emulation") },
                 { QStringLiteral("path"), root.first + QChar('/') + folder },
                 { QStringLiteral("root"), root.second },
             });

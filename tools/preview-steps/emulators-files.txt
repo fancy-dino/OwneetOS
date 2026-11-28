@@ -7,7 +7,7 @@
 wait 3
 pad rb
 shot emuf-01-library
-pad rb
+pad rb rb
 pad up
 wait 0.5
 shot emuf-02-settings

@@ -1,0 +1,24 @@
+@nogames
+@owneetd
+@gamescope
+@emulators
+@otherfolder
+# The file manager with the folders "Other" (open item 37): each disk's one is a place, opened as it is (its files and
+# sub-folders), its items deleted after the question. Settings > Advanced.
+wait 3
+pad lb
+pad up
+wait 0.5
+pad right
+pad a
+wait 1
+shot fmo-01-places
+pad right
+shot fmo-02-next
+pad right
+shot fmo-03-next
+pad right
+shot fmo-04-next
+pad a
+wait 1
+shot fmo-05-opened

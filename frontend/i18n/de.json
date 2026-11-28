@@ -1256,6 +1256,7 @@
   "details.emu.how": "Startart",
   "emu.pointer": "Er bleibt an, bis du den Emulator schließt.",
   "files.emulation": "Emulation · {disk}",
+  "files.other": "Sonstiges · {disk}",
   "emu.move": "{console} auf ein anderes Laufwerk verschieben",
   "emu.move.where": "{size}: {emulators} und {games} · jetzt auf {disk}",
   "emu.move.taken": "Dort gibt es schon eine Konsole mit diesem Namen",
