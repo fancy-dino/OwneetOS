@@ -1,0 +1,36 @@
+@owneetd
+@manyapps
+# The Apps section (approved demo 5.7b, open item 39): a section between Library and Settings; "All apps" on the home opens
+# it; its filters on LT / RT (All, Games, Media, Local, Online) with their counts, the selection kept (back on All: Steam);
+# Music opened from it comes back to it;
+# B the quick menu, as on the Library.
+wait 2
+shot as-01-home
+pad rb rb
+wait 0.5
+shot as-02-section
+pad rt
+shot as-03-games
+pad rt
+shot as-04-media
+pad rt
+shot as-05-local
+pad rt
+shot as-06-online
+pad rt
+shot as-07-all-again
+pad left a
+wait 1
+shot as-08-music-page
+pad b
+wait 0.5
+shot as-09-back-on-music
+pad b
+wait 0.5
+shot as-10-quick-menu
+pad b
+pad lb lb
+pad right right right right down
+pad a
+wait 0.5
+shot as-11-all-apps-opens-section

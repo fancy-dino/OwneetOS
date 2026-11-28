@@ -1,0 +1,22 @@
+@media
+# Open item 40: a season's list in Videos, the selected video's details at the bottom of the left column, in Italian at
+# text size M (the language as in media-play-prompt.txt, one step instead of three)
+pad lb down down down down right down
+pad right a
+wait 1
+pad b lb
+wait 1
+pad lb
+wait 1
+pad right right
+pad a
+wait 2
+pad down
+pad right
+pad right
+pad a
+pad a
+pad down
+pad down
+wait 1
+shot md-01-italian

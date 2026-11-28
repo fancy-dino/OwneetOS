@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The order of the apps on the home screen and on the Apps page ([[step-5.7-apps-page]],
+// The order of the apps on the home screen and in the Apps section ([[step-5.7-apps-page]],
 // [[home-and-library]], approved demo design/demos/5.7-apps-page.html). An app is
 // { key, installed }: "videos", "music", "store" (built in, always installed) or "web:<id>" (a web
 // app of owneetd's catalogue).
 //  - The fixed order: the built-in apps first (Videos, Music, the store), then the web apps in the
 //    catalogue's order.
-//  - The Apps page: every app in the fixed order, the installed ones before the missing ones.
+//  - The Apps section: every app in the fixed order, the installed ones before the missing ones.
 //  - The home's six places: with six apps or fewer every app, a missing one in its place; beyond,
-//    five apps and "All apps": the first five of the Apps page's order while six or fewer are
+//    five apps and "All apps": the first five of the Apps section's order while six or fewer are
 //    installed, from the seventh installed app the five most used (the most used first; equal
 //    counts in the fixed order).
 // Uses: how many times each app was opened from the console ({ key: count }; the theme keeps
@@ -25,7 +25,7 @@ function fixedOrder(webApps) {
     return apps;
 }
 
-// The Apps page: the installed apps before the missing ones, each in the fixed order (keys)
+// The Apps section: the installed apps before the missing ones, each in the fixed order (keys)
 function pageOrder(apps) {
     var keys = [];
     apps.forEach(function (a) { if (a.installed) keys.push(a.key); });
@@ -51,6 +51,24 @@ function homeOrder(apps, uses) {
     return five.concat([ALL_APPS]);
 }
 
+// The Apps section's filters (owner, 2026-11-28, approved demo 5.7b, open item 39): what an app is
+// (Games or Media) and where it works (Local, without the internet, or Online)
+var FILTERS = ["all", "games", "media", "local", "online"];
+
+// An app's kinds for the filters, from its key and its catalogue entry's kind ("webapp", "program"):
+// Videos and Music are local media, the store is online games, a program of the console (the
+// emulation program) local games, a web app online media
+function kindsOf(key, kind) {
+    if (key === "videos" || key === "music") return ["media", "local"];
+    if (key === "store") return ["games", "online"];
+    if (kind === "program") return ["games", "local"];
+    return ["media", "online"];
+}
+
+function matches(kinds, filter) {
+    return filter === "all" || kinds.indexOf(filter) >= 0;
+}
+
 // The uses without the apps that are not installed (removing an app clears its count); null when
 // nothing changes
 function pruneUses(apps, uses) {
@@ -65,4 +83,4 @@ function pruneUses(apps, uses) {
 
 if (typeof module !== "undefined")
     module.exports = { HOME_PLACES: HOME_PLACES, ALL_APPS: ALL_APPS, fixedOrder: fixedOrder, pageOrder: pageOrder,
-                       homeOrder: homeOrder, pruneUses: pruneUses };
+                       homeOrder: homeOrder, pruneUses: pruneUses, FILTERS: FILTERS, kindsOf: kindsOf, matches: matches };

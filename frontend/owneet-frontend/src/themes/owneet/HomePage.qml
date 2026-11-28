@@ -14,7 +14,7 @@
 // shows a green dot.
 // The apps' places ([[step-5.7-apps-page]], approved demo design/demos/5.7-apps-page.html): the
 // built-in apps first, then the web apps; with more than six apps five places and "All apps", which
-// opens the Apps page (the five most used from the seventh installed app; foundation/apps.js).
+// opens the Apps section (the five most used from the seventh installed app; foundation/apps.js).
 // Started from the USB stick ([[step-6.2-live-vs-installed-mode]], approved demo
 // design/demos/6.2-live-home.html): a strip above the hero, which gives it the room, says that
 // nothing is kept at power-off and offers to install OwneetOS; installed, Home is as above.
@@ -107,9 +107,8 @@ NavArea {
     signal openWebApp(var app)                 // A on a web app: install it, or open it
     signal webAppOptions(var app)              // Menu on a web app
     signal openMedia(string kind)              // the Videos ("videos") or Music ("music") tile
-    signal openApps()                          // "All apps": the Apps page (5.7)
-    // Back from the Videos or Music page ("videos", "music") or the Apps page ("allapps"): the
-    // selection on its tile
+    signal openApps()                          // "All apps": the Apps section (5.7b)
+    // Back from the Videos or Music page ("videos", "music"): the selection on its tile
     function focusApp(key) {
         const tile = Nav.navigables(sideGroup).find(i => (i.kind === "app" || i.kind === "allApps") && i.key === key);
         if (tile) focusItem(tile); else focusStart();

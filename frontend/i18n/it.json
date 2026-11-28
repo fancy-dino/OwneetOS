@@ -69,6 +69,7 @@
   "startup.slogan.own": "Own it!",
   "tab.home": "Home",
   "tab.library": "Libreria",
+  "tab.apps": "App",
   "tab.settings": "Impostazioni",
   "home.continue": "Continua a giocare",
   "home.ready": "Pronto per giocare",
@@ -1198,6 +1199,12 @@
   "legend.pl.b": "Torna all’elenco",
   "home.all_apps": "Tutte le app",
   "apps.title": "App",
+  "apps.filter.all": "Tutte",
+  "apps.filter.games": "Giochi",
+  "apps.filter.media": "Media",
+  "apps.filter.local": "Locali",
+  "apps.filter.online": "Online",
+  "apps.empty.filter": "Nessuna app qui",
   "apps.count": {
     "one": "{n} app",
     "other": "{n} app"

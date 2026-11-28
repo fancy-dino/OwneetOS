@@ -59,3 +59,22 @@ test('removing an app clears its count', () => {
     { music: 2, 'web:netflix': 4 });
   assert.strictEqual(Apps.pruneUses(apps, { music: 2 }), null);      // nothing to change
 });
+
+// The Apps section's filters (approved demo 5.7b, open item 39)
+test('the filters: games and media, local and online', () => {
+  assert.deepStrictEqual(Apps.FILTERS, ['all', 'games', 'media', 'local', 'online']);
+  const of = (key, kind) => Apps.kindsOf(key, kind);
+  assert.deepStrictEqual(of('videos'), ['media', 'local']);
+  assert.deepStrictEqual(of('music'), ['media', 'local']);
+  assert.deepStrictEqual(of('store'), ['games', 'online']);
+  assert.deepStrictEqual(of('web:emulation', 'program'), ['games', 'local']);
+  assert.deepStrictEqual(of('web:netflix', 'webapp'), ['media', 'online']);
+  assert.deepStrictEqual(of('web:radio'), ['media', 'online']);          // a web app without its kind yet
+  const shown = f => ['videos', 'store', 'web:emulation', 'web:netflix']
+    .filter(k => Apps.matches(Apps.kindsOf(k, k === 'web:emulation' ? 'program' : 'webapp'), f));
+  assert.deepStrictEqual(shown('all'), ['videos', 'store', 'web:emulation', 'web:netflix']);
+  assert.deepStrictEqual(shown('games'), ['store', 'web:emulation']);
+  assert.deepStrictEqual(shown('media'), ['videos', 'web:netflix']);
+  assert.deepStrictEqual(shown('local'), ['videos', 'web:emulation']);
+  assert.deepStrictEqual(shown('online'), ['store', 'web:netflix']);
+});

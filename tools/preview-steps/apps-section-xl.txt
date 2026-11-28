@@ -1,0 +1,19 @@
+@owneetd
+@manyapps
+# The Apps section (5.7b) at text size XL, in German: the top bar with four sections, the filters' row
+pad lb down down down down right down
+pad right right right a
+wait 1
+pad b down
+pad right a
+wait 1
+pad down a
+wait 1
+pad b lb
+wait 1
+shot asx-00-where
+pad lb
+wait 0.5
+shot asx-01-section
+pad rt rt rt rt
+shot asx-02-online

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// An app's tile, on the home screen's Apps grid and (larger, `big`) on the Apps page
+// An app's tile, on the home screen's Apps grid and (larger, `big`) in the Apps section
 // ([[step-5.7-apps-page]], approved demo design/demos/5.7-apps-page.html; the tile of
 // [[step-5.0.0-optional-web-apps]], design/demos/5.0.0-optional-apps.html). Generic tiles, no
 // third-party logos: the app's letter or sign. A missing web app is dimmed with a download mark,
 // one being installed or removed shows the spinner and its line, the open app a green dot.
 // `key`: "videos", "music", "store" or "web:<id>"; ALL_APPS ("allapps") is "All apps", outlined like
-// "All games", which opens the Apps page.
+// "All games", which opens the Apps section.
 import QtQuick 2.15
 import "foundation"
 

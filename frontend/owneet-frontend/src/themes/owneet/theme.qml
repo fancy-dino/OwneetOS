@@ -242,16 +242,15 @@ FocusScope {
     }
 
     // ---- Sections (LB / RB)
-    readonly property var sections: ["home", "library", "settings"]
+    // the Apps section between Library and Settings (owner, 2026-11-28, approved demo 5.7b, open item 39)
+    readonly property var sections: ["home", "library", "apps", "settings"]
     property string section: "home"
-    // the Videos or Music page (5.6), opened from its tile: a page of Home; `mediaFrom`: where its
-    // tile was ("home", or "apps": the Apps page), where B goes back to
+    // the Videos or Music page (5.6), opened from its tile: over Home or over the Apps section;
+    // `mediaFrom`: where its tile was ("home", or "apps": the Apps section), where B goes back to
     property string mediaKind: ""
     property string mediaFrom: "home"
-    // the Apps page (5.7), opened by "All apps": a page of Home
-    property bool appsOpen: false
-    readonly property Item page: section === "home" ? (mediaKind !== "" ? mediaPage : appsOpen ? appsPage : home)
-                                                     : section === "library" ? library : settings
+    readonly property Item page: mediaKind !== "" && (section === "home" || section === "apps") ? mediaPage
+                                 : section === "home" ? home : section === "library" ? library : section === "apps" ? appsPage : settings
     // Guide while nothing runs (owner, 2026-11-14: it did nothing): back to the home screen, the
     // windows over the pages closed (as B or Cancel would); the copy of games goes on behind its
     // window (6.6e). Not during the first start or the installer.
@@ -266,7 +265,7 @@ FocusScope {
         if (displayArea.visible) displayArea.close(false);
         if (fileManager.visible) fileManager.close();
         if (section !== "home") goSection("home");
-        else if (mediaKind !== "" || appsOpen) { mediaKind = ""; mediaFrom = "home"; appsOpen = false; Nav.feedback("section"); }
+        else if (mediaKind !== "") { mediaKind = ""; mediaFrom = "home"; Nav.feedback("section"); }
         else if (was) Nav.feedback("sheet-close");
         backToPage();
     }
@@ -276,7 +275,6 @@ FocusScope {
         section = name;
         mediaKind = "";
         mediaFrom = "home";
-        appsOpen = false;
         Nav.feedback("section");
         page.focusStart();
     }
@@ -308,7 +306,7 @@ FocusScope {
     // ---- Buttons the sections leave to the whole interface (section 9.1)
     Keys.onPressed: {
         const a = Nav.action(event);
-        if (a === "page" && section === "home" && mediaKind === "" && !appsOpen && !modalOpen) {
+        if (a === "page" && section === "home" && mediaKind === "" && !modalOpen) {
             notices.openSheet();                    // Y: notifications (demo 3.11)
         } else if ((a === "section-prev" || a === "section-next") && !modalOpen) {
             const i = sections.indexOf(section) + (a === "section-next" ? 1 : -1);
@@ -327,8 +325,8 @@ FocusScope {
     // Steam, Guide goes back to it), and not on the home screen itself with no window over it
     // (owner, 2026-11-17)
     // the Home prompt where Guide does something while nothing runs: another section, a window over
-    // the pages, or the Videos, Music or Apps page (owner, 2026-11-21: Guide back to the home page)
-    Binding { target: Nav; property: "homePrompt"; value: root.apps.length === 0 && (root.section !== "home" || root.windowOpen || root.mediaKind !== "" || root.appsOpen) }
+    // the pages, or the Videos or Music page, or the Apps section (owner, 2026-11-21: Guide back to the home page)
+    Binding { target: Nav; property: "homePrompt"; value: root.apps.length === 0 && (root.section !== "home" || root.windowOpen || root.mediaKind !== "") }
     property string focusedApp: ""        // "home", an app id, or "" (cage)
     property string sessionMode: ""       // "gamescope" or "cage"
     // live (from the USB stick), tester or installed (owneetd's /v1/status, 6.2)
@@ -1256,27 +1254,19 @@ FocusScope {
         countUse(kind);
         mediaPage.focusStart();
     }
-    // back to where its tile was: the home screen or the Apps page
+    // back to where its tile was: the home screen or the Apps section
     function leaveMedia() {
         const key = mediaKind;
         mediaKind = "";
-        if (mediaFrom === "apps") {
-            appsOpen = true;
+        if (mediaFrom === "apps")
             appsPage.focusApp(key);
-        } else {
-            appsOpen = false;
+        else
             home.focusApp(key);
-        }
     }
-    // ---- The Apps page (5.7, approved demo design/demos/5.7-apps-page.html): every app, opened by
-    // "All apps" (the home's sixth place with more than six apps); B back to the home on "All apps"
+    // ---- The Apps section (5.7b, approved demo design/demos/5.7b-apps-section.html): every app; "All
+    // apps" (the home's sixth place with more than six apps) opens it; B the quick menu, as on the Library
     function openApps() {
-        appsOpen = true;
-        appsPage.focusStart();
-    }
-    function leaveApps() {
-        appsOpen = false;
-        home.focusApp(Apps.ALL_APPS);
+        goSection("apps");
     }
     // An app opened from the console counts as a use (Resume, bringing back the open app, does not)
     function countUse(key) {
@@ -3710,7 +3700,7 @@ FocusScope {
         HomePage {
             id: home
             anchors.fill: parent
-            visible: root.section === "home" && root.mediaKind === "" && !root.appsOpen
+            visible: root.section === "home" && root.mediaKind === ""
             live: root.liveSystem
             onInstall: root.openInstaller()
             focus: visible
@@ -3746,7 +3736,7 @@ FocusScope {
         AppsPage {
             id: appsPage
             anchors.fill: parent
-            visible: root.section === "home" && root.mediaKind === "" && root.appsOpen
+            visible: root.section === "apps" && root.mediaKind === ""
             focus: visible
             webApps: root.webApps
             running: root.runningGame || root.runningWebApp || root.runningPlayer
@@ -3757,12 +3747,12 @@ FocusScope {
             onOpenMedia: root.openMedia(kind, "apps")
             onOpenStore: root.openSteam("store")
             onSteamOptions: root.confirmCloseSteam()
-            onLeave: root.leaveApps()
+            onLeave: quick.openMenu()
         }
         MediaPage {
             id: mediaPage
             anchors.fill: parent
-            visible: root.section === "home" && root.mediaKind !== ""
+            visible: (root.section === "home" || root.section === "apps") && root.mediaKind !== ""
             focus: visible
             kind: root.mediaKind || "videos"
             autoplay: root.mediaAutoplay
