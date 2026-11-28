@@ -1,0 +1,42 @@
+@nogames
+@owneetd
+@emulators
+@otherfolder
+# The folder "Other" (approved demo 5.0.1a, open item 37): a USB disk with consoles, a game and a folder "Altro":
+# the window counts it, "What to copy?" lists it, the disk, the files with the same names on the console's disk;
+# then a USB disk with only a folder "Other".
+wait 3
+unplug RETRO-STICK
+wait 3
+plug RETRO-STICK
+wait 4
+shot oth-01-plugged
+pad right a
+wait 1
+shot oth-02-what-to-copy
+stick ls-down 1500
+shot oth-03-what-to-copy-end
+pad up up up up a
+pad down down down down a
+wait 0.5
+shot oth-04-which-disk
+pad a
+wait 1
+shot oth-05-same-names
+pad a
+wait 1
+shot oth-06-copying
+wait 25
+shot oth-07-done
+pad b b b
+unplug BIOS-STICK
+wait 3
+plug BIOS-STICK
+wait 4
+shot oth-08-only-other
+pad a
+wait 0.5
+shot oth-09-only-other-disk
+pad b
+wait 0.5
+shot oth-10-back

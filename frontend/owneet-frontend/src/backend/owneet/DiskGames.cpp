@@ -248,6 +248,44 @@ double DiskGames::folderSize(const QString& path) const
     return static_cast<double>(bytes);
 }
 
+const QStringList& DiskGames::otherNames()
+{
+    static const QStringList names { QStringLiteral("other"), QStringLiteral("altro"), QStringLiteral("autre"), QStringLiteral("autres"),
+                                     QStringLiteral("otro"), QStringLiteral("andere"), QStringLiteral("sonstiges") };
+    return names;
+}
+
+QString DiskGames::otherFolderName(const QString& language) const
+{
+    // owner, 2026-11-27: both names are known where there are two; the console makes these
+    const QString lang = language.left(2);
+    return lang == QLatin1String("it") ? QStringLiteral("Altro") : lang == QLatin1String("de") ? QStringLiteral("Sonstiges")
+         : lang == QLatin1String("fr") ? QStringLiteral("Autres") : lang == QLatin1String("es") ? QStringLiteral("Otro")
+         : QStringLiteral("Other");
+}
+
+QVariantMap DiskGames::otherFolder(const QString& root) const
+{
+    const QStringList dirs = QDir(root).entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+    for (const QString& name : dirs) {
+        if (!otherNames().contains(name.toLower()))
+            continue;
+        const QString dir = QDir(root).filePath(name);
+        qint64 bytes = 0;
+        int files = 0;
+        QDirIterator it(dir, QDir::Files | QDir::Hidden | QDir::NoSymLinks, QDirIterator::Subdirectories);
+        while (it.hasNext()) {
+            it.next();
+            bytes += it.fileInfo().size();
+            ++files;
+        }
+        if (files == 0)
+            return {};
+        return { { QStringLiteral("dir"), dir }, { QStringLiteral("files"), files }, { QStringLiteral("size"), static_cast<double>(bytes) } };
+    }
+    return {};
+}
+
 double DiskGames::installerSize(const QString& installer, const QString& game_dir) const
 {
     const QFileInfo info(installer);

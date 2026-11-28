@@ -31,5 +31,20 @@ exec 3<> "$pipe"
 if [[ -f /usr/share/owneet/gamecontrollerdb.txt ]]; then
     export SDL_GAMECONTROLLERCONFIG_FILE=/usr/share/owneet/gamecontrollerdb.txt
 fi
+# Its system files (BIOS): the folder "Other" of the console's disk ([[disks]], open item 37), whatever
+# its name (Other, Altro, Autre / Autres, Otro, Andere / Sonstiges, in any case); none there: RetroArch's own
+# choice. The console copies a stick's "Other" there; OwneetOS does not handle its files by itself.
+configs=/usr/share/owneet/emulation.cfg
+for dir in "$HOME"/*/; do
+    dir="${dir%/}"
+    name="${dir##*/}"
+    case "${name,,}" in
+        other|altro|autre|autres|otro|andere|sonstiges) ;;
+        *) continue ;;
+    esac
+    system="$(dirname -- "$pipe")/emulation-system.cfg"
+    printf 'system_directory = "%s"\n' "$dir" > "$system" && configs="$configs|$system"
+    break
+done
 cd -- "$HOME" || cd /
-exec retroarch --appendconfig=/usr/share/owneet/emulation.cfg <&3 3<&-
+exec retroarch --appendconfig="$configs" <&3 3<&-

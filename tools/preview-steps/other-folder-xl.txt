@@ -1,0 +1,37 @@
+@nogames
+@owneetd
+@emulators
+@otherfolder
+# The folder "Other" (5.0.1a) at text size XL, in German
+pad lb down down down down right down
+pad right right right a
+wait 1
+pad b down
+pad right a
+wait 1
+pad down a
+wait 1
+pad b lb
+wait 1
+unplug RETRO-STICK
+wait 3
+plug RETRO-STICK
+wait 4
+shot othx-01-plugged
+pad right a
+wait 1
+shot othx-02-what-to-copy
+pad up up up up a
+pad down down down down a
+wait 0.5
+shot othx-03-which-disk
+pad a
+wait 1
+shot othx-04-same-names
+pad b b b b
+wait 1
+unplug BIOS-STICK
+wait 3
+plug BIOS-STICK
+wait 4
+shot othx-05-only-other

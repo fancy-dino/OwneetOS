@@ -60,6 +60,13 @@ public:
     Q_INVOKABLE QVariantMap installRequest(QObject* game, const QString& language) const;
     /// The bytes a game's folder takes (what uninstalling it frees)
     Q_INVOKABLE double folderSize(const QString& path) const;
+    /// The names of the folder "Other" at the top of a disk, lower case ([[disks]], open item 37):
+    /// Other, Altro, Autre / Autres, Otro, Andere / Sonstiges
+    static const QStringList& otherNames();
+    /// The name a new folder "Other" gets, in the console's language (as owneetd makes it)
+    Q_INVOKABLE QString otherFolderName(const QString& language) const;
+    /// A disk's folder "Other" with files in it: {dir, files, size}; empty when there is none, or no file
+    Q_INVOKABLE QVariantMap otherFolder(const QString& root) const;
     /// What deleting a game's installer frees (6.8): the installer with its parts (GOG's setup_*.exe and
     /// setup_*-N.bin); the whole folder when it is a folder of its own. 0 when it is gone.
     Q_INVOKABLE double installerSize(const QString& installer, const QString& game_dir) const;

@@ -24,6 +24,11 @@
 // Approved demo 4.9b ([[step-4.9-the-users-own-emulators]]): a console of the user's (its emulators and
 // its games) moves as a game does, always whole; a disk with a console of that name is off; a USB
 // disk's consoles are counted and listed with its games.
+// Approved demo 5.0.1a ([[disks]], open item 37): a USB disk's folder "Other" (every kind of file) is
+// counted and listed as one more row, copied as a game (its disk chosen, its original removed or
+// not) into the destination's own "Other"; files with the same names there: one question first,
+// "Keep both" (selected) or "Replace them". A disk with only an "Other": "Copy to the console" or
+// "Not now", then the disk. OwneetOS does not handle its files by itself.
 import QtQuick 2.15
 import "foundation"
 
@@ -38,6 +43,7 @@ Dialog {
     property bool remove: true
     property bool plugged: false         // the USB disk's games, copied to the console
     property var plugGames: []           // all the plugged-in disk's games (games: the ones chosen)
+    property bool replace: false         // 5.0.1a: files of "Other" with the same names are replaced
     property var chosen: ({})            // dir → true: the games switched on in "Which games to copy?"
     property var removing: ({})          // dir → true: their originals removed after the check (6.6c)
     property bool fromReadOnly: false    // the plugged-in disk cannot lose its originals
@@ -46,6 +52,9 @@ Dialog {
     property var st: ({ state: "" })     // owneetd's GET /v1/moves
     property bool running: false         // a copy started and not ended, its window shown or not (6.6e)
     readonly property bool consoles: games.some(g => g.console === true)    // 4.9b: other words
+    // a plugged-in disk with consoles or a folder "Other": the words for several kinds of items (4.9b, 5.0.1a)
+    readonly property bool mixed: plugGames.some(g => g.console === true || g.other === true)
+    readonly property var otherItem: plugGames.find(g => g.other === true) || null
     readonly property real need: games.reduce((a, g) => a + g.size, 0)
     readonly property string fromName: theme ? theme.diskName(from) : ""
     readonly property string toName: theme ? theme.diskName(to) : ""
@@ -109,6 +118,11 @@ Dialog {
         plugGames = list.filter(g => GameInfo.emulated(g) && !seen[g.extra["emu.console"]] && (seen[g.extra["emu.console"]] = true)).map(g => consoleOf(g))
             .concat(list.filter(g => !GameInfo.emulated(g))
                     .map(g => ({ dir: String(g.extra["disk.dir"]), title: g.title, size: diskGames.folderSize(String(g.extra["disk.dir"])) })));
+        // 5.0.1a: its folder "Other", one more item
+        const other = diskGames.otherFolder(key);
+        if (other.dir !== undefined)
+            plugGames = plugGames.concat([{ dir: String(other.dir), title: Tr.tr("other.name"), size: other.size, files: other.files, other: true }]);
+        replace = false;
         games = plugGames;
         const all = {};
         plugGames.forEach(g => all[g.dir] = true);
@@ -121,15 +135,25 @@ Dialog {
     }
     function showPlug() {
         mode = "plug";
-        const cons = plugGames.filter(g => g.console === true).length, n = plugGames.length - cons;
+        const cons = plugGames.filter(g => g.console === true).length, other = otherItem !== null;
+        const n = plugGames.length - cons - (other ? 1 : 0);
         const words = [];
         if (n > 0) words.push(Tr.trn("games.count", n));
         if (cons > 0) words.push(Tr.trn("emu.consoles", cons));
-        title = cons === 0 ? Tr.tr("move.plug.title", { n: n })
-              : Tr.tr("emu.plug.title", { what: words.length > 1 ? Tr.tr("emu.plug.and", { a: words[0], b: words[1] }) : words[0] });
-        text = Tr.tr("move.plug.text");
-        buttons = [{ text: Tr.tr("move.plug.here"), style: "primary", action: () => root.close() },
-                   { text: Tr.tr("move.plug.copy"), action: () => plugGames.length > 1 ? root.showChoose() : root.showDisks() }];
+        if (other) words.push(Tr.tr("other.plug.folder", { folder: Tr.tr("other.name") }));
+        title = !mixed ? Tr.tr("move.plug.title", { n: n })
+              : Tr.tr("emu.plug.title", { what: words.length > 2 ? Tr.tr("emu.plug.and3", { a: words[0], b: words[1], c: words[2] })
+                                              : words.length > 1 ? Tr.tr("emu.plug.and", { a: words[0], b: words[1] }) : words[0] });
+        if (other && plugGames.length === 1) {
+            // 5.0.1a: only a folder "Other": its copy, or not now; no word on what it is for
+            text = Tr.tr("other.plug.only.text", { files: Tr.trn("other.plug.files", otherItem.files), size: GameInfo.sizeAuto(otherItem.size) });
+            buttons = [{ text: Tr.tr("move.plug.copy"), style: "primary", action: () => root.showDisks() },
+                       { text: Tr.tr("other.plug.later"), action: () => root.close() }];
+        } else {
+            text = Tr.tr("move.plug.text");
+            buttons = [{ text: Tr.tr("move.plug.here"), style: "primary", action: () => root.close() },
+                       { text: Tr.tr("move.plug.copy"), action: () => plugGames.length > 1 ? root.showChoose() : root.showDisks() }];
+        }
         prompts = defaultPrompts;
         backAction = null;
         initialItem = null;
@@ -147,22 +171,22 @@ Dialog {
         const r = list.filter(g => removing[g.dir]);
         return r.length === 0 ? Tr.tr("move.plug.where.text")
              : r.length === 1 ? Tr.tr("move.plug.remove.one", { title: r[0].title })
-             : Tr.tr(list.some(g => g.console) ? "emu.plug.remove.many" : "move.plug.remove.many", { n: r.length });
+             : Tr.tr(list.some(g => g.console || g.other) ? "emu.plug.remove.many" : "move.plug.remove.many", { n: r.length });
     }
     function goButton() {
         const c = chosenGames;
-        const any = plugGames.some(g => g.console === true);
+        const any = mixed;
         const text = c.length === 0 ? Tr.tr(any ? "emu.plug.go.none" : "move.plug.go.none")
                    : c.length === 1 ? Tr.tr("move.plug.go.one", { title: c[0].title, size: GameInfo.sizeAuto(c[0].size) })
-                   : Tr.tr(c.some(g => g.console) ? "emu.plug.go" : "move.plug.go", { n: c.length, size: GameInfo.sizeAuto(c.reduce((a, g) => a + g.size, 0)) });
+                   : Tr.tr(c.some(g => g.console || g.other) ? "emu.plug.go" : "move.plug.go", { n: c.length, size: GameInfo.sizeAuto(c.reduce((a, g) => a + g.size, 0)) });
         return [{ text: text, style: "primary", dim: c.length === 0, action: () => root.chooseDone() }];
     }
     function showChoose() {
         chooseFlick.contentY = 0;
         mode = "choose";
-        const any = plugGames.some(g => g.console === true);
-        title = Tr.tr(any ? "emu.plug.choose" : "move.plug.choose");
-        text = any ? Tr.tr("emu.plug.choose.text") + " " + Tr.tr("emu.plug.choose.console") : Tr.tr("move.plug.choose.text");
+        title = Tr.tr(mixed ? "emu.plug.choose" : "move.plug.choose");
+        text = !mixed ? Tr.tr("move.plug.choose.text")
+             : Tr.tr("emu.plug.choose.text") + (plugGames.some(g => g.console === true) ? " " + Tr.tr("emu.plug.choose.console") : "");
         if (fromReadOnly) removing = ({});
         buttons = goButton();
         prompts = defaultPrompts;
@@ -222,7 +246,7 @@ Dialog {
         volumes = storage.volumes();
         mode = "disks";
         title = plugged ? (games.length === 1 ? Tr.tr("move.plug.where.one", { title: games[0].title, size: GameInfo.sizeAuto(need) })
-                                              : Tr.tr(consoles ? "emu.plug.where" : "move.plug.where", { n: games.length, size: GameInfo.sizeAuto(need) }))
+                                              : Tr.tr(games.some(g => g.console || g.other) ? "emu.plug.where" : "move.plug.where", { n: games.length, size: GameInfo.sizeAuto(need) }))
                         : Tr.tr("move.title", { title: games[0].title });
         text = plugged ? originalsNote(games)
                        : consoles ? Tr.tr("emu.move.where", { size: GameInfo.sizeAuto(need), emulators: Tr.trn("emu.emulators", games[0].emulators),
@@ -254,13 +278,46 @@ Dialog {
         defaultIndex = 0;
         Qt.callLater(focusDefault);
     }
+    // a plugged-in disk's items go to this disk at once; a folder "Other" first asks about the files
+    // with the same names that the disk's "Other" has (5.0.1a)
+    function pickDisk(key) {
+        to = key;
+        const other = games.find(g => g.other === true);
+        if (!other) {
+            start();
+            return;
+        }
+        owneetd.post("/v1/moves/same", { dir: other.dir, to: key }, (status, data) => {
+            const names = status === 200 && data && data.names ? data.names : [];
+            if (names.length > 0) root.showSame(names); else root.start();
+        });
+    }
+    function showSame(names) {
+        mode = "same";
+        title = Tr.trn("other.same.title", names.length, { folder: Tr.tr("other.name"), disk: toName });
+        const shown = names.slice(0, 3).join(", ");
+        const list = names.length > 3 ? Tr.tr("other.same.more", { names: shown, n: names.length - 3 }) : shown;
+        // the example: the first one's new name, " (2)" before its extension (owneetd's freeFile)
+        const base = names[0].split("/").pop(), dot = base.lastIndexOf(".");
+        const example = dot > 0 ? base.slice(0, dot) + " (2)" + base.slice(dot) : base + " (2)";
+        text = Tr.tr("other.same.text", { names: list }) + " " + Tr.tr("other.same.keep.text", { example: example });
+        buttons = [{ text: Tr.tr("other.same.keep"), style: "primary", action: () => { root.replace = false; root.start(); } },
+                   { text: Tr.tr("other.same.replace"), action: () => { root.replace = true; root.start(); } }];
+        prompts = defaultPrompts;
+        backAction = () => root.showDisks();
+        initialItem = null;
+        defaultIndex = 0;
+        Qt.callLater(focusDefault);
+    }
     function start() {
         st = { state: "copy", index: 0, percent: 0, failed: [], moved: [] };
         running = true;
         showRun();
         // a plugged-in disk: each game's own choice (6.6c); otherwise one for all
         owneetd.post("/v1/moves", { games: games.map(g => ({ dir: g.dir, title: g.title, remove: plugged && removing[g.dir] === true })),
-                                    to: to, remove: remove }, (status, data) => {
+                                    to: to, remove: remove,
+                                    // 5.0.1a: a new folder "Other" in the console's language; the same names' choice
+                                    otherName: diskGames.otherFolderName(Tr.language), replace: replace }, (status, data) => {
             if (status === 202)
                 return;
             Nav.feedback("error");
@@ -389,9 +446,9 @@ Dialog {
                 const gone = copied.filter(g => removing[g.dir]);
                 const detail = !plugged ? "" : gone.length === 0 ? { key: "move.plug.where.text", args: {} }
                              : gone.length === 1 ? { key: "move.plug.removed.one", args: { title: gone[0].title } }
-                             : { key: copied.some(g => g.console) ? "emu.plug.removed.many" : "move.plug.removed.many", args: { count: gone.length } };
+                             : { key: copied.some(g => g.console || g.other) ? "emu.plug.removed.many" : "move.plug.removed.many", args: { count: gone.length } };
                 if (plugged && copied.length > 1)
-                    root.theme.notify({ key: copied.some(g => g.console) ? "emu.plug.done" : "move.plug.done", args: Object.assign({ n: copied.length, disk: toName }, detail.args), detailKey: detail.key, icon: "check", kind: "info" });
+                    root.theme.notify({ key: copied.some(g => g.console || g.other) ? "emu.plug.done" : "move.plug.done", args: Object.assign({ n: copied.length, disk: toName }, detail.args), detailKey: detail.key, icon: "check", kind: "info" });
                 else if (plugged)
                     root.theme.notify({ key: "copy.done", args: Object.assign({ title: copied[0].title, disk: toName }, detail.args), detailKey: detail.key, icon: "check", kind: "info" });
                 else
@@ -449,7 +506,7 @@ Dialog {
                 readonly property bool navigable: reason === ""
                 signal activated()
                 // a plugged-in disk's games are copied at once, the originals kept (approved demo 6.6)
-                onActivated: if (root.plugged) { root.to = modelData.key; root.start(); } else root.confirm(modelData.key)
+                onActivated: if (root.plugged) root.pickDisk(modelData.key); else root.confirm(modelData.key)
                 width: parent.width
                 height: rowColumn.implicitHeight + Theme.px(24)
                 radius: Theme.radiusM
@@ -547,7 +604,7 @@ Dialog {
                 }
             }
             Repeater {
-                model: root.mode === "choose" ? [{ dir: "", title: Tr.tr(root.plugGames.some(g => g.console === true) ? "emu.plug.all" : "move.plug.all"), size: root.plugGames.reduce((a, g) => a + g.size, 0) }].concat(root.plugGames) : []
+                model: root.mode === "choose" ? [{ dir: "", title: Tr.tr(root.mixed ? "emu.plug.all" : "move.plug.all"), size: root.plugGames.reduce((a, g) => a + g.size, 0) }].concat(root.plugGames) : []
                 Rectangle {
                     readonly property bool all: modelData.dir === ""
                     readonly property bool copied: all ? root.chosenGames.length === root.plugGames.length : root.chosen[modelData.dir] === true
@@ -572,7 +629,8 @@ Dialog {
                         Text {
                             id: sizeText
                             anchors.baseline: label.baseline
-                            text: "· " + (modelData.console === true ? Tr.tr("emu.plug.console", { games: Tr.trn("games.count", modelData.games) }) + " · " : "") + GameInfo.sizeAuto(modelData.size)
+                            text: "· " + (modelData.console === true ? Tr.tr("emu.plug.console", { games: Tr.trn("games.count", modelData.games) }) + " · "
+                                          : modelData.other === true ? Tr.trn("other.plug.files", modelData.files) + " · " : "") + GameInfo.sizeAuto(modelData.size)
                             color: Theme.muted
                             font.family: Theme.textFont
                             font.pixelSize: Theme.fs(12.5)

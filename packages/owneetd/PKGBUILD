@@ -2,7 +2,7 @@
 # Maintainer: OwneetOS project <https://github.com/fancy-dino/OwneetOS>
 
 pkgname=owneetd
-pkgver=0.29.1
+pkgver=0.29.2
 pkgrel=1
 pkgdesc="OwneetOS system daemon (controllers, Guide button, Wi-Fi, Bluetooth, audio, power, apps, display, web apps, the media player) and owneetctl"
 arch=('x86_64')
@@ -43,7 +43,7 @@ sha256sums=('SKIP'
             'e606134678e6b3fdbdec9081289a1f0ba3e25d53b59b2aa3cdfe69bf491ad18f'
             '97f35b302b361680ec1e891e95d2d52097bb95abff361434916d99dc1305f127'
             '14104a4f1982141dedc6b5ccdd76491f5f1a4c50cf138b68af6fb4177e401f1a'
-            '1162a5d349f84d531c9c67cfda029938becc98d66a8d45e5634a63958d4792bb'
+            'dc9ba70a2a86fdf9a90386d491d2cb350026baa897eab9fcb5f0b50560fbca26'
             '3a07fd8261730106fed5ee8d8958c15ae48c654c9f9d3797574eaa0e159fdef8')
 
 _ldflags() {

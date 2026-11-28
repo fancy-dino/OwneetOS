@@ -1274,6 +1274,24 @@
   "emu.plug.remove.many": "Tras la comprobación, {n} originales se borran del disco USB.",
   "emu.plug.removed.many": "Copias comprobadas, {count} originales borrados del disco USB.",
   "emu.plug.done": "Copia en {disk} terminada",
+  "other.name": "Otro",
+  "other.plug.folder": "la carpeta {folder}",
+  "emu.plug.and3": "{a}, {b} y {c}",
+  "other.plug.files": {
+    "one": "{n} archivo",
+    "other": "{n} archivos"
+  },
+  "other.plug.only.text": "{files}, {size}. OwneetOS no gestiona por sí solo los archivos de esta carpeta.",
+  "other.plug.later": "Ahora no",
+  "other.same.title": {
+    "one": "{n} archivo de {folder} ya está en {disk}",
+    "other": "{n} archivos de {folder} ya están en {disk}"
+  },
+  "other.same.text": "Con el mismo nombre: {names}.",
+  "other.same.more": "{names} y {n} más",
+  "other.same.keep.text": "Los del disco USB reciben un nombre nuevo, por ejemplo {example}.",
+  "other.same.keep": "Conservar ambos",
+  "other.same.replace": "Reemplazarlos",
   "emu.consoles": {
     "one": "{n} consola",
     "other": "{n} consolas"

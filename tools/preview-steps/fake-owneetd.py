@@ -531,6 +531,20 @@ class Handler(BaseHTTPRequestHandler):
                 publish("xone.changed", state["xone"])
             later(3, installed)
             return self.reply(202)
+        if path == "/v1/moves/same":
+            # 5.0.1a: the files of a folder "Other" that the destination's "Other" has already
+            names = ("other", "altro", "autre", "autres", "otro", "andere", "sonstiges")
+            src, to = body.get("dir", ""), body.get("to", "")
+            root = os.path.expanduser("~") if to == "internal" else to
+            dest = next((os.path.join(root, d) for d in (os.listdir(root) if os.path.isdir(root) else [])
+                         if d.lower() in names and os.path.isdir(os.path.join(root, d))), "")
+            same = []
+            for base, _, files in os.walk(src):
+                for f in files:
+                    rel = os.path.relpath(os.path.join(base, f), src)
+                    if dest and os.path.exists(os.path.join(dest, rel)):
+                        same.append(rel)
+            return self.reply(200, {"names": sorted(same)})
         if path == "/v1/moves":
             games = body.get("games") or []
             with lock:

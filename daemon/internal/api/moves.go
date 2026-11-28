@@ -22,6 +22,27 @@ type Moves interface {
 	Skip() error
 	// Abort ends a copy before a shutdown or a restart, waiting for it (limit at most)
 	Abort(limit time.Duration) bool
+	// SameNames: the files of a folder "Other" the destination's has already (open item 37)
+	SameNames(dir, to string) ([]string, error)
+}
+
+// handleMovesSame: {"dir": a disk's folder "Other", "to"} → {"names": [its files' paths that the
+// destination's folder "Other" has already]}: the player chooses what becomes of them first.
+func (s *Server) handleMovesSame(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Dir string `json:"dir"`
+		To  string `json:"to"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		WriteError(w, http.StatusBadRequest, "request.invalid", `expected {"dir", "to"}`)
+		return
+	}
+	names, err := s.Moves.SameNames(req.Dir, req.To)
+	if err != nil {
+		s.movesReply(w, err)
+		return
+	}
+	WriteJSON(w, http.StatusOK, map[string]any{"names": names})
 }
 
 func (s *Server) handleMoves(w http.ResponseWriter, _ *http.Request) {

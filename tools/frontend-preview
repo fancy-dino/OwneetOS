@@ -33,6 +33,8 @@
 #                    installers, 4.6):
 #                    scripts, programs, covers (Starfall, Beneath a steel sky), Windows games, and
 #                    folders with only an installer (GOG .sh, Inno Setup, too big, Galaxy, unknown)
+#   @otherfolder     (5.0.1a) a folder "Altro" on RETRO-STICK (with @emulators), a USB disk "BIOS-STICK" with only a
+#                    folder "Other", and the console's own "Altro" with a file of the same name
 #   @pictures        (6.9) an invented USB disk "USB-FOTO" with an Immagini folder: pictures at its
 #                    top and in sub-folders, a file that is not a picture, a hidden one; and two
 #                    games on the console's disk, Moss Garden (no cover) and Quiet Orbit (a cover)
@@ -307,6 +309,16 @@ if grep -q '^@wrongemulator' /steps.txt; then
         { printf '\177ELF\002\001\001'; head -c 9 /dev/zero; printf '\003\000\267\000'; head -c 100 /dev/zero; } > "$f"
     done
     head -c 100000 /dev/zero > "$r/OddBox/Giochi/Umber Gate.img"
+fi
+
+# @otherfolder (5.0.1a, open item 37): a folder "Altro" on RETRO-STICK (with @emulators), a USB disk "BIOS-STICK" with
+# only a folder "Other", and the console's own "Altro" with a file named as one of theirs (files with the same names)
+if grep -q '^@otherfolder' /steps.txt; then
+    for r in /tmp/disks/RETRO-STICK/Altro /tmp/disks/BIOS-STICK/Other; do
+        mkdir -p "$r/sub"; head -c 300000 /dev/zero > "$r/firmware.bin"; head -c 200000 /dev/zero > "$r/sub/boot.rom"; echo notes > "$r/readme.txt"
+    done
+    mkdir -p /tmp/unplugged "$HOME/Altro"; echo old > "$HOME/Altro/firmware.bin"
+    export OWNEET_DISKS="${OWNEET_DISKS:+$OWNEET_DISKS:}/tmp/disks/BIOS-STICK"
 fi
 
 # @pictures (6.9): a disk of pictures, and local games to give a cover to

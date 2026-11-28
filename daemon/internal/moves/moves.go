@@ -51,6 +51,10 @@ type Request struct {
 	Games  []Game `json:"games"`
 	To     string `json:"to"`
 	Remove bool   `json:"remove"`
+	// A folder "Other" among them (other.go): the name of a new one in the console's language, and
+	// whether its files replace the ones with the same names (else they are kept beside them)
+	OtherName string `json:"otherName,omitempty"`
+	Replace   bool   `json:"replace,omitempty"`
 }
 
 // Status is the body of GET /v1/moves.
@@ -137,12 +141,18 @@ func isGamesFolder(name string) bool {
 	return false
 }
 
-// gameDir checks that dir is a game's folder in a games folder, or a console's in a folder "Emulation"
-// (consoles.go), on a mounted disk or in the home.
+// gameDir checks that dir is a game's folder in a games folder, a console's in a folder "Emulation"
+// (consoles.go), or a disk's folder "Other" (other.go), on a mounted disk or in the home.
 func (m *Manager) gameDir(dir string) (string, error) {
 	dir = filepath.Clean(dir)
 	if !filepath.IsAbs(dir) || !(within(dir, m.Media) || within(dir, m.Home)) {
 		return "", ErrInvalid
+	}
+	if m.isOther(dir) {
+		if st, err := os.Lstat(dir); err != nil || !st.IsDir() {
+			return "", ErrInvalid
+		}
+		return dir, nil
 	}
 	parent := filepath.Dir(dir)
 	if !(isGamesFolder(filepath.Base(parent)) || isEmulationFolder(filepath.Base(parent))) || strings.HasPrefix(filepath.Base(dir), ".") {
@@ -196,6 +206,15 @@ func (m *Manager) Start(req Request) error {
 		dir, err := m.gameDir(g.Dir)
 		if err != nil {
 			return ErrInvalid
+		}
+		if m.isOther(dir) {
+			// into the destination's own folder "Other", never onto itself
+			if dest := otherFolder(root, newOtherName(req, dir)); dest == dir || within(dest, dir) {
+				return ErrInvalid
+			}
+			req.Games[i].Dir = dir
+			need += size(dir)
+			continue
 		}
 		dest := folder(root, dir)
 		if within(dest, dir) || filepath.Dir(dir) == dest {
@@ -396,6 +415,12 @@ func (m *Manager) run(req Request, root string) {
 		}
 		m.mu.Unlock()
 		m.set(func(s *Status) { s.State, s.Index, s.Title, s.Percent, s.Remove = "copy", i, g.Title, 0, remove }, true)
+		if m.isOther(g.Dir) {
+			if !m.runOther(req, g, remove, root) {
+				return
+			}
+			continue
+		}
 		target := freeName(filepath.Join(folder(root, g.Dir), filepath.Base(g.Dir)))
 		err := m.copyTree(g.Dir, target)
 		if errors.Is(err, errStopped) {

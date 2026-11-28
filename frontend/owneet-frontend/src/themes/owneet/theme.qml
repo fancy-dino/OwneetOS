@@ -2379,7 +2379,7 @@ FocusScope {
         return v && v.name ? v.name : root.split("/").pop();
     }
     // A disk plugged in or out: its games come and go and a notice says so; disks without a Games
-    // folder change nothing. The games are read again quietly: the interface stays on screen and
+    // folder change nothing, but for a folder "Other" with files (approved demo 5.0.1a: its copy is offered). The games are read again quietly: the interface stays on screen and
     // the games change once the new ones are ready (diskGames.quietReading). While a game runs,
     // the reading waits for the game's end. The notice is kept in the theme's memory, in case
     // something else reads the games again meanwhile and rebuilds the interface.
@@ -2389,7 +2389,7 @@ FocusScope {
     function volumeKeys() { return storage.volumes().map(v => v.key).filter(k => k !== "internal"); }
     function checkDisks() {
         const now = volumeKeys();
-        const plugged = now.filter(k => knownVolumes.indexOf(k) < 0 && diskGames.hasGames(k));
+        const plugged = now.filter(k => knownVolumes.indexOf(k) < 0 && (diskGames.hasGames(k) || diskGames.otherFolder(k).dir !== undefined));
         const unplugged = knownVolumes.filter(k => now.indexOf(k) < 0 && games.some(g => GameInfo.placeRoot(g) === k));
         knownVolumes = now;
         if (plugged.length > 0 || unplugged.length > 0) {
@@ -2417,14 +2417,17 @@ FocusScope {
             return;
         d.plugged.forEach(k => {
             const list = games.filter(g => GameInfo.placeRoot(g) === k);
-            if (list.length === 0)
+            // 5.0.1a: a disk with only a folder "Other" offers its copy too (no notice of its own when
+            // the question cannot come now)
+            const other = list.length === 0 && diskGames.otherFolder(k).dir !== undefined;
+            if (list.length === 0 && !other)
                 return;
             // 6.6, approved demo 6.6: "Play from here / Copy to the console" (the notice when the
             // question cannot come now: another window, or a game on screen)
             // 6.6e: while a copy runs (its window closed) the notice too: one copy at a time
             if (!windowOpen && !firstStart.visible && !installer.visible && !gameOnScreen && d.plugged.length === 1 && !moveSheet.running)
                 moveSheet.openPlug(k, list);
-            else
+            else if (!other)
                 notify({ key: "notices.disk.plugged", args: { n: list.length }, icon: "usb", kind: "info" });
         });
         if (d.unplugged.length > 0)
