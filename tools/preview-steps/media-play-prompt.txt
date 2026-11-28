@@ -1,0 +1,31 @@
+@media
+# A's prompt on a video: "Play" for media (German "Abspielen", Italian "Riproduci"), not a game's (German "Spielen",
+# Italian "Gioca"), open item 38; in German at text size XL (the language's steps as in other-folder-xl.txt)
+pad lb down down down down right down
+pad right right right a
+wait 1
+pad b down
+pad right a
+wait 1
+pad down a
+wait 1
+pad b lb
+wait 1
+pad lb
+wait 1
+shot mpp-00-home
+pad right right
+pad a
+wait 2
+shot mpp-00-videos
+pad down
+pad right
+pad right
+pad a
+pad a
+pad down
+wait 1
+shot mpp-01-video-prompt
+pad down
+wait 1
+shot mpp-02-video-not-started

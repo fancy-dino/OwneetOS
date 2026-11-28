@@ -214,7 +214,8 @@ FocusScope {
                 out.push(P(["a"], "prompt.open"));
             } else {
                 const started = startedVideo(d), playing = isPlaying(d);
-                out.push(P(["a"], started || playing ? "prompt.resume" : "prompt.play"));
+                // a video or a song is played, not a game (open item 38: "Riproduci", not "Gioca")
+                out.push(P(["a"], started || playing ? "prompt.resume" : "prompt.play.media"));
                 if (started && !playing) out.push(P(["menu"], "prompt.options"));
             }
         }

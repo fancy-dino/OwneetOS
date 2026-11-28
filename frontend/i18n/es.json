@@ -8,6 +8,7 @@
   "prompt.apply": "Aplicar",
   "prompt.cancel": "Cancelar",
   "prompt.play": "Jugar",
+  "prompt.play.media": "Reproducir",
   "prompt.show_copy": "Ver la copia",
   "prompt.home": "Inicio",
   "games.empty": "Todavía no hay juegos",
