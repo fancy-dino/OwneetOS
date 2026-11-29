@@ -13,6 +13,12 @@
 // A program ([[optional-apps]], [[step-5.0.1-optional-gaming-apps]]: the emulation program) is
 // shown, installed and removed as a web app is, and opens a program of the system instead of a
 // web address; the interface treats both the same.
+//
+// Steam ([[step-5.0.1-optional-gaming-apps]], owner 2026-11-29, approved demo 5.0.1b) is the app of kind
+// "store": its own tile in the interface, installed when its engine (the steam package) is there,
+// whoever installed it (a console that had Steam before keeps it, without being in the chosen list).
+// It is not removed while it runs; once its package is gone its folder is cleaned (SteamCleanup):
+// the games kept, or deleted too.
 package catalog
 
 import (
@@ -36,6 +42,7 @@ const (
 	KindEngine  = "engine"  // hidden: installed with the first app that needs it
 	KindWebApp  = "webapp"  // shown on the home screen's Apps grid
 	KindProgram = "program" // shown like a web app; opens a program of the system
+	KindStore   = "store"   // Steam: its own tile; installed when its engine is
 )
 
 // Errors returned to the API.
@@ -44,6 +51,7 @@ var (
 	ErrBusy         = errors.New("an app is being installed or removed")
 	ErrNeedsInstall = errors.New("the live system has too little memory for apps: install OwneetOS")
 	ErrNoSpace      = errors.New("not enough free space for the app")
+	ErrOpen         = errors.New("the app is open: close it first")
 )
 
 // Entry is an app of the catalogue file.
@@ -138,6 +146,10 @@ type Manager struct {
 	// FetchWidevine gets Widevine into a profile before its first opening (nil: Brave with no
 	// window, widevine.go; tests replace it)
 	FetchWidevine func(profile string) error
+	// Steam (kind "store"): whether it runs (not removed then), and the cleaning of its folder once
+	// its package is gone (deleteGames: the games and saves too); nil in tests
+	SteamRunning func() bool
+	SteamCleanup func(deleteGames bool) error
 
 	mu         sync.Mutex
 	busyID     string
@@ -183,7 +195,7 @@ func (m *Manager) load() ([]Entry, error) {
 }
 
 // shown: an entry the user sees (a web app or a program)
-func shown(kind string) bool { return kind == KindWebApp || kind == KindProgram }
+func shown(kind string) bool { return kind == KindWebApp || kind == KindProgram || kind == KindStore }
 
 // findApp finds a web app or a program.
 func findApp(cat []Entry, id string) (Entry, bool) {
@@ -286,7 +298,7 @@ func (m *Manager) status() Status {
 		}
 		missing := missingEngines(cat, e, pkgs)
 		app := App{ID: e.ID, Kind: e.Kind, NameKey: e.NameKey, Icon: e.Icon, URL: e.URL,
-			Installed: slices.Contains(chosen, e.ID) && len(missing) == 0}
+			Installed: (e.Kind == KindStore || slices.Contains(chosen, e.ID)) && len(missing) == 0}
 		for _, eng := range missing {
 			app.SizeMiB += eng.SizeMiB
 		}
@@ -328,6 +340,11 @@ func (m *Manager) Install(id string) error {
 		return ErrBusy
 	}
 	missing := missingEngines(cat, app, m.installedPackages())
+	if len(missing) == 0 && app.Kind == KindStore {
+		m.mu.Unlock()
+		m.publish(&Result{ID: id, Action: "install", OK: true})
+		return nil
+	}
 	if len(missing) == 0 {
 		chosen := m.chosen()
 		if !slices.Contains(chosen, id) {
@@ -356,13 +373,17 @@ func (m *Manager) Install(id string) error {
 	m.busyID, m.busyAction = id, "install"
 	m.mu.Unlock()
 	m.publish(nil)
-	go m.run(id, "install", missing)
+	go m.run(id, "install", missing, app.Kind == KindStore, false)
 	return nil
 }
 
 // Remove removes the web app id (closed first if it is open, its data deleted), and the engines
-// no other installed web app needs.
-func (m *Manager) Remove(id string) error {
+// no other installed web app needs. Steam keeps its games (RemoveWith).
+func (m *Manager) Remove(id string) error { return m.RemoveWith(id, false) }
+
+// RemoveWith removes the app id; for Steam (kind "store"), deleteGames deletes its games and saves
+// too. Steam is never removed while it runs (ErrOpen).
+func (m *Manager) RemoveWith(id string, deleteGames bool) error {
 	m.mu.Lock()
 	cat, err := m.load()
 	if err != nil {
@@ -379,9 +400,15 @@ func (m *Manager) Remove(id string) error {
 		return ErrBusy
 	}
 	m.mu.Unlock()
+	store := entry.Kind == KindStore
+	if store && m.SteamRunning != nil && m.SteamRunning() {
+		return ErrOpen
+	}
 	// outside the lock: closing the web app can take a few seconds; a program's data (its saves)
 	// stays in the user's folder
-	m.closeAndForget(id, entry.Kind == KindWebApp)
+	if !store {
+		m.closeAndForget(id, entry.Kind == KindWebApp)
+	}
 	m.mu.Lock()
 	if m.busyID != "" {
 		m.mu.Unlock()
@@ -392,23 +419,26 @@ func (m *Manager) Remove(id string) error {
 		m.mu.Unlock()
 		return err
 	}
-	// engines still needed by another chosen web app stay
+	// engines still needed by another chosen web app, or by Steam while it stays, stay
+	pkgs := m.installedPackages()
 	needed := map[string]bool{}
-	for _, c := range chosen {
-		if app, ok := findApp(cat, c); ok {
-			for _, r := range app.Requires {
+	for _, e := range cat {
+		if e.ID == id || !shown(e.Kind) {
+			continue
+		}
+		if slices.Contains(chosen, e.ID) || (e.Kind == KindStore && len(missingEngines(cat, e, pkgs)) == 0) {
+			for _, r := range e.Requires {
 				needed[r] = true
 			}
 		}
 	}
-	pkgs := m.installedPackages()
 	var unused []Entry
 	for _, e := range cat {
 		if e.Kind == KindEngine && !needed[e.ID] && engineInstalled(e, pkgs) {
 			unused = append(unused, e)
 		}
 	}
-	if len(unused) == 0 {
+	if len(unused) == 0 && !store {
 		m.mu.Unlock()
 		m.publish(&Result{ID: id, Action: "remove", OK: true})
 		return nil
@@ -416,12 +446,13 @@ func (m *Manager) Remove(id string) error {
 	m.busyID, m.busyAction = id, "remove"
 	m.mu.Unlock()
 	m.publish(nil)
-	go m.run(id, "remove", unused)
+	go m.run(id, "remove", unused, store, deleteGames)
 	return nil
 }
 
-// run installs or removes the engines one after the other, then tells the outcome.
-func (m *Manager) run(id, action string, engines []Entry) {
+// run installs or removes the engines one after the other, then tells the outcome. Steam (store)
+// is never put in the chosen list; once its package is gone its folder is cleaned.
+func (m *Manager) run(id, action string, engines []Entry, store, deleteGames bool) {
 	ok := true
 	for _, e := range engines {
 		_, before := m.readState()
@@ -438,8 +469,14 @@ func (m *Manager) run(id, action string, engines []Entry) {
 			break
 		}
 	}
+	if action == "remove" && ok && store && m.SteamCleanup != nil {
+		if err := m.SteamCleanup(deleteGames); err != nil {
+			m.Log.Warn("Steam removed, its folder not cleaned completely", "err", err)
+		}
+		m.Log.Info("Steam removed", "games", map[bool]string{true: "deleted", false: "kept"}[deleteGames])
+	}
 	m.mu.Lock()
-	if action == "install" && ok {
+	if action == "install" && ok && !store {
 		chosen := m.chosen()
 		if !slices.Contains(chosen, id) {
 			if err := m.saveChosen(append(chosen, id)); err != nil {

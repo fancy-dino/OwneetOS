@@ -1,0 +1,44 @@
+@owneetd
+@steam
+@nosteam
+@gamescope
+# Steam as an optional app (approved demo 5.0.1b, step 5.0.1): a new console without Steam: its tile missing and its
+# games not listed; A installs it (the install window, then its progress); its games come; Menu: Open, Remove; the
+# removal's window (keep the games, delete them too after a last question, Cancel selected).
+wait 2
+shot so-01-home-without-steam
+pad rb
+wait 1
+shot so-01b-library-without-steam
+pad rb
+wait 0.5
+pad right right
+shot so-02-apps-steam-missing
+pad a
+wait 0.5
+shot so-03-install-window
+pad a
+wait 1
+shot so-04-installing
+wait 4
+shot so-05-installed
+pad lb
+wait 1
+shot so-05b-library-with-steam
+pad rb
+wait 0.5
+pad menu
+wait 0.5
+shot so-06-options
+pad right a
+wait 0.5
+shot so-07-remove-window
+pad left a
+wait 0.5
+shot so-08-delete-games-question
+pad left a
+wait 4
+shot so-09-removed
+pad lb lb
+wait 1
+shot so-10-home-after

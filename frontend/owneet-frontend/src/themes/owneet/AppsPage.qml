@@ -18,6 +18,7 @@ FocusScope {
     id: page
     // The web apps of the catalogue (owneetd): { id, nameKey, icon, installed, busy, sizeMiB }
     property var webApps: []
+    property var steamApp: null                // 5.0.1: Steam's catalogue entry (its tile: missing, installing, installed)
     property var running: null                 // the running game, web app or player: { id, name, kind, started }
     property string playerKind: ""             // the player's page: "videos", "music"
     property bool steamRunning: false          // Steam runs (hidden or not): Menu on its tile closes it
@@ -261,7 +262,7 @@ FocusScope {
             focus: true
             width: grid.cellWidth - grid.gap
             key: modelData
-            webApp: key.startsWith("web:") ? page.webApp(key.slice(4)) : null
+            webApp: key.startsWith("web:") ? page.webApp(key.slice(4)) : key === "store" ? page.steamApp : null
             open: (webApp !== null && page.isOpen(webApp)) || (mediaKind !== "" && page.mediaOpen && page.playerKind === mediaKind)
         }
         Keys.onPressed: {

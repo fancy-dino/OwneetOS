@@ -45,6 +45,9 @@ func (f *fakeHelper) Start(unit string) error {
 		if engine == "emu" {
 			pkg = filepath.Join(f.m.PacmanDB, "emu-pkg-1.0-1")
 		}
+		if engine == "steam-client" {
+			pkg = filepath.Join(f.m.PacmanDB, "steam-1.0.0.85-1")
+		}
 		switch {
 		case f.fail:
 			state = "failed"
@@ -278,6 +281,12 @@ func TestShippedCatalog(t *testing.T) {
 		!filepath.IsAbs(emu.Program[0]) || !emu.GuideMenu {
 		t.Errorf("emulation %+v: want a program with its menu on Guide", emu)
 	}
+	// Steam, an optional app (5.0.1): its own tile, its package carried by the ISO
+	if st, ok := findApp(cat, "steam"); !ok || st.Kind != KindStore || len(st.Requires) != 1 {
+		t.Errorf("steam %+v: want the store with its engine", st)
+	} else if eng, ok := find(cat, st.Requires[0], KindEngine); !ok || len(eng.Packages) != 1 || eng.Packages[0] != "steam" {
+		t.Errorf("steam's engine %+v: want the steam package", eng)
+	}
 	// YouTube's TV interface, which needs a TV user agent ([[step-5.3-youtube]])
 	if yt, ok := find(cat, "youtube", KindWebApp); !ok || !strings.HasSuffix(yt.URL, "/tv") || yt.UserAgent == "" {
 		t.Errorf("youtube %+v: want the TV interface with a user agent", yt)
@@ -302,5 +311,87 @@ func TestShippedCatalogSilentBehindHome(t *testing.T) {
 		if got := m.SilentBehindHome(id); got != want {
 			t.Errorf("%s: %v, want %v", id, got, want)
 		}
+	}
+}
+
+// Steam (5.0.1, owner 2026-11-29): installed when its package is there, whoever installed it; not
+// removed with another app, nor while it runs; its folder cleaned once its package is gone.
+func steamManager(t *testing.T) (*Manager, *fakeHelper, *[]bool) {
+	t.Helper()
+	m, h := newManager(t)
+	withSteam := strings.Replace(testCatalog, "\n]}", `,
+    {"id": "steam-client", "kind": "engine", "packages": ["steam"], "sizeMiB": 2600},
+    {"id": "steam", "kind": "store", "nameKey": "app.store", "icon": "$", "requires": ["steam-client"]}
+]}`, 1)
+	if withSteam == testCatalog {
+		t.Fatal("the test catalogue changed")
+	}
+	if err := os.WriteFile(m.CatalogFile, []byte(withSteam), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cleaned := &[]bool{}
+	m.SteamCleanup = func(deleteGames bool) error { *cleaned = append(*cleaned, deleteGames); return nil }
+	return m, h, cleaned
+}
+
+func TestSteamInstalledBeforeStaysAndIsKept(t *testing.T) {
+	m, h, cleaned := steamManager(t)
+	if a := app(m.Status(), "steam"); a.Kind != KindStore || a.Installed || a.SizeMiB != 2600 {
+		t.Fatalf("steam on a new console: %+v", a)
+	}
+	// a console that had Steam before: its package is there, not in the chosen list
+	os.MkdirAll(filepath.Join(m.PacmanDB, "steam-1.0.0.85-1"), 0o755)
+	if a := app(m.Status(), "steam"); !a.Installed {
+		t.Fatalf("steam already there: %+v", a)
+	}
+	// another app's removal leaves Steam's engine alone
+	if err := m.Install("netflix"); err != nil {
+		t.Fatal(err)
+	}
+	waitIdle(t, m)
+	if err := m.Remove("netflix"); err != nil {
+		t.Fatal(err)
+	}
+	waitIdle(t, m)
+	for _, u := range h.started() {
+		if strings.Contains(u, "steam-client") {
+			t.Errorf("Steam's engine touched: %s", u)
+		}
+	}
+	if !app(m.Status(), "steam").Installed || len(*cleaned) != 0 {
+		t.Error("Steam went with another app")
+	}
+}
+
+func TestSteamInstallAndRemove(t *testing.T) {
+	m, h, cleaned := steamManager(t)
+	if err := m.Install("steam"); err != nil {
+		t.Fatal(err)
+	}
+	waitIdle(t, m)
+	if !app(m.Status(), "steam").Installed {
+		t.Fatal("steam not installed")
+	}
+	if data, _ := os.ReadFile(m.ChosenFile); strings.Contains(string(data), "steam") {
+		t.Error("steam put in the chosen list")
+	}
+	running := true
+	m.SteamRunning = func() bool { return running }
+	if err := m.RemoveWith("steam", true); !errors.Is(err, ErrOpen) {
+		t.Fatalf("removed while running: %v", err)
+	}
+	running = false
+	if err := m.RemoveWith("steam", true); err != nil {
+		t.Fatal(err)
+	}
+	waitIdle(t, m)
+	if app(m.Status(), "steam").Installed {
+		t.Error("steam still installed")
+	}
+	if len(*cleaned) != 1 || !(*cleaned)[0] {
+		t.Errorf("cleaned %v: want once, with the games", *cleaned)
+	}
+	if u := h.started(); u[len(u)-1] != "owneet-apps-remove@steam-client.service" {
+		t.Errorf("units %v", u)
 	}
 }

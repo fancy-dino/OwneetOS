@@ -9,6 +9,10 @@
 # The web apps' engine ([[step-5.0.0-optional-web-apps]])
 brave-bin
 
+# Steam, an optional app ([[step-5.0.1-optional-gaming-apps]], owner 2026-11-29): its package only; its
+# 32-bit drivers stay in the installed system (owneet-hardware), the Windows and 32-bit Linux games need them
+steam
+
 # The emulation program ([[step-5.0.1-optional-gaming-apps]], owner 2026-11-27): RetroArch, its menu
 # images (Ozone, which needs XMB's), the cores' descriptions, and the cores the owner approved, one
 # per console, each under a licence that allows commercial use and redistribution

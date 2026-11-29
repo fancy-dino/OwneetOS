@@ -119,6 +119,16 @@ logos; Pegasus's copyright notices are kept in its source code.
 | [Brave](https://github.com/brave/brave-browser) | Brave Software and contributors | MPL-2.0, and others | The engine behind the web apps (Netflix, YouTube, Spotify), installed only when the user picks one; Brave's official Linux build, redistributed unmodified (`brave-bin`) |
 | [Chromium](https://www.chromium.org) | The Chromium authors | BSD-3-Clause and others | The browser engine Brave is built on |
 
+## Steam
+
+The app "Steam", installed only when the user picks it (step 5.0.1): Arch Linux's `steam` package,
+redistributed unmodified as Arch Linux does. It holds only Steam's installer; Steam downloads its own
+files from Valve at its first start, and the user's games from Steam.
+
+| Project | Who | Licence | What it does in OwneetOS |
+|---|---|---|---|
+| [Steam](https://store.steampowered.com/about/) | Valve Corporation | Valve's licence for the Steam client (the Steam Subscriber Agreement) | The store and launcher of the user's Steam games |
+
 ## Emulation
 
 The app "Emulation", installed only when the user picks it: Arch Linux's packages, redistributed

@@ -123,6 +123,18 @@
   "widevine.fail.title": "No se ha podido descargar Google Widevine",
   "widevine.fail.text": "{app} lo necesita para reproducir vídeos y música protegidos. Comprueba la conexión a internet e inténtalo de nuevo.",
   "apps.remove.title": "¿Quitar {app}?",
+  "steam.install.space": "Unos 2,5 GB, que Steam descarga al iniciarse por primera vez",
+  "steam.remove.text": "Puedes conservar los juegos descargados, las partidas guardadas y tu sesión: al volver a instalar Steam lo encuentras todo.",
+  "steam.remove.keep": "Quitar, conservar los juegos",
+  "steam.remove.all": "Quitar también los juegos",
+  "steam.games.title": {
+    "one": "¿Borrar también {n} juego de Steam ({size})?",
+    "other": "¿Borrar también {n} juegos de Steam ({size})?"
+  },
+  "steam.games.text": "No se recuperan: para jugarlos habrá que descargarlos de nuevo. También se borran las partidas guardadas que no están en la nube de Steam.",
+  "steam.games.go": "Borrar",
+  "steam.games.none.title": "¿Borrar también las partidas guardadas y la sesión de Steam?",
+  "steam.games.none.text": "Se borran las partidas guardadas que no están en la nube de Steam.",
   "apps.remove.text": "Tu cuenta sigue igual, pero si la vuelves a instalar tendrás que iniciar sesión de nuevo.",
   "apps.remove.text.program": "Tus juegos y partidas guardadas se quedan: si la vuelves a instalar, los encontrarás.",
   "apps.ram.title": "Instala OwneetOS para añadir apps",

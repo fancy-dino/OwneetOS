@@ -3,6 +3,7 @@
 package api
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 
@@ -16,6 +17,8 @@ type Catalog interface {
 	Status() catalog.Status
 	Install(id string) error
 	Remove(id string) error
+	// RemoveWith: Steam's removal deletes its games and saves too when asked (5.0.1)
+	RemoveWith(id string, deleteGames bool) error
 	// Open opens an installed web app ([[step-5.1-brave-in-the-os]]); preparing: its first
 	// opening, it opens once Brave has Widevine ([[step-5.4-netflix]]).
 	Open(id string) (preparing bool, err error)
@@ -42,14 +45,30 @@ func (s *Server) handleCatalog(w http.ResponseWriter, _ *http.Request) {
 	WriteJSON(w, http.StatusOK, s.Catalog.Status())
 }
 
+// removeApp: POST /v1/apps/catalog/{id}/remove, with an optional body {"deleteGames": true} (Steam:
+// its games and saves deleted too, [[step-5.0.1-optional-gaming-apps]]).
+func removeApp(c Catalog, id string, r *http.Request) error {
+	var body struct {
+		DeleteGames bool `json:"deleteGames"`
+	}
+	if r.ContentLength != 0 {
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			return errBadBody
+		}
+	}
+	return c.RemoveWith(id, body.DeleteGames)
+}
+
+var errBadBody = errors.New(`expected {"deleteGames": true|false}`)
+
 // handleCatalogAction installs or removes a web app: 202, the outcome comes as
 // "apps.catalog.changed".
-func (s *Server) handleCatalogAction(action func(Catalog, string) error) http.HandlerFunc {
+func (s *Server) handleCatalogAction(action func(Catalog, string, *http.Request) error) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !s.catalogAvailable(w) {
 			return
 		}
-		err := action(s.Catalog, r.PathValue("id"))
+		err := action(s.Catalog, r.PathValue("id"), r)
 		switch {
 		case err == nil:
 			w.WriteHeader(http.StatusAccepted)
@@ -61,6 +80,10 @@ func (s *Server) handleCatalogAction(action func(Catalog, string) error) http.Ha
 			WriteError(w, http.StatusConflict, "apps.needs_install", err.Error())
 		case errors.Is(err, catalog.ErrNoSpace):
 			WriteError(w, http.StatusConflict, "apps.no_space", err.Error())
+		case errors.Is(err, catalog.ErrOpen):
+			WriteError(w, http.StatusConflict, "apps.open", err.Error())
+		case errors.Is(err, errBadBody):
+			WriteError(w, http.StatusBadRequest, "request.invalid", err.Error())
 		default:
 			s.Log.Warn("optional app failed to start", "err", err)
 			WriteError(w, http.StatusBadGateway, "apps.failed", err.Error())

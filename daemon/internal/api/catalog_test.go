@@ -32,6 +32,16 @@ func (f *fakeCatalog) act(what, id string) error {
 }
 func (f *fakeCatalog) Install(id string) error { return f.act("install", id) }
 func (f *fakeCatalog) Remove(id string) error  { return f.act("remove", id) }
+func (f *fakeCatalog) RemoveWith(id string, deleteGames bool) error {
+	if id == "steam" && deleteGames {
+		f.calls = append(f.calls, "remove steam with its games")
+		return nil
+	}
+	if id == "steam" {
+		return catalog.ErrOpen
+	}
+	return f.act("remove", id)
+}
 func (f *fakeCatalog) Open(id string) (bool, error) {
 	switch id {
 	case "spotify":
@@ -130,5 +140,15 @@ func TestCatalogEndpoints(t *testing.T) {
 	}
 	if len(fake.calls) != 3 {
 		t.Errorf("calls = %v", fake.calls)
+	}
+	// Steam (5.0.1): not removed while it runs; its games deleted too when asked
+	if code, errCode := post(t, c, "/v1/apps/catalog/steam/remove", ``); code != 409 || errCode != "apps.open" {
+		t.Errorf("Steam running: %d %q", code, errCode)
+	}
+	if code, _ := post(t, c, "/v1/apps/catalog/steam/remove", `{"deleteGames": true}`); code != 202 || fake.calls[len(fake.calls)-1] != "remove steam with its games" {
+		t.Errorf("Steam with its games: %d %v", code, fake.calls)
+	}
+	if code, errCode := post(t, c, "/v1/apps/catalog/netflix/remove", `{nope`); code != 400 || errCode != "request.invalid" {
+		t.Errorf("a bad body: %d %q", code, errCode)
 	}
 }

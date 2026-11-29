@@ -144,7 +144,9 @@ FocusScope {
     // ---- Games, most recently played first (shared by the sections); the home screen shows the
     // installed ones only (every owned Steam game is in the library, 4.2c)
     property var games: []
-    function refreshGames() { games = GameInfo.recent(api.allGames); }
+    // 5.0.1: while Steam is not installed its games leave the console's lists (approved demo 5.0.1b)
+    function refreshGames() { games = GameInfo.recent(api.allGames).filter(g => root.steamInstalled || !GameInfo.isSteam(g)); }
+    onSteamInstalledChanged: refreshGames()
     // A download's time left: minutes up to an hour, then hours and minutes ("1 h 56 min", not
     // "116 min"; no "about": owner, 2026-11-09)
     function timeLeft(seconds) {
@@ -1454,16 +1456,20 @@ FocusScope {
 
     // ---- Optional web apps (5.0.0, approved demo design/demos/5.0.0-optional-apps.html): installed
     // and removed from the home screen's Apps grid. The engine behind them is never named.
-    property var webApps: []                  // owneetd's catalogue: { id, nameKey, icon, installed, busy, sizeMiB }
+    property var catalogApps: []              // owneetd's catalogue: { id, kind, nameKey, icon, installed, busy, sizeMiB }
+    // the web apps and programs on their tiles; Steam (kind "store", 5.0.1) on its own tile
+    readonly property var webApps: catalogApps.filter(a => a.kind !== "store")
+    readonly property var steamApp: catalogApps.find(a => a.kind === "store") || null
+    readonly property bool steamInstalled: steamApp === null || steamApp.installed === true
     function refreshCatalog() {
-        owneetd.get("/v1/apps/catalog", (status, data) => { if (status === 200) webApps = data.apps || []; });
+        owneetd.get("/v1/apps/catalog", (status, data) => { if (status === 200) catalogApps = data.apps || []; });
     }
     function catalogChanged(data) {
-        webApps = data.apps || [];
+        catalogApps = data.apps || [];
         const r = data.result;
         if (!r)
             return;
-        const app = webApps.find(a => a.id === r.id);
+        const app = catalogApps.find(a => a.id === r.id);
         const name = app ? Tr.tr(app.nameKey) : r.id;
         if (r.ok) {
             if (r.action === "install") Nav.feedback("notify");
@@ -1474,6 +1480,7 @@ FocusScope {
         }
     }
     function openWebApp(app) {
+        if (app.kind === "store" && app.installed && !app.busy) { openSteam("store"); return; }   // Steam (5.0.1)
         if (app.busy) toast.show(Tr.tr("toast.app.wait"));
         else if (!app.installed) confirmInstall(app);
         else openAfterConsent(app);
@@ -1582,7 +1589,7 @@ FocusScope {
     // Until the user has accepted Google's terms for Widevine, the confirmation says they come at
     // the first opening (5.4)
     function confirmInstall(app) {
-        if (app.kind === "program") {         // the emulation program (5.0.1): only its space
+        if (app.kind === "program" || app.kind === "store") {   // the emulation program, Steam (5.0.1): no Widevine
             showInstall(app, false);
             return;
         }
@@ -1596,8 +1603,11 @@ FocusScope {
         dialog.text = "";
         const space = [Tr.tr("apps.install.space"), app.sizeMiB > 0 ? Tr.tr("apps.install.space.about", { mb: app.sizeMiB })
                                                                     : Tr.tr("apps.install.space.small")];
-        // a program (the emulation program, 5.0.1) needs no internet and plays no protected video
-        dialog.facts = app.kind === "program" ? [space] : [
+        // a program (the emulation program, 5.0.1) needs no internet and plays no protected video; Steam
+        // (5.0.1b) needs the internet, and its own first download is its space
+        dialog.facts = app.kind === "store" ? [[Tr.tr("apps.install.space"), Tr.tr("steam.install.space")],
+                                               [Tr.tr("apps.install.requirements"), Tr.tr("apps.install.internet")]]
+                     : app.kind === "program" ? [space] : [
             space,
             [Tr.tr("apps.install.requirements"), Tr.tr("apps.install.internet")],
             [Tr.tr("apps.install.widevine"), Tr.tr("apps.install.widevine.value")]
@@ -1640,6 +1650,7 @@ FocusScope {
         dialog.open();
     }
     function webAppOptions(app) {
+        if (app.kind === "store" && apps.some(a => a.id === "steam")) { steamAppOptions(); return; }   // Steam running: Open, Close
         dialog.game = null;
         dialog.mode = "appOptions";
         dialog.contentWidth = 0;
@@ -1647,7 +1658,7 @@ FocusScope {
         dialog.text = "";
         dialog.buttons = app.installed
             ? [{ text: Tr.tr("prompt.open"), style: "primary", action: () => { dialog.close(true); root.openAfterConsent(app); } },
-               { text: Tr.tr("apps.remove"), action: () => { dialog.close(true); root.confirmRemove(app); } }]
+               { text: Tr.tr("apps.remove"), action: () => { dialog.close(true); if (app.kind === "store") root.confirmRemoveSteam(app); else root.confirmRemove(app); } }]
             : [{ text: Tr.tr("apps.install"), style: "primary", action: () => { dialog.close(true); root.confirmInstall(app); } }];
         dialog.defaultIndex = 0;
         dialog.open();
@@ -1671,6 +1682,46 @@ FocusScope {
     // Close on the home's card, and in the options above: the player at once, a game or web app asks first
     function closeOpenApp(app) {
         if (app.kind === "media") closePlayer(); else confirmClose(app);
+    }
+    // 5.0.1 (approved demo 5.0.1b): removing Steam: keep the games (and the saves and the sign-in, owner
+    // 2026-11-29), or delete them too after a last question; Cancel selected; never while Steam runs
+    function confirmRemoveSteam(app) {
+        if (apps.some(a => a.id === "steam")) { toast.show(Tr.tr("toast.app.busy", { name: Tr.tr(app.nameKey) })); return; }
+        dialog.game = null;
+        dialog.mode = "appRemove";
+        dialog.contentWidth = Theme.px(600);
+        dialog.title = Tr.tr("apps.remove.title", { app: Tr.tr(app.nameKey) });
+        dialog.text = Tr.tr("steam.remove.text");
+        dialog.facts = [];
+        dialog.note = "";
+        dialog.buttons = [
+            { text: Tr.tr("steam.remove.keep"), action: () => { dialog.close(true); root.removeSteam(app, false); } },
+            { text: Tr.tr("steam.remove.all"), action: () => root.confirmDeleteSteamGames(app) },
+            { text: Tr.tr("prompt.cancel"), style: "primary", action: () => dialog.close() }
+        ];
+        dialog.defaultIndex = 2;
+        dialog.open();
+    }
+    function confirmDeleteSteamGames(app) {
+        const st = GameInfo.steam || {};
+        const n = (st.games || []).length;
+        dialog.title = n > 0 ? Tr.trn("steam.games.title", n, { size: GameInfo.sizeAuto(st.gamesBytes || 0) }) : Tr.tr("steam.games.none.title");
+        dialog.text = Tr.tr(n > 0 ? "steam.games.text" : "steam.games.none.text");
+        dialog.buttons = [
+            { text: Tr.tr("steam.games.go"), action: () => { dialog.close(true); root.removeSteam(app, true); } },
+            { text: Tr.tr("prompt.cancel"), style: "primary", action: () => dialog.close() }
+        ];
+        dialog.defaultIndex = 1;
+        dialog.focusDefault();
+    }
+    function removeSteam(app, deleteGames) {
+        owneetd.post("/v1/apps/catalog/" + encodeURIComponent(app.id) + "/remove", { deleteGames: deleteGames }, (status, data) => {
+            if (status === 202)
+                return;
+            const code = data && data.error ? data.error.code : "";
+            toast.show(code === "apps.open" ? Tr.tr("toast.app.busy", { name: Tr.tr(app.nameKey) })
+                     : code === "apps.busy" ? Tr.tr("toast.app.wait") : Tr.tr("error.apps.remove"));
+        });
     }
     function confirmRemove(app) {
         dialog.game = null;
@@ -2776,6 +2827,8 @@ FocusScope {
     // ---- Steam (4.2, 4.2c): its store, installing and uninstalling; owneetd starts Steam when
     // needed. Steam's window shows only for its store and its confirmations.
     function openSteam(page) {
+        // 5.0.1: Steam not installed: its install question first (or "wait" while it installs)
+        if (!steamInstalled) { if (steamApp.busy) toast.show(Tr.tr("toast.app.wait")); else confirmInstall(steamApp); return; }
         if (steamOffline(page === "store" ? "store" : "play")) return;
         withSteamNotice(() => {
             if (page === "store") {
@@ -3800,6 +3853,7 @@ FocusScope {
             onNotYet: root.notYet()
             onQuickMenu: quick.openMenu()
             webApps: root.webApps
+            steamApp: root.steamApp
             onOpenWebApp: root.openWebApp(app)
             onWebAppOptions: root.webAppOptions(app)
         }
@@ -3809,6 +3863,7 @@ FocusScope {
             visible: root.section === "apps" && root.mediaKind === ""
             focus: visible
             webApps: root.webApps
+            steamApp: root.steamApp
             running: root.runningGame || root.runningWebApp || root.runningPlayer
             playerKind: root.runningPlayer ? (root.player.kind === "music" ? "music" : "videos") : ""
             steamRunning: root.apps.some(a => a.id === "steam")

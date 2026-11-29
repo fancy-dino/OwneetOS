@@ -123,6 +123,18 @@
   "widevine.fail.title": "Google Widevine n’a pas pu être téléchargé",
   "widevine.fail.text": "{app} en a besoin pour lire les vidéos et la musique protégées. Vérifiez la connexion Internet et réessayez.",
   "apps.remove.title": "Supprimer {app} ?",
+  "steam.install.space": "Environ 2,5 Go, téléchargés par Steam à son premier démarrage",
+  "steam.remove.text": "Vous pouvez garder les jeux téléchargés, les sauvegardes et votre connexion : en réinstallant Steam, vous retrouvez tout.",
+  "steam.remove.keep": "Supprimer, garder les jeux",
+  "steam.remove.all": "Supprimer aussi les jeux",
+  "steam.games.title": {
+    "one": "Effacer aussi {n} jeu Steam ({size}) ?",
+    "other": "Effacer aussi {n} jeux Steam ({size}) ?"
+  },
+  "steam.games.text": "Ils ne se récupèrent pas : pour y jouer, il faudra les télécharger à nouveau. Les sauvegardes qui ne sont pas dans le cloud de Steam sont effacées aussi.",
+  "steam.games.go": "Effacer",
+  "steam.games.none.title": "Effacer aussi les sauvegardes et la connexion à Steam ?",
+  "steam.games.none.text": "Les sauvegardes qui ne sont pas dans le cloud de Steam sont effacées.",
   "apps.remove.text": "Votre compte reste tel quel, mais si vous la réinstallez, vous devrez vous reconnecter.",
   "apps.remove.text.program": "Vos jeux et vos sauvegardes restent : si vous la réinstallez, vous les retrouverez.",
   "apps.ram.title": "Installez OwneetOS pour ajouter des applis",

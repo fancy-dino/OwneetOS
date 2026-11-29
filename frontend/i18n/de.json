@@ -123,6 +123,18 @@
   "widevine.fail.title": "Google Widevine konnte nicht heruntergeladen werden",
   "widevine.fail.text": "{app} braucht es für geschützte Videos und Musik. Prüfe die Internetverbindung und versuch es erneut.",
   "apps.remove.title": "{app} entfernen?",
+  "steam.install.space": "Etwa 2,5 GB, die Steam beim ersten Start herunterlädt",
+  "steam.remove.text": "Du kannst die heruntergeladenen Spiele, die Spielstände und deine Anmeldung behalten: Installierst du Steam wieder, findest du alles vor.",
+  "steam.remove.keep": "Entfernen, Spiele behalten",
+  "steam.remove.all": "Auch die Spiele entfernen",
+  "steam.games.title": {
+    "one": "Auch {n} Steam-Spiel löschen ({size})?",
+    "other": "Auch {n} Steam-Spiele löschen ({size})?"
+  },
+  "steam.games.text": "Sie lassen sich nicht wiederherstellen: Zum Spielen müssen sie erneut heruntergeladen werden. Auch die Spielstände, die nicht in der Steam Cloud sind, werden gelöscht.",
+  "steam.games.go": "Löschen",
+  "steam.games.none.title": "Auch die Spielstände und die Steam-Anmeldung löschen?",
+  "steam.games.none.text": "Die Spielstände, die nicht in der Steam Cloud sind, werden gelöscht.",
   "apps.remove.text": "Dein Konto bleibt, wie es ist, aber wenn du die App wieder installierst, musst du dich erneut anmelden.",
   "apps.remove.text.program": "Deine Spiele und Spielstände bleiben: Wenn du die App wieder installierst, findest du sie wieder.",
   "apps.ram.title": "Installiere OwneetOS, um Apps hinzuzufügen",

@@ -123,6 +123,18 @@
   "widevine.fail.title": "Non è stato possibile scaricare Google Widevine",
   "widevine.fail.text": "{app} ne ha bisogno per riprodurre video e musica protetti. Controlla la connessione a internet e riprova.",
   "apps.remove.title": "Rimuovere {app}?",
+  "steam.install.space": "Circa 2,5 GB, scaricati da Steam al primo avvio",
+  "steam.remove.text": "Puoi tenere i giochi scaricati, i salvataggi e il tuo accesso: installando di nuovo Steam ritrovi tutto.",
+  "steam.remove.keep": "Rimuovi, tieni i giochi",
+  "steam.remove.all": "Rimuovi anche i giochi",
+  "steam.games.title": {
+    "one": "Cancellare anche {n} gioco di Steam ({size})?",
+    "other": "Cancellare anche {n} giochi di Steam ({size})?"
+  },
+  "steam.games.text": "Non si recuperano: per giocarci andranno scaricati di nuovo. Si cancellano anche i salvataggi che non sono nel cloud di Steam.",
+  "steam.games.go": "Cancella",
+  "steam.games.none.title": "Cancellare anche i salvataggi e l’accesso a Steam?",
+  "steam.games.none.text": "Si cancellano i salvataggi che non sono nel cloud di Steam.",
   "apps.remove.text": "Il tuo account resta com’è, ma se la installi di nuovo dovrai accedere di nuovo.",
   "apps.remove.text.program": "I tuoi giochi e i salvataggi restano: se la installi di nuovo, li ritrovi.",
   "apps.ram.title": "Installa OwneetOS per aggiungere app",

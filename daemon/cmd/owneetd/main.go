@@ -272,6 +272,19 @@ func run(configPath string) error {
 		webApps.Apps, webApps.Session = launcher, appsMgr.Session
 		webApps.ProfilesDir = filepath.Join(dataDir, "owneet", "webapps")
 		webApps.ExtensionDir = "/usr/share/owneet/extension"
+		// Steam, an optional app (5.0.1): not removed while it runs; its folder cleaned after its package
+		webApps.SteamRunning = func() bool {
+			for _, a := range appsMgr.Status().Apps {
+				if a.ID == apps.SteamID {
+					return true
+				}
+			}
+			return false
+		}
+		webApps.SteamCleanup = func(deleteGames bool) error {
+			home, _ := os.UserHomeDir() // Steam's folder, as apps.Manager has it
+			return apps.RemoveSteamFiles(filepath.Join(home, ".local", "share", "Steam"), filepath.Join(home, ".steam"), deleteGames)
+		}
 		webApps.RuntimeDir = runtimeDir // the emulation program's pipe for its menu on Guide
 		webApps.ConsentFile = filepath.Join(stateDir, "owneetd", "widevine.json")
 		catalogAPI = webApps

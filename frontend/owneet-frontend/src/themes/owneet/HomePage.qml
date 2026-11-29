@@ -32,6 +32,7 @@ NavArea {
     property var notices: []                   // [{ text, game }]: Steam's downloads (4.2c)
     // The web apps of the catalogue (owneetd): { id, nameKey, icon, installed, busy, sizeMiB }
     property var webApps: []
+    property var steamApp: null                // 5.0.1: Steam's catalogue entry (its tile: missing, installing, installed)
     function webApp(id) { return webApps.find(a => a.id === id) || null; }
     // How many times each app was opened from the console ({ key: count }, kept by the shell)
     property var uses: ({})
@@ -645,7 +646,7 @@ NavArea {
                         AppTile {
                             width: apps.cell
                             key: modelData
-                            webApp: key.startsWith("web:") ? page.webApp(key.slice(4)) : null
+                            webApp: key.startsWith("web:") ? page.webApp(key.slice(4)) : key === "store" ? page.steamApp : null
                             open: (webApp !== null && page.isOpen(webApp))
                                   || (mediaKind !== "" && page.mediaOpen && page.playerKind === mediaKind)
                         }

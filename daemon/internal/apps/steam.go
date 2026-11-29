@@ -100,6 +100,9 @@ type SteamStatus struct {
 	Licences int64 `json:"licences"`
 	// NVIDIA: Steam's window may show display errors (the interface says so before showing it)
 	NVIDIA bool `json:"nvidia"`
+	// GamesBytes: the space the installed games take on every library folder present (what removing
+	// Steam with its games frees, 5.0.1)
+	GamesBytes int64 `json:"gamesBytes"`
 }
 
 // Procs reads and signals processes (/proc by default).
@@ -512,7 +515,7 @@ func (m *Manager) SteamStatus() SteamStatus {
 	m.steamMu.Unlock()
 	return SteamStatus{Installed: err == nil, Allowed: allowed(), Prepared: prepared == nil, Running: running,
 		Games: installedSteamGames(dir), Downloads: downloads, Away: steamAway(dir), Account: steamAccount(dir),
-		Licences: steamLicences(dir), NVIDIA: m.NVIDIA()}
+		Licences: steamLicences(dir), NVIDIA: m.NVIDIA(), GamesBytes: steamGamesBytes(dir)}
 }
 
 // steamInterfaceLog is Steam's log of its interface.
@@ -718,6 +721,31 @@ func steamLibraries(dir string) []string {
 		}
 	}
 	return libraries
+}
+
+// manifestSize is a game's size on disk in its appmanifest.
+var manifestSize = regexp.MustCompile(`(?m)^\s*"SizeOnDisk"\s+"([0-9]+)"`)
+
+// steamGamesBytes: the space the games installed completely take, on every library folder present.
+func steamGamesBytes(dir string) int64 {
+	var total int64
+	seen := map[string]bool{}
+	for _, lib := range steamLibraries(dir) {
+		files, _ := filepath.Glob(filepath.Join(lib, "steamapps", "appmanifest_*.acf"))
+		for _, f := range files {
+			data, err := os.ReadFile(f)
+			flags, size := manifestFlags.FindSubmatch(data), manifestSize.FindSubmatch(data)
+			if err != nil || flags == nil || size == nil || seen[f] {
+				continue
+			}
+			if n, _ := strconv.Atoi(string(flags[1])); n&4 != 0 {
+				seen[f] = true
+				b, _ := strconv.ParseInt(string(size[1]), 10, 64)
+				total += b
+			}
+		}
+	}
+	return total
 }
 
 // installedSteamGames lists the app ids installed completely (StateFlags bit 4), sorted.
