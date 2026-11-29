@@ -1,10 +1,12 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- OwneetOS - interactive demo 5.7d for open item 45 (owner, 2026-11-29: "add the possibility to close the app from the
-     apps page too"), on the approved demo 5.7c (the Apps section with its disks and sort). NEW IN 5.7d: Menu on the tile of
-     the app that is open (its green dot) offers "Resume" (selected), "Close" and "Remove"; "Close" asks first, as the home's
-     Close does ("Close {app}?", whatever is playing stops; Close / Cancel, Cancel selected), and then the selection stays on
-     its tile in the Apps section. Steam's tile keeps its own "close Steam" (as built). Everything else as in 5.7c. Open in a
+     apps page too"), on the approved demo 5.7c (the Apps section with its disks and sort). NEW IN 5.7d: every app that is
+     open (its green dot: a web app, the emulation program, Steam, or Videos / Music while the player plays) shows "Options"
+     (Menu) on its tile, in the Apps section and on the home, and on the home's card of the open app too (owner, 2026-11-29:
+     both); Menu offers "Resume" (selected), "Close" and, for an app that can be removed, "Remove"; "Close" asks first, as the
+     home's Close does ("Close {app}?", whatever is playing stops; Close / Cancel, Cancel selected), and then the selection
+     stays where it was (its tile; the home's card). Demo key V: a video playing (Videos open). Everything else as in 5.7c. Open in a
      browser; drive it with a gamepad or the keyboard. Fonts come from Google Fonts for the demo only (the console bundles
      them); sounds are the placeholders in frontend/sounds/ (Kenney, CC0). Game names, cover art, the disks and the web apps
      Film Club, Podcasts and Radio are invented. App icons are generic letters: no third-party logos. -->
@@ -228,7 +230,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     <div class="prompts t-s sheet-prompts" id="sheet-prompts"></div>
   </div>
 </div></div>
-<p class="help"><b>New in 5.7d:</b> open a web app (A on Netflix, for example), then on the Apps section <b>Menu</b> on its tile: <b>Resume</b>, <b>Close</b> (it asks first, as on the home) or <b>Remove</b>.<br><b>New in 5.7c:</b> on the Apps section, <b>Y</b> sorts the apps (Default order, Name, Most used); the disks are at the right of the title: <b>up</b> from the first row selects them, <b>A</b> lists them.<br><b>New in 5.7b:</b> the section <b>Apps</b> (RB twice from Home, or <b>All apps</b> on the home); <b>LT / RT</b> go through its filters All, Games, Media, Local, Online.<br><b>Gamepad:</b> D-pad / stick move, A select, B back, Menu options, LB/RB sections, LT/RT filters on the Apps section; X and Y do nothing there.
+<p class="help"><b>New in 5.7d:</b> open an app (A on Netflix, Emulation or Steam; or <b>V</b>: a video playing), then <b>Menu</b> on its tile (Apps section or home) or on the home's card: <b>Resume</b>, <b>Close</b> (it asks first, as on the home) and, for a web app, <b>Remove</b>.<br><b>New in 5.7c:</b> on the Apps section, <b>Y</b> sorts the apps (Default order, Name, Most used); the disks are at the right of the title: <b>up</b> from the first row selects them, <b>A</b> lists them.<br><b>New in 5.7b:</b> the section <b>Apps</b> (RB twice from Home, or <b>All apps</b> on the home); <b>LT / RT</b> go through its filters All, Games, Media, Local, Online.<br><b>Gamepad:</b> D-pad / stick move, A select, B back, Menu options, LB/RB sections, LT/RT filters on the Apps section; X and Y do nothing there.
 <b>Keyboard:</b> arrows, Enter = A, Esc = B, X, Y, M = Menu, Q/E = LB/RB, Z/C = LT/RT.<br>
 <b>New in 5.7:</b> the apps in a fixed order, the built-in ones first (Videos, Music, the store), then the web apps; with six apps or fewer all of them, a missing one dimmed in its place. With more than six the home shows five and <b>All apps</b>: the first five of the fixed order while six or fewer are installed, the <b>five most used</b> from the seventh installed app (each opening counts). <b>All apps</b> opens the <b>Apps page</b>: every app in the fixed order, the installed ones before the missing ones. Its grid goes round. A opens or installs, Menu → Remove, B back to the home on All apps. Videos and Music come back to where they were opened. Film Club, Podcasts and Radio are invented web apps. Remove one on the Apps page to go back to six installed apps (the fixed order); install YouTube or Radio for more.<br>
 <b>Uses</b> (demo only, never shown on the console): <span id="uses-line"></span><br>
@@ -554,7 +556,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   const P = (btns, label) => `<span class="prompt">${btns.map(glyphHTML).join('')}<span>${tr(label)}</span></span>`;
   function tilePrompts(a) {
     if (!a) return [P(['a'], 'p.open')];
-    if (a.web) return a.busy ? [] : [P(['a'], openApp && openApp.key === a.key ? 'p.resume' : a.installed ? 'p.open' : 'p.install'), P(['menu'], 'p.options')];
+    // 5.7d: any open app shows Options (Videos / Music: A still opens their page)
+    if (openApp && openApp.key === a.key) return [P(['a'], a.media ? 'p.open' : 'p.resume'), P(['menu'], 'p.options')];
+    if (a.web) return a.busy ? [] : [P(['a'], a.installed ? 'p.open' : 'p.install'), P(['menu'], 'p.options')];
     return [P(['a'], 'p.open')];
   }
   function renderPrompts() {
@@ -566,7 +570,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     else if (section === 'home') {
       if (act === 'game' || act === 'play') left = [P(['a'], 'p.play'), P(['x'], 'p.details'), P(['menu'], 'p.options')];
       else if (act === 'details') left = [P(['a'], 'p.details'), P(['menu'], 'p.options')];
-      else if (act === 'resume-app' || act === 'close-app') left = [P(['a'], act === 'close-app' ? 'p.close' : 'p.resume')];
+      else if (act === 'resume-app' || act === 'close-app') left = [P(['a'], act === 'close-app' ? 'p.close' : 'p.resume'), P(['menu'], 'p.options')];
       else if (act === 'notice') left = [P(['a'], 'p.open'), P(['x'], 'p.dismiss')];
       else if (act === 'app') left = tilePrompts(appOf(focused));
       else if (act) left = [P(['a'], 'p.open')];
@@ -683,13 +687,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     // 5.7d: the open app: Resume, Close, Remove
     const isOpen = openApp && openApp.key === a.key;
     openSheet(`<span class="disp t-l">${appName(a)}</span><div class="list t-m">${isOpen
-        ? `<button class="item primary" data-f data-sheet="open">${tr('opt.resume')}</button><button class="item" data-f data-sheet="close">${tr('opt.close')}</button><button class="item" data-f data-sheet="remove">${tr('opt.remove')}</button>`
+        ? `<button class="item primary" data-f data-sheet="open">${tr('opt.resume')}</button><button class="item" data-f data-sheet="close">${tr('opt.close')}</button>${a.web ? `<button class="item" data-f data-sheet="remove">${tr('opt.remove')}</button>` : ''}`
         : a.installed
         ? `<button class="item primary" data-f data-sheet="open">${tr('opt.open')}</button><button class="item" data-f data-sheet="remove">${tr('opt.remove')}</button>`
         : `<button class="item primary" data-f data-sheet="install">${tr('opt.install')}</button>`}</div>`,
       [P(['a'], 'p.select'), P(['b'], 'p.back')], el => {
         const what = el.dataset.sheet;
-        if (what === 'open') { closeSheet(false); openWeb(a); }
+        if (what === 'open') { closeSheet(false); isOpen ? toast(tr('toast.back', { app: appName(a) })) : openWeb(a); }
         else if (what === 'close') { closeSheet(false); closeAppSheet(); }
         else if (what === 'install') { closeSheet(false); installSheet(a); }
         else { closeSheet(false); removeSheet(a); }
@@ -717,6 +721,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
         renderHero(); refreshApps();
         // 5.7d: closed from the Apps section, the selection stays on its tile
         focus(section === 'apps' ? $(`#p-${a.key}`) || $('#agrid [data-f]') : $('#hero [data-f]'), true);
+        renderPrompts();
       });
   }
 
@@ -760,8 +765,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
       if (a.busy) toast(tr('toast.wait'));
       else if (missing(a)) installSheet(a);
       else if (a.media) { used(a); openMedia(a, section); }
-      else if (a.program) { used(a); feedback('launch'); toast(tr('toast.app', { app: appName(a) })); }
-      else if (a.store) { used(a); toast(tr('toast.app', { app: appName(a) })); }
+      // 5.7d: the emulation program and Steam open as the web apps do (one app at a time, then shown open)
+      else if (a.program || a.store) openWeb(a);
       else openWeb(a);
     }
     else if (act === 'notice') toast(tr('toast.notices'));
@@ -769,8 +774,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   }
   function options() {
     if (sheetOpen || !focused) return;
-    const a = focused.dataset.act === 'app' ? appOf(focused) : null;
-    if (a && a.web && !a.busy) { feedback('confirm'); appOptionsSheet(a); }
+    const act = focused.dataset.act;
+    // 5.7d: on the home's card of the open app too
+    const a = act === 'app' ? appOf(focused) : act === 'resume-app' || act === 'close-app' ? openApp : null;
+    const open = a && openApp && openApp.key === a.key;
+    if (a && (open || a.web) && !a.busy) { feedback('confirm'); appOptionsSheet(a); }
     else feedback('edge');
   }
   function goSection(name) {
@@ -835,6 +843,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
                const next = sizes[(sizes.indexOf(cur) + 1) % sizes.length]; document.documentElement.style.setProperty('--ts', next); toast('Text ' + next); },
     g: () => { glyphSetting = { auto: 'xbox', xbox: 'ps', ps: 'nintendo', nintendo: 'auto' }[glyphSetting]; renderAll(focused && focused.id ? '#' + focused.id : null); toast('Prompts: ' + glyphSetting); },
     l: () => { lang = lang === 'en' ? 'it' : 'en'; renderAll(focused && focused.id ? '#' + focused.id : null); },
+    // 5.7d: a video playing (the player open, as after Guide)
+    v: () => { if (openApp) { toast(tr('toast.busy', { name: appName(openApp) })); return; }
+               openApp = catalogue().find(x => x.key === 'videos'); const sel = focused && focused.id; renderHero(); refreshApps();
+               if (sel && $('#' + sel)) focus($('#' + sel), true); else renderPrompts(); toast(appName(openApp) + ': ▶'); },
     n: () => { soundOn = !soundOn; $('#snd-state').textContent = soundOn ? 'on' : 'off'; },
   };
   document.addEventListener('keydown', e => {
