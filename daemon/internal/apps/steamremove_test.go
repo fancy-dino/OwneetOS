@@ -49,17 +49,14 @@ func steamTree(t *testing.T) (home, dir, disk string) {
 
 func steamExists(p string) bool { _, err := os.Stat(p); return err == nil }
 
+// Keeping the games touches nothing of Steam's folder (open item 48: the sign-in must stay)
 func TestRemoveSteamKeepsTheGames(t *testing.T) {
 	home, dir, disk := steamTree(t)
 	if err := RemoveSteamFiles(dir, filepath.Join(home, ".steam"), false); err != nil {
 		t.Fatal(err)
 	}
-	for _, gone := range []string{"ubuntu12_32", "steamrt64", "appcache", "logs", "steam.sh"} {
-		if steamExists(filepath.Join(dir, gone)) {
-			t.Errorf("%s stayed", gone)
-		}
-	}
-	for _, kept := range []string{"steamapps/common/Game", "userdata/123/remote/save.dat", "config/config.vdf", "compatibilitytools.d/Tool"} {
+	for _, kept := range []string{"ubuntu12_32/steam-runtime", "steamrt64", "steam.sh", "steamapps/common/Game",
+		"userdata/123/remote/save.dat", "config/config.vdf", "compatibilitytools.d/Tool"} {
 		if !steamExists(filepath.Join(dir, kept)) {
 			t.Errorf("%s was removed", kept)
 		}

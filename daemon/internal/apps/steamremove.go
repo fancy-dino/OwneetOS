@@ -11,28 +11,21 @@ import (
 // Removing Steam, an optional app ([[step-5.0.1-optional-gaming-apps]], approved demo
 // design/demos/5.0.1b-steam-optional.html): once its package is gone, its folder is cleaned.
 //
-// Keeping the games (owner, 2026-11-29): only Steam's program files go (its runtime, about 2.4 GB,
-// downloaded again by Steam at its next first start); the games, the saves, Steam's settings and
-// the sign-in stay, so that Steam installed again finds everything where it was. Steam's list of
-// library folders and the Proton chosen for each game live in its settings (config), which stay.
+// Keeping the games (owner, 2026-11-29): nothing of Steam's folder goes, only its package, so that Steam
+// installed again finds everything where it was, its sign-in included, without downloading itself
+// again. (Its program files, about 2.4 GB, were deleted until owneetd 0.31.1: after the reinstallation
+// Steam updated itself again and the owner's sign-in was lost, [[open-items]] 48.)
 //
 // Deleting the games too: Steam's whole folder and its links (~/.steam), and on every other library
 // folder listed (the disks prepared for games, steamdisks.go) its steamapps folder and Steam's mark;
 // a library folder left empty goes too. A disk that is not connected is left as it is.
 
-// steamKept are the parts of Steam's folder that stay when the games are kept.
-var steamKept = map[string]bool{
-	"steamapps":            true, // the games, and Steam's list of library folders
-	"userdata":             true, // the saves and each account's settings
-	"config":               true, // the sign-in, the library folders, each game's Proton
-	"compatibilitytools.d": true, // compatibility tools added by hand
-}
-
 // ErrNotSteamFolder: the folder given is not Steam's (nothing is removed).
 var ErrNotSteamFolder = errors.New("not Steam's folder")
 
 // RemoveSteamFiles cleans Steam's folder dir (~/.local/share/Steam) after its package was removed;
-// links is ~/.steam. With deleteGames the games and saves go too, on every library folder.
+// links is ~/.steam. Without deleteGames nothing is touched; with it the games and saves go too, on
+// every library folder.
 func RemoveSteamFiles(dir, links string, deleteGames bool) error {
 	dir = filepath.Clean(dir)
 	if !filepath.IsAbs(dir) || filepath.Base(dir) != "Steam" {
@@ -41,19 +34,10 @@ func RemoveSteamFiles(dir, links string, deleteGames bool) error {
 	if _, err := os.Stat(dir); errors.Is(err, os.ErrNotExist) {
 		return nil
 	}
-	var errs []error
 	if !deleteGames {
-		entries, err := os.ReadDir(dir)
-		if err != nil {
-			return err
-		}
-		for _, e := range entries {
-			if !steamKept[e.Name()] {
-				errs = append(errs, os.RemoveAll(filepath.Join(dir, e.Name())))
-			}
-		}
-		return errors.Join(errs...)
+		return nil
 	}
+	var errs []error
 	// the other library folders, read before Steam's own list goes
 	for _, lib := range steamLibraries(dir) {
 		lib = filepath.Clean(lib)
