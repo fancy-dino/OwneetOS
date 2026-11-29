@@ -88,10 +88,14 @@ BUNDLE_OUT="$ROOT/out/update-repo/bundled"
 sudo rm -rf "$BUNDLE_OUT"
 mkdir -p "$BUNDLE_OUT" "$WORK/bundle-cache"
 p -Sp --print-format '%n' "${BUNDLED[@]}" | sort -u > "$WORK/bundle-all.txt"
-# brave-bin is one of packages/ too (in the update's repository, never installed by it): what the
-# test PC has is the baseline; a dependency the update also brings is skipped by pacman (--needed)
-comm -23 "$WORK/bundle-all.txt" "$WORK/has.txt" > "$WORK/bundle.txt"
-[[ -s "$WORK/bundle.txt" ]] || die "nothing to bundle: are ${BUNDLED[*]} already on the test PC?"
+# The baseline is what the system itself installs (all.txt, as the ISO build has it), not what the
+# test PC has: an app the test PC has (Steam, which the system installed before step 5.0.1) can be
+# removed with the dependencies only it needed, and installed again from this bundle (owner,
+# 2026-11-29). A dependency the update also brings is skipped by pacman (--needed).
+# (brave-bin is one of packages/, so in all.txt: the apps' own packages are never baseline)
+grep -vxF -f <(printf '%s\n' "${BUNDLED[@]}") "$WORK/all.txt" > "$WORK/base.txt" || true
+comm -23 "$WORK/bundle-all.txt" "$WORK/base.txt" > "$WORK/bundle.txt"
+[[ -s "$WORK/bundle.txt" ]] || die "nothing to bundle: are ${BUNDLED[*]} part of the system's packages?"
 mapfile -t bundle < "$WORK/bundle.txt"
 p -Swdd --cachedir "$WORK/bundle-cache" "${bundle[@]}" >/dev/null
 sudo chown -R "$(id -u):$(id -g)" "$WORK/bundle-cache"
