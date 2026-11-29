@@ -639,7 +639,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   const watchedAt = new Map([['v:Harbour Tales/Season 1/Episode 2.mkv', 3], ['v:Films/Paper Lanterns.mp4', 2], ['v:Concerts/Live at the Pier.mkv', 1]]);
   let watchSeq = 3, autoplay = true;
 
-  const GAMES = ['Nebula Drift', 'Moss Garden', 'SuperTuxKart', 'Harbor Lights', 'Velvet Road', 'Copper Coast', 'Quiet Orbit'].map((title, i) => ({ id: 'g' + i, title, h: hue(title), src: i === 2 ? 'local' : 'Steam' }));
+  const GAMES = ['Nebula Drift', 'Moss Garden', 'Kestrel Kart', 'Harbor Lights', 'Velvet Road', 'Copper Coast', 'Quiet Orbit'].map((title, i) => ({ id: 'g' + i, title, h: hue(title), src: i === 2 ? 'local' : 'Steam' }));
   const APPS = [['netflix', 'Netflix', 'N'], ['youtube', 'YouTube', 'Y'], ['spotify', 'Spotify', 'S'], ['videos', null, '▶'], ['music', null, '♪'], ['store', null, '$']];
   let gameOn = false, session = 'gamescope';
 

@@ -523,7 +523,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   }
 
   /* ---------- Data (invented) ---------- */
-  const N = ['Nebula Drift', 'Moss Garden', 'SuperTuxKart', 'Ember Run', 'Harbor Lights', '0 A.D.', 'Velvet Road', 'Copper Coast',
+  const N = ['Nebula Drift', 'Moss Garden', 'Kestrel Kart', 'Ember Run', 'Harbor Lights', 'Lantern Realms', 'Velvet Road', 'Copper Coast',
     'Quiet Orbit', 'Saltwind', 'Pixel Quest', 'Tiny Tactics', 'Glass Canyon', 'Paper Comets',
     'Northbound', 'Rust & Rain', 'Hollow Pines', 'Signal Lost', 'Bright Harbour', 'Clockwork Bay', 'Lumen', 'Oak & Iron',
     'Sky Ferry', 'Tidebreak', 'Wildflower', 'Zephyr Run', 'Night Market', 'Coral Line'];
@@ -537,7 +537,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   ];
   const hue = t => { let h = 2166136261; for (const ch of t) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h % 360; };
   const GAMES = N.map((title, i) => {
-    const local = ['SuperTuxKart', '0 A.D.', 'Pixel Quest', 'Lumen', 'Wildflower', 'Glass Canyon', 'Night Market'].includes(title);
+    const local = ['Kestrel Kart', 'Lantern Realms', 'Pixel Quest', 'Lumen', 'Wildflower', 'Glass Canyon', 'Night Market'].includes(title);
     const played = i % 3 !== 2;
     return { id: 'g' + i, title, h: hue(title), src: local ? 'local' : 'Steam', fav: i % 7 === 0,
              last: played ? (i % 11) : -1, total: played ? (i * 97) % 2400 : 0, disk: i % 3 === 0 ? 'internal' : 'hdd', size: 2 + (i * 7) % 60 };
@@ -1213,16 +1213,16 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     focus($(`#grid [data-game="${lk.id}"]`) || $('#grid [data-add]'), true);
     if (open === 'choose') chooseSheet(lk, true);
     else if (open === 'options') optionsSheet(lk);
-    else if (open === 'move') moveSheet(GAMES.find(g => g.title === 'SuperTuxKart'));
+    else if (open === 'move') moveSheet(GAMES.find(g => g.title === 'Kestrel Kart'));
     else if (open === 'movebig') moveSheet(GAMES.find(g => g.src === 'local' && g.size > 20) || lk);
     else if (open === 'plug') plugChooseSheet(GAMES.filter(g => g.disk === 'ssd'));
-    else if (open === 'confirm') { const g = GAMES.find(x => x.title === 'SuperTuxKart'); moveSheet(g); confirmSheet(g, roomiest(g.size, g.disk), true); }
-    else if (open === 'copying') { const g = GAMES.find(x => x.title === 'SuperTuxKart'); moveSheet(g); run([g], roomiest(g.size, g.disk), true, () => { closeSheet(false); renderGrid(g.id); }); }
+    else if (open === 'confirm') { const g = GAMES.find(x => x.title === 'Kestrel Kart'); moveSheet(g); confirmSheet(g, roomiest(g.size, g.disk), true); }
+    else if (open === 'copying') { const g = GAMES.find(x => x.title === 'Kestrel Kart'); moveSheet(g); run([g], roomiest(g.size, g.disk), true, () => { closeSheet(false); renderGrid(g.id); }); }
     else if (open === 'steam') steamMoveSheet(GAMES.find(g => g.src === 'Steam'));
     else if (open === 'plug') plugSheet();
     else if (open === 'plugwhere') { plugSheet(); { const l = GAMES.filter(g => g.disk === 'ssd'); plugWhereSheet(l, l); } }
-    else if (open === 'cancelask') { const g = GAMES.find(x => x.title === 'SuperTuxKart'); moveSheet(g); run([g], roomiest(g.size, g.disk), true, () => { closeSheet(false); renderGrid(g.id); }); setTimeout(() => press.b(), 800); }
-    else if (open === 'fail') { const g = GAMES.find(x => x.title === 'SuperTuxKart'); failNext = true; moveSheet(g); run([g], roomiest(g.size, g.disk), true, failed => { closeSheet(false); renderGrid(g.id); }); }
+    else if (open === 'cancelask') { const g = GAMES.find(x => x.title === 'Kestrel Kart'); moveSheet(g); run([g], roomiest(g.size, g.disk), true, () => { closeSheet(false); renderGrid(g.id); }); setTimeout(() => press.b(), 800); }
+    else if (open === 'fail') { const g = GAMES.find(x => x.title === 'Kestrel Kart'); failNext = true; moveSheet(g); run([g], roomiest(g.size, g.disk), true, failed => { closeSheet(false); renderGrid(g.id); }); }
     else if (open === 'plugfail') { failNext = true; plugSheet(); { const l = GAMES.filter(g => g.disk === 'ssd'); plugWhereSheet(l, l); } setTimeout(() => press.a(), 400); }
     else if (open === 'plugrun') { plugSheet(); { const l = GAMES.filter(g => g.disk === 'ssd'); plugWhereSheet(l, l); } setTimeout(() => press.a(), 400); }
     else if (open === 'details') detailsSheet(lk);
