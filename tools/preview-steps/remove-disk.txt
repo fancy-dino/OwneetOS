@@ -24,3 +24,7 @@ shot rd-04-one-left
 pad a
 wait 1.5
 shot rd-05-none-left
+# open item 46: the removed disks' games leave the library (no notice of a disk unplugged)
+pad lb lb
+wait 1
+shot rd-06-library-without-their-games

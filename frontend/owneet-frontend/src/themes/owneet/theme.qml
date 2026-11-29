@@ -2400,10 +2400,13 @@ FocusScope {
     function checkDisks() {
         const now = volumeKeys();
         const plugged = now.filter(k => knownVolumes.indexOf(k) < 0 && (diskGames.hasGames(k) || diskGames.keptFolders(k).length > 0));
-        const unplugged = knownVolumes.filter(k => now.indexOf(k) < 0 && ejecting.indexOf(k) < 0 && games.some(g => GameInfo.placeRoot(g) === k));
+        const gone = knownVolumes.filter(k => now.indexOf(k) < 0 && games.some(g => GameInfo.placeRoot(g) === k));
+        // a disk removed from Settings → Advanced (6.12): its games go too, without the notice of a disk
+        // unplugged (open item 46: they stayed listed when the notice was left out with the reading)
+        const unplugged = gone.filter(k => ejecting.indexOf(k) < 0);
         ejecting = ejecting.filter(k => now.indexOf(k) >= 0);
         knownVolumes = now;
-        if (plugged.length > 0 || unplugged.length > 0) {
+        if (plugged.length > 0 || gone.length > 0) {
             const prev = api.memory.has("diskNotice") ? JSON.parse(api.memory.get("diskNotice")) : { plugged: [], unplugged: [] };
             api.memory.set("diskNotice", JSON.stringify({ time: Date.now(), plugged: prev.plugged.concat(plugged),
                                                           unplugged: prev.unplugged.concat(unplugged) }));
@@ -2414,7 +2417,7 @@ FocusScope {
         disksPending = false;
         console.log("Disks changed: reading the games again, quietly");
         // a window about a game of the disk that is gone closes
-        if (dialog.visible && dialog.game && unplugged.indexOf(GameInfo.placeRoot(dialog.game)) >= 0)
+        if (dialog.visible && dialog.game && gone.indexOf(GameInfo.placeRoot(dialog.game)) >= 0)
             dialog.close(true);
         diskGames.quietReading = true;
         Internal.settings.reloadProviders();
