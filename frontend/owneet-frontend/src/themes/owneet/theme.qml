@@ -1652,6 +1652,26 @@ FocusScope {
         dialog.defaultIndex = 0;
         dialog.open();
     }
+    // 5.7d (open item 45, approved demo design/demos/5.7d-apps-close-app.html): Menu on the open app (its tile on
+    // the home or in the Apps section, or the home's card): Resume (selected), Close (as the home's Close) and, for
+    // a catalogue app, Remove (refused while it is open, as on the demo)
+    function openAppOptions(app) {
+        const web = app.kind === "webapp" ? webApps.find(w => "web:" + w.id === app.id) || null : null;
+        dialog.game = null;
+        dialog.mode = "appOptions";
+        dialog.contentWidth = 0;
+        dialog.title = app.kind === "media" ? Tr.tr(player.kind === "music" ? "app.music" : "app.videos") : web ? Tr.tr(web.nameKey) : app.name;
+        dialog.text = "";
+        dialog.buttons = (sessionMode === "gamescope" ? [{ text: Tr.tr("home.resume"), style: "primary", action: () => { dialog.close(true); root.resume(app); } }] : [])
+            .concat([{ text: Tr.tr("home.closeapp"), style: sessionMode === "gamescope" ? "" : "primary", action: () => { dialog.close(true); root.closeOpenApp(app); } }])
+            .concat(web ? [{ text: Tr.tr("apps.remove"), action: () => { dialog.close(true); toast.show(Tr.tr("toast.app.busy", { name: Tr.tr(web.nameKey) })); } }] : []);
+        dialog.defaultIndex = 0;
+        dialog.open();
+    }
+    // Close on the home's card, and in the options above: the player at once, a game or web app asks first
+    function closeOpenApp(app) {
+        if (app.kind === "media") closePlayer(); else confirmClose(app);
+    }
     function confirmRemove(app) {
         dialog.game = null;
         dialog.mode = "appRemove";
@@ -3040,6 +3060,19 @@ FocusScope {
     // Closing Steam from the console (owner, 2026-10-15): Menu on the Steam tile of the home screen
     // while Steam runs, also to leave a Steam page that never finishes loading. Downloads stop; a
     // Steam game running closes too. Cancel first.
+    // 5.7d (open item 45): Menu on Steam's tile while Steam runs: its options, Open (selected) and Close (the
+    // question below); Steam may run hidden, so the first one opens it, as A does
+    function steamAppOptions() {
+        dialog.game = null;
+        dialog.mode = "appOptions";
+        dialog.contentWidth = 0;
+        dialog.title = Tr.tr("app.store");
+        dialog.text = "";
+        dialog.buttons = [{ text: Tr.tr("prompt.open"), style: "primary", action: () => { dialog.close(true); root.openSteam("store"); } },
+                          { text: Tr.tr("home.closeapp"), action: () => { dialog.close(true); root.confirmCloseSteam(); } }];
+        dialog.defaultIndex = 0;
+        dialog.open();
+    }
     function confirmCloseSteam() {
         const game = runningGame && String(runningGame.id).startsWith("steam:") ? runningGame : null;
         dialog.game = null;
@@ -3747,7 +3780,7 @@ FocusScope {
             notices: root.steamNotices.concat(root.installNotices).concat(root.windowsNotices)
             onOpenNotice: if (notice.game) root.showDetails(notice.game)
             steamRunning: root.apps.some(a => a.id === "steam")
-            onSteamOptions: root.confirmCloseSteam()
+            onSteamOptions: root.steamAppOptions()
             onLaunch: root.launch(game)
             onDetails: root.showDetails(game)
             onOptions: root.showOptions(game)
@@ -3759,7 +3792,8 @@ FocusScope {
             playerKind: root.runningPlayer ? (root.player.kind === "music" ? "music" : "videos") : ""
             canResume: root.sessionMode === "gamescope"
             onResume: root.resume(app)
-            onCloseApp: if (app.kind === "media") root.closePlayer(); else root.confirmClose(app)
+            onCloseApp: root.closeOpenApp(app)
+            onOpenAppOptions: root.openAppOptions(app)
             pointerOn: root.pointerStatus.on === true && root.runningGame !== null && root.pointerStatus.app === root.runningGame.id
             onResumeWithPointer: root.resumeWithPointer(app)
             onPointerOff: root.turnPointerOff()
@@ -3780,9 +3814,10 @@ FocusScope {
             steamRunning: root.apps.some(a => a.id === "steam")
             onOpenWebApp: root.openWebApp(app)
             onWebAppOptions: root.webAppOptions(app)
+            onOpenAppOptions: root.openAppOptions(app)
             onOpenMedia: root.openMedia(kind, "apps")
             onOpenStore: root.openSteam("store")
-            onSteamOptions: root.confirmCloseSteam()
+            onSteamOptions: root.steamAppOptions()
             onLeave: quick.openMenu()
             sort: root.appsSort
             uses: root.appUses

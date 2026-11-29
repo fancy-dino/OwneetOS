@@ -70,6 +70,15 @@ NavArea {
     readonly property bool webOpen: running !== null && running.kind === "webapp"
     readonly property var runningWeb: webOpen ? (webApps.find(a => "web:" + a.id === running.id) || null) : null
     function isOpen(app) { return app !== null && running !== null && running.id === "web:" + app.id; }
+    // 5.7d (open item 45): an open app's tile (a web app, or Videos / Music while the player plays), and the
+    // card's buttons while an app (not a game) is open: Menu opens its options
+    function openTile(t) {
+        return t !== null && t.kind === "app" && ((t.webApp && isOpen(t.webApp))
+                                                  || (t.mediaKind !== undefined && t.mediaKind !== "" && mediaOpen && playerKind === t.mediaKind));
+    }
+    function appCard(t) {
+        return t !== null && (webOpen || mediaOpen) && ["resume", "close", "pointer", "pointerOff"].indexOf(t.kind) >= 0;
+    }
     // The Pegasus game of the running one (same title), for its art and source
     readonly property var runningGame: {
         if (!running || webOpen || mediaOpen) return null;
@@ -106,6 +115,7 @@ NavArea {
     signal openStore()                         // Steam's store (4.2)
     signal openWebApp(var app)                 // A on a web app: install it, or open it
     signal webAppOptions(var app)              // Menu on a web app
+    signal openAppOptions(var app)             // 5.7d: Menu on the open app (its tile, or the card): Resume, Close (Remove)
     signal openMedia(string kind)              // the Videos ("videos") or Music ("music") tile
     signal openApps()                          // "All apps": the Apps section (5.7b)
     // Back from the Videos or Music page ("videos", "music"): the selection on its tile
@@ -129,11 +139,11 @@ NavArea {
         const k = current ? current.kind : "";
         const P = (b, l) => ({ buttons: [b], label: Tr.tr(l) });
         if (k === "resume")
-            return [P("a", "prompt.resume")];
+            return [P("a", "prompt.resume")].concat(appCard(current) ? [P("menu", "prompt.options")] : []);
         if (k === "close")
-            return [P("a", "prompt.close")];
+            return [P("a", "prompt.close")].concat(appCard(current) ? [P("menu", "prompt.options")] : []);
         if (k === "pointer" || k === "pointerOff")
-            return [P("a", "prompt.select")];
+            return [P("a", "prompt.select")].concat(appCard(current) ? [P("menu", "prompt.options")] : []);
         if (k === "game" || k === "play")
             return [P("a", "prompt.play"), P("x", "prompt.details"), P("menu", "prompt.options")];
         if (k === "details")
@@ -143,6 +153,8 @@ NavArea {
                                                     : current.webApp.installed ? "prompt.open" : "prompt.install"),
                                                P("menu", "prompt.options")];
         if (k === "app" && current.steamStore && steamRunning)
+            return [P("a", "prompt.open"), P("menu", "prompt.options")];
+        if (openTile(current))                 // Videos or Music while the player plays (5.7d)
             return [P("a", "prompt.open"), P("menu", "prompt.options")];
         if (k === "app" || k === "all" || k === "allApps" || k === "notice" || k === "store")
             return [P("a", "prompt.open")];
@@ -194,6 +206,7 @@ NavArea {
     onOtherAction: {
         const game = gameOf(current);
         if (action === "secondary" && game && current.kind !== "details") { details(game); event.accepted = true; }
+        else if (action === "options" && (appCard(current) || openTile(current))) { openAppOptions(running); event.accepted = true; }
         else if (action === "options" && game) { options(game); event.accepted = true; }
         else if (action === "options" && current && current.webApp && !current.webApp.busy) {
             webAppOptions(current.webApp);

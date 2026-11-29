@@ -1,0 +1,30 @@
+@owneetd
+@gamescope
+# The open app's options (approved demo 5.7d, open item 45): Menu on the home's card of the open app, and on its tile in the
+# Apps section: Resume, Close, Remove; Close asks first; on Steam's tile while Steam runs: Open, Close.
+wait 2
+event app.started {"id":"web:netflix","name":"Netflix","kind":"webapp"}
+wait 1
+shot oa-01-home-card
+pad menu
+wait 0.5
+shot oa-02-card-options
+pad b
+pad rb rb
+wait 0.5
+pad right right right
+shot oa-03-apps-tile
+pad menu
+wait 0.5
+shot oa-04-tile-options
+pad right a
+wait 0.5
+shot oa-05-close-question
+pad b
+event app.started {"id":"steam","name":"Steam","kind":"app"}
+wait 0.5
+pad left
+shot oa-06-steam-tile
+pad menu
+wait 0.5
+shot oa-07-steam-options

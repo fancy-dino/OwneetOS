@@ -23,6 +23,7 @@ FocusScope {
     property bool steamRunning: false          // Steam runs (hidden or not): Menu on its tile closes it
     signal openWebApp(var app)                 // A on a web app: install it, or open it
     signal webAppOptions(var app)              // Menu on a web app
+    signal openAppOptions(var app)             // 5.7d: Menu on the open app's tile: Resume, Close (Remove)
     signal openMedia(string kind)              // the Videos or Music tile
     signal openStore()
     signal steamOptions()
@@ -56,6 +57,10 @@ FocusScope {
         Nav.feedback("tab");
     }
     function isOpen(app) { return app !== null && running !== null && running.id === "web:" + app.id; }
+    // 5.7d (open item 45): the open app's tile (a web app, or Videos / Music while the player plays)
+    function openTile(t) {
+        return t !== null && ((t.webApp !== null && isOpen(t.webApp)) || (t.mediaKind !== "" && mediaOpen && playerKind === t.mediaKind));
+    }
 
     // The page's order, changed only when it changes: the tiles stay while an app is installed or
     // removed; when one moves, the selection follows it
@@ -92,6 +97,8 @@ FocusScope {
             out = t.webApp.busy ? [] : [P(["a"], isOpen(t.webApp) ? "prompt.resume" : t.webApp.installed ? "prompt.open" : "prompt.install"),
                                         P(["menu"], "prompt.options")];
         else if (t && t.steamStore && steamRunning)
+            out = [P(["a"], "prompt.open"), P(["menu"], "prompt.options")];
+        else if (t && openTile(t))               // Videos or Music while the player plays (5.7d)
             out = [P(["a"], "prompt.open"), P(["menu"], "prompt.options")];
         else if (t)
             out = [P(["a"], "prompt.open")];
@@ -294,6 +301,8 @@ FocusScope {
                 if (t.webApp) page.openWebApp(t.webApp);
                 else if (t.mediaKind !== "") page.openMedia(t.mediaKind);
                 else if (t.steamStore) page.openStore();
+            } else if (a === "options" && t && page.openTile(t)) {
+                page.openAppOptions(page.running);
             } else if (a === "options" && t && t.webApp && !t.webApp.busy) {
                 page.webAppOptions(t.webApp);
             } else if (a === "options" && t && t.steamStore && page.steamRunning) {
