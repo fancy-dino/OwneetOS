@@ -455,9 +455,16 @@ func (m *Manager) Steam(req SteamRequest) error {
 			m.Log.Info("Proton's log on for Steam's games (testers)", "folder", SteamProtonLogDir)
 		}
 		if gamescope {
+			// Steam without its own files downloads them and restarts first (open item 47): its page waits
+			// for its interface, and without an account it is not given at all (Steam asks to sign in)
+			first := !steamPreparedIn(dir)
 			m.mu.Lock()
 			m.steamPending = url
-			m.steamHold = !hidden && req.Run == "" && steamAccount(dir)
+			m.steamFirst = first
+			if first && !steamAccount(dir) {
+				m.steamPending = ""
+			}
+			m.steamHold = !first && !hidden && req.Run == "" && steamAccount(dir)
 			m.steamPageOff = false
 			m.steamLogFrom = steamInterfaceLogSize(dir)
 			m.mu.Unlock()
@@ -498,7 +505,7 @@ func (m *Manager) SteamStatus() SteamStatus {
 	allowed, dir := m.SteamAllowed, m.SteamDir
 	m.mu.Unlock()
 	_, err := m.LookPath("steam")
-	_, prepared := os.Stat(filepath.Join(dir, "ubuntu12_32", "steam"))
+	prepared := steamPreparedIn(dir)
 	m.steamMu.Lock()
 	if m.steamSamples == nil {
 		m.steamSamples = map[string]*steamSample{}
@@ -513,9 +520,15 @@ func (m *Manager) SteamStatus() SteamStatus {
 	}
 	downloads := steamDownloads(dir, m.steamSamples, phases, started, time.Now())
 	m.steamMu.Unlock()
-	return SteamStatus{Installed: err == nil, Allowed: allowed(), Prepared: prepared == nil, Running: running,
+	return SteamStatus{Installed: err == nil, Allowed: allowed(), Prepared: prepared, Running: running,
 		Games: installedSteamGames(dir), Downloads: downloads, Away: steamAway(dir), Account: steamAccount(dir),
 		Licences: steamLicences(dir), NVIDIA: m.NVIDIA(), GamesBytes: steamGamesBytes(dir)}
+}
+
+// steamPreparedIn: Steam has its own files (it started once since its folder was made or cleaned).
+func steamPreparedIn(dir string) bool {
+	_, err := os.Stat(filepath.Join(dir, "ubuntu12_32", "steam"))
+	return err == nil
 }
 
 // steamInterfaceLog is Steam's log of its interface.

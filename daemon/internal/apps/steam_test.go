@@ -69,6 +69,13 @@ func newSteamManager(t *testing.T) (*Manager, *fakeUnits, *fakeFocus, *fakeProcs
 	}
 	m.Procs = procs
 	m.SteamDir = t.TempDir()
+	// Steam has its own files (it started once): the usual case; the first-start tests remove them
+	if err := os.MkdirAll(filepath.Join(m.SteamDir, "ubuntu12_32"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(m.SteamDir, "ubuntu12_32", "steam"), nil, 0o755); err != nil {
+		t.Fatal(err)
+	}
 	m.StateDir = t.TempDir()
 	m.SteamAllowed = func() bool { return true }
 	m.NVIDIA = func() bool { return false }
@@ -173,6 +180,13 @@ func TestSteamInCageStartsOnTheAddress(t *testing.T) {
 	m, units, _, _ := newManager(t, "cage")
 	m.Procs = &fakeProcs{unit: map[int]string{}, cmd: map[int][]string{}, parent: map[int]int{}}
 	m.SteamDir = t.TempDir()
+	// Steam has its own files (it started once): the usual case; the first-start tests remove them
+	if err := os.MkdirAll(filepath.Join(m.SteamDir, "ubuntu12_32"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(m.SteamDir, "ubuntu12_32", "steam"), nil, 0o755); err != nil {
+		t.Fatal(err)
+	}
 	m.StateDir = t.TempDir()
 	m.SteamAllowed = func() bool { return true }
 	m.NVIDIA = func() bool { return false }
@@ -297,6 +311,59 @@ func TestSteamWindowDoesNotWaitForEver(t *testing.T) {
 	}
 	if len(*forwarded) != 1 || m.Status().Focus != SteamID {
 		t.Fatalf("forwarded %v, focus %q", *forwarded, m.Status().Focus)
+	}
+}
+
+// Steam without its own files (after its reinstallation, open item 47) downloads them, updates itself and
+// restarts within its service: its updater's window shows at once, and the page asked for goes only once
+// its interface is up, never before (handed over during the restart, it started a second Steam outside the
+// service); without an account it is not given at all.
+func steamFirstStart(t *testing.T, account bool) *[]string {
+	t.Helper()
+	m, _, focus, _, forwarded, _ := newSteamManager(t)
+	if err := os.Remove(filepath.Join(m.SteamDir, "ubuntu12_32", "steam")); err != nil {
+		t.Fatal(err)
+	}
+	for _, dir := range []string{"config", "logs"} {
+		if err := os.MkdirAll(filepath.Join(m.SteamDir, dir), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if account {
+		if err := os.WriteFile(filepath.Join(m.SteamDir, "config", "loginusers.vdf"), []byte(`"users" { "76561198000000001" { "AccountName" "a" } }`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := m.Steam(SteamRequest{Open: "store"}); err != nil {
+		t.Fatal(err)
+	}
+	focus.openWindow(1001)
+	for i := 0; i < steamHoldMax+steamPageChecks+settleChecks+2; i++ {
+		m.checkWindows()
+	}
+	if len(*forwarded) != 0 {
+		t.Fatalf("forwarded while Steam prepares itself: %v", *forwarded)
+	}
+	if m.Status().Focus != SteamID {
+		t.Fatalf("its updater's window not shown: focus %q", m.Status().Focus)
+	}
+	if err := os.WriteFile(steamInterfaceLog(m.SteamDir), []byte(steamInterfaceLine), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	m.checkWindows()
+	return forwarded
+}
+
+func TestSteamFirstStartWaitsForItsInterface(t *testing.T) {
+	forwarded := steamFirstStart(t, true)
+	if len(*forwarded) != 1 || !strings.HasSuffix((*forwarded)[0], "/usr/bin/steam steam://store") {
+		t.Fatalf("forwarded %v", *forwarded)
+	}
+}
+
+func TestSteamFirstStartWithoutAccountGetsNoPage(t *testing.T) {
+	if forwarded := steamFirstStart(t, false); len(*forwarded) != 0 {
+		t.Fatalf("forwarded %v", *forwarded)
 	}
 }
 

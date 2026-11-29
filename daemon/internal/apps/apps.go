@@ -270,11 +270,16 @@ type Manager struct {
 	// the steam:// address to hand to Steam once its window is shown (it started on its own
 	// home page, so that Back from that address has somewhere to go)
 	steamPending string
-	steamHold    bool     // started from the console with an account: its window waits for its interface
-	steamLogFrom int64    // where Steam's interface log ended when it started (steamInterfaceReady)
-	steamPageOff bool     // the hold: the page asked for has gone to Steam
-	shown        []uint32 // what owneetd last asked gamescope to show
-	lastFocus    string   // the last "focus.changed" sent
+	steamHold    bool  // started from the console with an account: its window waits for its interface
+	steamLogFrom int64 // where Steam's interface log ended when it started (steamInterfaceReady)
+	steamPageOff bool  // the hold: the page asked for has gone to Steam
+	// steamFirst: Steam started without its own files (its first start, or after its reinstallation): it
+	// downloads them, updates itself and restarts within its service; the page asked for goes only once its
+	// interface is up, never on its updater's window (open item 47: an address handed over during the
+	// restart started a second Steam outside the service, and both were gone)
+	steamFirst bool
+	shown      []uint32 // what owneetd last asked gamescope to show
+	lastFocus  string   // the last "focus.changed" sent
 	// Steam hidden while it starts a game; shown later if it seems to wait for the user (steam.go)
 	steamHidden  bool
 	steamAsk     *time.Timer
@@ -465,7 +470,7 @@ func (m *Manager) checkWindows() {
 		shown[v] = true
 	}
 	m.mu.Lock()
-	hold, steamDir, steamLogFrom := m.steamHold && !m.steamPageOff, m.SteamDir, m.steamLogFrom
+	hold, steamDir, steamLogFrom := (m.steamHold && !m.steamPageOff) || (m.steamFirst && m.steamPending != ""), m.SteamDir, m.steamLogFrom
 	m.mu.Unlock()
 	interfaceUp := hold && steamInterfaceReady(steamDir, steamLogFrom)
 	m.mu.Lock()
@@ -517,10 +522,15 @@ func (m *Manager) checkWindows() {
 		ready = append(ready, a.ID)
 		if a.ID == SteamID {
 			m.steamHold, m.steamPageOff = false, false
-			if m.steamPending != "" {
+			if m.steamPending != "" && !m.steamFirst {
 				pending, m.steamPending = m.steamPending, ""
 			}
 		}
+	}
+	// Steam's first start: the page once its interface is up (its window was shown meanwhile)
+	if s, ok := m.apps[SteamID]; ok && s.window && m.steamFirst && m.steamPending != "" && interfaceUp {
+		pending, m.steamPending = m.steamPending, ""
+		m.steamFirst = false
 	}
 	m.mu.Unlock()
 	for _, id := range bring {
@@ -784,7 +794,7 @@ func (m *Manager) forget(id string) {
 			m.steamGone = nil
 		}
 		m.steamPending = ""
-		m.steamHold, m.steamPageOff = false, false
+		m.steamHold, m.steamPageOff, m.steamFirst = false, false, false
 		m.steamHidden = false
 		m.steamConfirm = nil
 		if m.steamAsk != nil {
