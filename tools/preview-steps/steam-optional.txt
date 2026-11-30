@@ -27,6 +27,7 @@ wait 1
 shot so-05b-library-with-steam
 pad rb
 wait 0.5
+pad right right
 pad menu
 wait 0.5
 shot so-06-options

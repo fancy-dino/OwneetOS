@@ -1,0 +1,136 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* The complete user guide in PDF (step 7.3, tools/user-guide): A4, printed on both sides. The cover and the back cover in
+   the console's Dusk palette (foundation/Theme.qml); the pages in between light, to print well, with Dusk's accent. */
+
+:root {
+  --dusk-bg: #0E1424;
+  --dusk-surface: #172036;
+  --dusk-raised: #222D4A;
+  --dusk-text: #EEF1F8;
+  --dusk-muted: #8F9AB5;
+  --accent: #FF8A5B;
+  --ink: #172036;
+  --ink-muted: #5B6683;
+  --line: #DCE1EC;
+  --paper-tint: #F3F5FA;
+}
+
+@page {
+  size: A4;
+  margin: 22mm 20mm 24mm 20mm;
+  @bottom-center {
+    content: counter(page);
+    font-family: "Lexend";
+    font-size: 9pt;
+    color: var(--ink-muted);
+  }
+  @top-right {
+    content: string(chapter);
+    font-family: "Lexend";
+    font-size: 8.5pt;
+    color: var(--ink-muted);
+  }
+}
+@page :first { @bottom-center { content: none; } @top-right { content: none; } }
+@page full {
+  margin: 0;
+  background: var(--dusk-bg);
+  @bottom-center { content: none; }
+  @top-right { content: none; }
+}
+@page contents { @top-right { content: none; } }
+@page :blank { @top-right { content: none; } @bottom-center { content: none; } }
+@page opener { @top-right { content: none; } }
+
+html { font-family: "Lexend"; font-weight: 300; font-size: 10.5pt; line-height: 1.55; color: var(--ink); }
+body { margin: 0; }
+h1, h2 { font-family: "Bricolage Grotesque"; font-weight: 700; line-height: 1.15; }
+strong { font-weight: 500; }
+code { font-family: "Lexend"; font-weight: 400; background: var(--paper-tint); padding: 0.05em 0.3em; border-radius: 3pt; }
+
+/* ---------- Cover and back cover: the whole page in Dusk ---------- */
+.cover, .back {
+  page: full;
+  width: 210mm;
+  height: 297mm;
+  box-sizing: border-box;
+  color: var(--dusk-text);
+  background:
+    radial-gradient(circle at 85% 8%, rgba(255, 138, 91, 0.28), rgba(255, 138, 91, 0) 45%),
+    radial-gradient(circle at 10% 95%, rgba(46, 58, 92, 0.9), rgba(46, 58, 92, 0) 55%),
+    linear-gradient(160deg, var(--dusk-surface), var(--dusk-bg) 60%);
+  text-align: center;
+}
+.cover { padding: 78mm 24mm 0; }
+.cover .logo svg { width: 118mm; height: auto; }
+.cover h1 { font-size: 34pt; font-weight: 800; margin: 16mm 0 4mm; letter-spacing: -0.01em; }
+.cover .subtitle { font-size: 13pt; color: var(--dusk-muted); margin: 0; }
+.cover p, .back p { text-align: center; }
+.cover .version { position: absolute; bottom: 22mm; left: 0; right: 0; font-size: 10pt; color: var(--dusk-muted); }
+
+.back { break-before: left; padding: 150mm 30mm 0; }
+.back .logo svg { width: 52mm; height: auto; }
+.back .backtext { font-size: 11pt; line-height: 1.6; margin: 12mm auto 8mm; max-width: 130mm; }
+.back .site { font-family: "Bricolage Grotesque"; font-weight: 700; font-size: 14pt; color: var(--accent); margin: 0; }
+.back .licence { position: absolute; bottom: 20mm; left: 30mm; right: 30mm; font-size: 8pt; color: var(--dusk-muted); }
+
+/* ---------- Contents ---------- */
+.contents { page: contents; break-before: right; }
+.contents h1 { font-size: 26pt; margin: 0 0 10mm; }
+.contents ol { list-style: none; margin: 0; padding: 0; }
+.contents li a { display: block; color: var(--ink); text-decoration: none; }
+.contents li a::after { content: leader(". ") target-counter(attr(href), page); color: var(--ink-muted); }
+.contents li.l1 { margin-top: 5mm; font-family: "Bricolage Grotesque"; font-weight: 700; font-size: 13pt; }
+.contents li.l1 a::after { color: var(--ink); }
+.contents li.l2 { margin: 1.2mm 0 0 9mm; font-size: 10pt; }
+.contents .number { display: inline-block; min-width: 9mm; color: var(--accent); }
+.contents li.l2 .number { min-width: 10mm; color: var(--ink-muted); }
+
+/* ---------- Chapters ---------- */
+.chapter { break-before: right; }
+.chapter .opener {
+  page: opener;
+  margin: -22mm -20mm 10mm;
+  padding: 30mm 20mm 12mm;
+  background: linear-gradient(160deg, var(--dusk-surface), var(--dusk-bg));
+  color: var(--dusk-text);
+}
+.chapter .opener .number { font-family: "Bricolage Grotesque"; font-weight: 800; font-size: 44pt; color: var(--accent); line-height: 1; }
+.chapter .opener h1 { string-set: chapter content(text); font-size: 30pt; margin: 3mm 0 0; }
+h2 { font-size: 15pt; margin: 9mm 0 3mm; break-after: avoid; }
+h2 .number { color: var(--accent); margin-right: 2mm; }
+p { margin: 0 0 3mm; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin-bottom: 1.2mm; }
+li::marker { color: var(--accent); }
+
+figure { margin: 4mm 0 6mm; break-inside: avoid; }
+figure img { width: 100%; border-radius: 4pt; border: 0.6pt solid var(--line); }
+figcaption { font-size: 8.5pt; color: var(--ink-muted); margin-top: 1.8mm; }
+
+.note {
+  margin: 3mm 0 5mm;
+  padding: 3mm 4mm;
+  border-left: 1.6mm solid var(--accent);
+  background: var(--paper-tint);
+  border-radius: 0 3pt 3pt 0;
+  font-size: 9.5pt;
+  break-inside: avoid;
+}
+
+/* A controller button, as the console's prompts draw it */
+.btn {
+  display: inline-block;
+  min-width: 1.45em;
+  padding: 0 0.35em;
+  border: 0.8pt solid var(--ink);
+  border-radius: 0.35em;
+  font-family: "Lexend";
+  font-weight: 500;
+  font-size: 0.78em;
+  line-height: 1.35;
+  text-align: center;
+  vertical-align: 0.08em;
+  box-sizing: border-box;
+}
+.btn.round { border-radius: 50%; padding: 0; width: 1.45em; }

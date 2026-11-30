@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# The complete user guide in PDF ([[step-7.3-user-guide]], owner 2026-11-30): a cover with the logo on the
+# Dusk background, the contents (chapters and sections with their pages), the guide with the console's
+# screens, and a back cover. One PDF per language, from docs/user-guide/LANG.md, with the styles of
+# docs/user-guide/guide.css and the console's own fonts. The screens are the interface previews'
+# (tools/frontend-preview), in English, made again from the steps docs/user-guide/screens.txt lists,
+# so that every version of the guide shows the console as it is (owner, 2026-11-30).
+#
+#   tools/build-in-vm tools/user-guide [--screens] [LANG...]   (default: every docs/user-guide/*.md)
+#
+# --screens: make the screens first (out/user-guide/screens/; the interface package must be built).
+#
+# Writes out/user-guide/OwneetOS-User-Guide-LANG.pdf (and the .html it is made from). Needs WeasyPrint
+# (installed in the builder VM).
+#
+# The text files: a header between "---" lines (key: value: title, subtitle, contents, version, back,
+# backtext, licence), then "## Chapter", "### Section", paragraphs, "- " and "1. " lists,
+# "![Caption](picture.png)" (a screen of out/user-guide/screens/), "> " a note, **bold**, `code`, and
+# {A} a controller button ({A} {B} {X} {Y} {LB} {RB} {LT} {RT} {Menu} {View} {Home}).
+
+import html
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "docs" / "user-guide"
+OUT = ROOT / "out" / "user-guide"
+SCREENS = OUT / "screens"
+PREVIEW = ROOT / "out" / "frontend-preview"
+SPLASH = ROOT / "packages" / "owneet-branding" / "owneetos-splash.svg"
+ACCENT = "#FF8A5B"      # Dusk's accent (frontend/.../foundation/Theme.qml)
+
+BUTTONS = {"A", "B", "X", "Y", "LB", "RB", "LT", "RT", "Menu", "View", "Home"}
+
+
+def die(msg):
+    sys.stderr.write(f"error: {msg}\n")
+    sys.exit(1)
+
+
+def logo_svg():
+    """The final logo (symbol above the word) in the Dusk colours: the symbol and "OS" in the accent,
+    "Owneet" in white, as the interface draws it (foundation/Logo.qml)."""
+    svg = SPLASH.read_text()
+    svg = re.sub(r"<\?xml[^>]*>\s*", "", svg)
+    svg = re.sub(r"<!--.*?-->\s*", "", svg, flags=re.S)
+    return svg.replace('fill="#A0A0A0"', f'fill="{ACCENT}"')
+
+
+def inline(text):
+    text = html.escape(text, quote=False)
+    text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
+    text = re.sub(r"`(.+?)`", r"<code>\1</code>", text)
+
+    def button(m):
+        name = m.group(1)
+        if name not in BUTTONS:
+            die(f"unknown button {{{name}}}")
+        cls = "btn round" if len(name) == 1 else "btn"
+        return f'<span class="{cls}">{name}</span>'
+    return re.sub(r"\{([A-Za-z]+)\}", button, text)
+
+
+def parse(path):
+    lines = path.read_text().splitlines()
+    if not lines or lines[0] != "---":
+        die(f"{path}: no header")
+    end = lines.index("---", 1)
+    meta = {}
+    for line in lines[1:end]:
+        key, _, value = line.partition(":")
+        meta[key.strip()] = value.strip()
+    for key in ("title", "subtitle", "contents", "version", "back", "backtext", "licence"):
+        if key not in meta:
+            die(f"{path}: the header has no {key}")
+    return meta, lines[end + 1:]
+
+
+def body_html(lines):
+    """The chapters and sections, and the contents' entries."""
+    out, toc = [], []
+    chapter = section = 0
+    para, items, kind = [], [], None
+
+    def flush():
+        nonlocal para, items, kind
+        if para:
+            out.append(f"<p>{inline(' '.join(para))}</p>")
+            para = []
+        if items:
+            tag = "ol" if kind == "ol" else "ul"
+            out.append(f"<{tag}>" + "".join(f"<li>{inline(i)}</li>" for i in items) + f"</{tag}>")
+            items, kind = [], None
+
+    for raw in lines:
+        line = raw.rstrip()
+        if not line:
+            flush()
+            continue
+        if line.startswith("## "):
+            flush()
+            if chapter:
+                out.append("</section>")
+            chapter += 1
+            section = 0
+            title = line[3:].strip()
+            ident = f"ch{chapter}"
+            toc.append((1, ident, chapter, title))
+            out.append(f'<section class="chapter" id="{ident}"><div class="opener">'
+                       f'<span class="number">{chapter}</span><h1>{inline(title)}</h1></div>')
+            continue
+        if line.startswith("### "):
+            flush()
+            section += 1
+            title = line[4:].strip()
+            ident = f"ch{chapter}-{section}"
+            toc.append((2, ident, f"{chapter}.{section}", title))
+            out.append(f'<h2 id="{ident}"><span class="number">{chapter}.{section}</span> {inline(title)}</h2>')
+            continue
+        m = re.match(r"!\[(.*)\]\((.+)\)$", line)
+        if m:
+            flush()
+            picture = SCREENS / m.group(2)
+            if not picture.exists():
+                die(f"no screen {picture.name}: make the screens with tools/user-guide --screens")
+            out.append(f'<figure><img src="{picture.as_uri()}" alt=""><figcaption>{inline(m.group(1))}</figcaption></figure>')
+            continue
+        if line.startswith("> "):
+            flush()
+            out.append(f'<aside class="note">{inline(line[2:])}</aside>')
+            continue
+        m = re.match(r"(- |\d+\. )(.*)$", line)
+        if m:
+            if para:
+                flush()
+            k = "ol" if m.group(1)[0].isdigit() else "ul"
+            if kind and kind != k:
+                flush()
+            kind = k
+            items.append(m.group(2))
+            continue
+        if items:           # a list item going on
+            items[-1] += " " + line.strip()
+            continue
+        para.append(line.strip())
+    flush()
+    if chapter:
+        out.append("</section>")
+    return "\n".join(out), toc
+
+
+def page(meta, body, toc, lang):
+    contents = []
+    for level, ident, number, title in toc:
+        contents.append(f'<li class="l{level}"><a href="#{ident}"><span class="number">{number}</span>'
+                        f'<span class="title">{inline(title)}</span></a></li>')
+    css = (SRC / "guide.css").as_uri()
+    fonts = (ROOT / "frontend" / "owneet-frontend" / "assets" / "fonts" / "owneet").as_uri()
+    return f"""<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<title>{html.escape(meta['title'])}</title>
+<style>
+@font-face {{ font-family: "Bricolage Grotesque"; font-weight: 600; src: url("{fonts}/BricolageGrotesque-SemiBold.ttf"); }}
+@font-face {{ font-family: "Bricolage Grotesque"; font-weight: 700; src: url("{fonts}/BricolageGrotesque-Bold.ttf"); }}
+@font-face {{ font-family: "Bricolage Grotesque"; font-weight: 800; src: url("{fonts}/BricolageGrotesque-ExtraBold.ttf"); }}
+@font-face {{ font-family: "Lexend"; font-weight: 300; src: url("{fonts}/Lexend-Light.ttf"); }}
+@font-face {{ font-family: "Lexend"; font-weight: 400; src: url("{fonts}/Lexend-Regular.ttf"); }}
+@font-face {{ font-family: "Lexend"; font-weight: 500; src: url("{fonts}/Lexend-Medium.ttf"); }}
+@font-face {{ font-family: "Lexend"; font-weight: 600; src: url("{fonts}/Lexend-SemiBold.ttf"); }}
+</style>
+<link rel="stylesheet" href="{css}">
+</head>
+<body>
+<section class="cover">
+  <div class="logo">{logo_svg()}</div>
+  <h1>{inline(meta['title'])}</h1>
+  <p class="subtitle">{inline(meta['subtitle'])}</p>
+  <p class="version">{inline(meta['version'])}</p>
+</section>
+<section class="contents">
+  <h1>{inline(meta['contents'])}</h1>
+  <ol>{''.join(contents)}</ol>
+</section>
+{body}
+<section class="back">
+  <div class="logo">{logo_svg()}</div>
+  <p class="backtext">{inline(meta['backtext'])}</p>
+  <p class="site">{inline(meta['back'])}</p>
+  <p class="licence">{inline(meta['licence'])}</p>
+</section>
+</body>
+</html>
+"""
+
+
+def make_screens():
+    """Every steps file of docs/user-guide/screens.txt through the interface preview, its screens kept."""
+    import shutil
+    SCREENS.mkdir(parents=True, exist_ok=True)
+    for line in (SRC / "screens.txt").read_text().splitlines():
+        steps = line.split("#", 1)[0].strip()
+        if not steps:
+            continue
+        subprocess.run([str(ROOT / "tools" / "frontend-preview"), steps], cwd=ROOT, check=True)
+        for png in PREVIEW.glob("*.png"):
+            shutil.copy2(png, SCREENS / png.name)
+
+
+def main():
+    args = sys.argv[1:]
+    OUT.mkdir(parents=True, exist_ok=True)
+    if args and args[0] == "--screens":
+        args = args[1:]
+        make_screens()
+    langs = args or sorted(p.stem for p in SRC.glob("*.md"))
+    for lang in langs:
+        src = SRC / f"{lang}.md"
+        if not src.exists():
+            die(f"no {src}")
+        meta, lines = parse(src)
+        body, toc = body_html(lines)
+        page_html = OUT / f"OwneetOS-User-Guide-{lang}.html"
+        page_html.write_text(page(meta, body, toc, lang))
+        pdf = OUT / f"OwneetOS-User-Guide-{lang}.pdf"
+        subprocess.run(["weasyprint", "--quiet", str(page_html), str(pdf)], check=True)
+        print(f"==> {pdf.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

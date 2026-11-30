@@ -1,0 +1,4 @@
+# The interface previews whose screens the user guide shows (tools/user-guide --screens): one steps file per line
+tools/preview-steps/apps-disks-sort.txt
+tools/preview-steps/open-app-options.txt
+tools/preview-steps/steam-optional.txt
