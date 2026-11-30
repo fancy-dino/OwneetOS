@@ -55,10 +55,7 @@ code { font-family: "Lexend"; font-weight: 400; background: var(--paper-tint); p
   height: 297mm;
   box-sizing: border-box;
   color: var(--dusk-text);
-  background:
-    radial-gradient(circle at 85% 8%, rgba(255, 138, 91, 0.28), rgba(255, 138, 91, 0) 45%),
-    radial-gradient(circle at 10% 95%, rgba(46, 58, 92, 0.9), rgba(46, 58, 92, 0) 55%),
-    linear-gradient(160deg, var(--dusk-surface), var(--dusk-bg) 60%);
+  background: var(--dusk-bg);       /* one colour, Dusk's own background (owner, 2026-11-30) */
   text-align: center;
 }
 .cover { padding: 78mm 24mm 0; }
