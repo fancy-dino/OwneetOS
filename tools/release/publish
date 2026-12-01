@@ -14,7 +14,7 @@
 #   1. every signature checked against the OwneetOS key (nothing unsigned is ever published);
 #   2. Arch's source archives SourceForge does not have yet, into the shared sources/ folder;
 #   3. the release's folder on SourceForge: its sources first, then the ISO;
-#   4. the GitHub Release vVERSION with the [owneet] packages;
+#   4. the GitHub Release vVERSION with the [owneet] packages and the user guide's PDFs;
 #   5. last, the list of releases (GitHub Release "updates"): from now on consoles see it.
 
 set -euo pipefail
@@ -40,7 +40,8 @@ send() { rsync -a --chmod=D755,F644 -e "$SSH" "$@"; }
 
 echo "==> 1. checking every signature against the OwneetOS key"
 mapfile -t signed < <(find "$OUT/github" "$REL" "$OUT/updates" -maxdepth 1 -type f \
-    \( -name '*.pkg.tar.zst' -o -name 'owneet.db' -o -name 'owneet.files' -o -name '*.iso' -o -name 'releases.json' \))
+    \( -name '*.pkg.tar.zst' -o -name 'owneet.db' -o -name 'owneet.files' -o -name '*.iso' -o -name 'releases.json' \
+       -o -name '*.pdf' \))
 (( ${#signed[@]} >= 4 )) || die "the release in out/release is incomplete"
 for f in "${signed[@]}"; do
     gpgv --quiet --keyring "$KEYRING" "$f.sig" "$f" 2>/dev/null || die "not signed by OwneetOS: $f"

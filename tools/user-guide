@@ -8,9 +8,14 @@
 # (tools/frontend-preview), in English, made again from the steps docs/user-guide/screens.txt lists,
 # so that every version of the guide shows the console as it is (owner, 2026-11-30).
 #
-#   tools/build-in-vm tools/user-guide [--screens] [LANG...]   (default: every docs/user-guide/*.md)
+#   tools/build-in-vm 'tools/user-guide [--screens] [LANG...]'   (default: every docs/user-guide/*.md)
 #
 # --screens: make the screens first (out/user-guide/screens/; the interface package must be built).
+#
+# Every version of the guide: copy the PDFs into docs/user-guide/pdf/ and commit them
+# (cp out/user-guide/OwneetOS-User-Guide-*.pdf docs/user-guide/pdf/): every release attaches them, signed, to its
+# GitHub Release (tools/release/build), and tools/release/check stops a release whose PDFs are missing or older
+# than their texts (owner, 2026-12-01). The website's guide page has its own copy (public/user-guide/).
 #
 # Writes out/user-guide/OwneetOS-User-Guide-LANG.pdf (and the .html it is made from). Needs WeasyPrint
 # (installed in the builder VM).

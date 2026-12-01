@@ -10,7 +10,9 @@
 #  - owneet-updates carries it (pkgver: the version of OwneetOS, /usr/share/owneet/version);
 #  - release-notes/VERSION/LANG.txt exists, not empty, for every language of the console;
 #  - every OwneetOS package changed since the previous release has a new version, or installed
-#    consoles would never receive the change.
+#    consoles would never receive the change;
+#  - the complete user guide in PDF (docs/user-guide/pdf/), attached to the GitHub Release, is there
+#    for every language, says it is for this MAJOR.MINOR, and is not older than its texts.
 
 set -euo pipefail
 
@@ -35,6 +37,19 @@ for lang in "${LANGUAGES[@]}"; do
     if [[ ! -s "$notes" ]] || ! grep -q '[^[:space:]]' "$notes"; then fail "$notes is missing or empty"; fi
 done
 
+# The complete user guide in PDF, one per language ([[step-7.3-user-guide]]): made in the builder VM
+# with tools/user-guide, copied into docs/user-guide/pdf/ and committed. Its texts' commits tell when it must be made again (a
+# change of the console's screens alone is not seen here: make the guide again with --screens then).
+minor="${VERSION%.*}"
+for lang in "${LANGUAGES[@]}"; do
+    text="docs/user-guide/$lang.md" pdf="docs/user-guide/pdf/OwneetOS-User-Guide-$lang.pdf"
+    make="tools/build-in-vm 'tools/user-guide --screens', copy it from out/user-guide/ and commit it"
+    if [[ ! -f "$pdf" ]]; then fail "$pdf is missing ($make)"; continue; fi
+    grep -qE "^version: .*OwneetOS ${minor//./\\.}\$" "$text" || fail "$text is not for OwneetOS $minor (its version: line)"
+    made="$(git log -1 --format=%ct -- "$pdf")"
+    texts="$(git log -1 --format=%ct -- "$text" docs/user-guide/guide.css docs/user-guide/screens.txt)"
+    [[ -n "$made" && "$made" -ge "${texts:-0}" ]] || fail "$pdf is older than its texts or not committed ($make)"
+done
 previous="$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' HEAD^ 2>/dev/null || true)"
 if [[ -z "$previous" ]]; then
     echo "==> first release: no previous release to compare with"

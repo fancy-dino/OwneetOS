@@ -14,7 +14,8 @@
 # A test build is never a release: its signatures are the test key's, which no console trusts.
 #
 # out/release/
-#   github/              the GitHub Release vVERSION: packages, owneet.db, owneet.files, signatures
+#   github/              the GitHub Release vVERSION: packages, owneet.db, owneet.files, the complete user guide
+#                        in PDF (one per language, from docs/user-guide/pdf/), signatures
 #   sourceforge/vVERSION/  the ISO (.sha256, .sig), its package and licence lists, SOURCES.txt,
 #                        sources/ (OwneetOS's packages) and the repository's own source archive
 #   arch-sources.txt     Arch's source archives the release needs (copied by tools/release/publish)
@@ -88,6 +89,10 @@ for f in owneet.db owneet.files; do
     cp "$REPO/$f.tar.gz" "$OUT/github/$f"
     cp "$REPO/$f.tar.gz.sig" "$OUT/github/$f.sig"
 done
+
+echo "==> the complete user guide in PDF"
+cp docs/user-guide/pdf/OwneetOS-User-Guide-*.pdf "$OUT/github/"
+"$SIGN" "$OUT"/github/OwneetOS-User-Guide-*.pdf
 
 echo "==> gathering the source archive"
 tools/release/sources "$VERSION" "${iso%.iso}.packages.tsv" "$SF"
