@@ -154,6 +154,23 @@ print("the interface: %d clients and streams" % mine)' 2>&1 | head -40
     echo "--- disk reads and writes (sectors read, ms reading, sectors written, ms writing)"
     awk '$3 ~ /^(sd[a-z]+|nvme[0-9]+n[0-9]+)$/ { print $3, $6, $7, $10, $11 }' /proc/diskstats
     echo "--- memory waiting to be written (kB)"; grep -E '^(Dirty|Writeback):' /proc/meminfo
+    # The RAM the system uses ([[hard-constraints]] C1: under 500 MB at idle with Steam and Brave
+    # closed; [[step-7.4b-hardware-tests-and-measurements]]): used = total - available
+    # Two readings: "used" as free shows it (total - available: it also counts the kernel's reserves and
+    # the cache it would not give back), and what the programs and the kernel really hold (the programs'
+    # own memory and shared memory; the kernel's memory that cannot be freed)
+    echo "--- RAM (MiB): total, used, programs, kernel, and whether Steam or Brave runs"
+    awk '{ m[$1] = $2 }
+         END { printf "total %d used %d programs %d kernel %d\n", m["MemTotal:"] / 1024,
+                   (m["MemTotal:"] - m["MemAvailable:"]) / 1024, (m["AnonPages:"] + m["Shmem:"]) / 1024,
+                   (m["SUnreclaim:"] + m["KernelStack:"] + m["PageTables:"] + m["VmallocUsed:"]) / 1024 }' /proc/meminfo
+    local app state
+    for app in steam brave; do
+        if pgrep -x "$app" >/dev/null; then state=running; else state=closed; fi
+        echo "$app $state"
+    done
+    echo "--- the biggest processes (RSS MiB)"
+    ps -eo rss=,comm= --sort=-rss | head -10 | awk '{ printf "%6d %s\n", $1 / 1024, $2 }'
     echo "--- /v1/moves"; owneetd_get /v1/moves
     # A game that does not show up (e.g. CAYNE, 4.3): what its processes are doing
     echo "--- the console user's busiest processes"
@@ -441,6 +458,19 @@ if (( ! small )); then
 fi
 # Once the console has started: the monitors seen by ddcutil, then a report every 10 s
 sleep 60
+# How long this start took ([[step-7.4b-hardware-tests-and-measurements]]: measured and recorded, no
+# target, owner 2026-12-01): systemd's own times, the seconds from the kernel's start to the start of
+# the console's interface, and the session (gamescope, or cage in the reduced mode)
+{ echo "--- start-up time"
+  systemd-analyze time 2>&1 | head -3
+  frontend="$(pgrep -o -x owneet-frontend)"
+  if [[ -n "$frontend" ]]; then
+      echo "kernel start to the interface's process: $(awk -v up="$(cut -d' ' -f1 /proc/uptime)" -v age="$(ps -o etimes= -p "$frontend")" 'BEGIN { printf "%.0f s", up - age }')"
+  fi
+  if pgrep -x gamescope-wl >/dev/null; then echo "session: gamescope"
+  elif pgrep -x cage >/dev/null; then echo "session: cage (the reduced mode)"
+  else echo "session: none"; fi
+  systemd-analyze blame 2>&1 | head -10; } >> "$base.report.txt"
 # The console's own disk: its room and what takes it (2026-11-10: about 23 GB went in a day; a game
 # installed on it). Once per start: measuring the folders takes a while.
 { echo "--- the console's disk: room, and the biggest folders"
