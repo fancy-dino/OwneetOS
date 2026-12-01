@@ -180,7 +180,16 @@ footer a:hover { color: var(--fg); text-decoration: underline; }
   .hdr-btn .code { display: none; }
   .snap { padding-top: calc(var(--head) + 20px); }
   .nav { gap: 12px; }
+  /* open item 50 (owner, 2026-12-01): on a phone the Menu button keeps only its icon, as the languages' button keeps
+     only its globe, and the buttons come closer, so that the header fits (it needed 411 px) */
+  .end { gap: 8px; }
+  .menu-btn { width: 36px; height: 36px; padding: 0; justify-content: center; }
+  .menu-btn .label { display: none; }
   .move { grid-template-columns: 70px 1fr; padding: 8px 10px; font-size: 14.5px; }
+}
+/* Below 360 px the logo shows only its symbol, the gamepad "O" (open item 50) */
+@media (max-width: 359px) {
+  .logo { width: 30px; overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   html, .track { scroll-behavior: auto; }
@@ -454,7 +463,8 @@ $("#menuBtn").onclick = () => setMenu(!$("#menu").classList.contains("open"));
 function setMenu(open) {
   $("#menu").classList.toggle("open", open);
   $("#menuBtn").setAttribute("aria-expanded", open);
-  $("#menuBtn").innerHTML = ic(open ? "x" : "menu") + tr().menu;
+  $("#menuBtn").innerHTML = ic(open ? "x" : "menu") + `<span class="label">${tr().menu}</span>`;
+  $("#menuBtn").setAttribute("aria-label", tr().menu);   // its only name when the label is hidden (on a phone)
 }
 $("#langBtn").onclick = (e) => {
   e.stopPropagation();
