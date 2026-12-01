@@ -1,0 +1,22 @@
+@owneetd
+# Pictures for the user guide ([[step-7.3-user-guide]]): every page of Settings, from the list of sections.
+wait 3
+pad lb
+wait 0.5
+shot 01-network
+pad down
+shot 02-controllers
+pad down
+shot 03-sound
+pad down
+shot 04-display
+pad down
+shot 05-appearance
+pad down
+shot 06-language
+pad down
+shot 07-storage
+pad down
+shot 08-system
+pad down
+shot 09-advanced

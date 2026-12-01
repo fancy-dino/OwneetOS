@@ -1,4 +1,20 @@
 # The interface previews whose screens the user guide shows (tools/user-guide --screens): one steps file per line
 tools/preview-steps/apps-disks-sort.txt
+tools/preview-steps/emulators.txt
+tools/preview-steps/emulators-move.txt
+tools/preview-steps/file-manager.txt
+tools/preview-steps/home.txt
+tools/preview-steps/library.txt
+tools/preview-steps/library-steam.txt
+tools/preview-steps/media.txt
+tools/preview-steps/media-player.txt
 tools/preview-steps/open-app-options.txt
+tools/preview-steps/pointer.txt
+tools/preview-steps/remove-disk.txt
 tools/preview-steps/steam-optional.txt
+tools/preview-steps/system-update.txt
+tools/preview-steps/system-update-versions.txt
+tools/preview-steps/user-guide-console.txt
+tools/preview-steps/user-guide-first-start.txt
+tools/preview-steps/user-guide-settings.txt
+tools/preview-steps/user-guide-stick.txt

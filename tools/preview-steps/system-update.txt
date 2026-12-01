@@ -6,7 +6,7 @@
 # download and the installation, "Restart now" / "Later"; the row ready; "Go back to the previous
 # version" with Cancel first.
 wait 3
-pad rb rb
+pad lb
 wait 1
 pad down down down down down down down right
 wait 1

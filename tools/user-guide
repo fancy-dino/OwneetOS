@@ -17,7 +17,7 @@
 #
 # The text files: a header between "---" lines (key: value: title, subtitle, contents, version, back,
 # backtext, licence), then "## Chapter", "### Section", paragraphs, "- " and "1. " lists,
-# "![Caption](picture.png)" (a screen of out/user-guide/screens/), "> " a note, **bold**, `code`, and
+# "| a | b |" tables (the first row is the heading), "![Caption](scenario/picture.png)" (a screen of out/user-guide/screens/, by its preview steps' name), "> " a note, **bold**, `code`, and
 # {A} a controller button ({A} {B} {X} {Y} {LB} {RB} {LT} {RT} {Menu} {View} {Home}).
 
 import html
@@ -84,10 +84,16 @@ def body_html(lines):
     """The chapters and sections, and the contents' entries."""
     out, toc = [], []
     chapter = section = 0
-    para, items, kind = [], [], None
+    para, items, kind, rows = [], [], None, []
 
     def flush():
-        nonlocal para, items, kind
+        nonlocal para, items, kind, rows
+        if rows:
+            head, body = rows[0], [r for r in rows[1:] if not all(set(c) <= set("-: ") for c in r)]
+            out.append("<table><thead><tr>" + "".join(f"<th>{inline(c)}</th>" for c in head) + "</tr></thead><tbody>"
+                       + "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in body)
+                       + "</tbody></table>")
+            rows = []
         if para:
             out.append(f"<p>{inline(' '.join(para))}</p>")
             para = []
@@ -96,8 +102,11 @@ def body_html(lines):
             out.append(f"<{tag}>" + "".join(f"<li>{inline(i)}</li>" for i in items) + f"</{tag}>")
             items, kind = [], None
 
+    prev = ""
     for raw in lines:
         line = raw.rstrip()
+        if not line.startswith("> "):
+            prev = line
         if not line:
             flush()
             continue
@@ -121,6 +130,13 @@ def body_html(lines):
             toc.append((2, ident, f"{chapter}.{section}", title))
             out.append(f'<h2 id="{ident}"><span class="number">{chapter}.{section}</span> {inline(title)}</h2>')
             continue
+        if line.startswith("|"):
+            if para or items:
+                flush()
+            rows.append([c.strip() for c in line.strip().strip("|").split("|")])
+            continue
+        if rows:
+            flush()
         m = re.match(r"!\[(.*)\]\((.+)\)$", line)
         if m:
             flush()
@@ -130,8 +146,13 @@ def body_html(lines):
             out.append(f'<figure><img src="{picture.as_uri()}" alt=""><figcaption>{inline(m.group(1))}</figcaption></figure>')
             continue
         if line.startswith("> "):
-            flush()
-            out.append(f'<aside class="note">{inline(line[2:])}</aside>')
+            # one note for its lines in a row
+            if out and out[-1].startswith('<aside class="note">') and prev.startswith("> "):
+                out[-1] = out[-1][:-len("</aside>")] + " " + inline(line[2:]) + "</aside>"
+            else:
+                flush()
+                out.append(f'<aside class="note">{inline(line[2:])}</aside>')
+            prev = line
             continue
         m = re.match(r"(- |\d+\. )(.*)$", line)
         if m:
@@ -208,8 +229,12 @@ def make_screens():
         if not steps:
             continue
         subprocess.run([str(ROOT / "tools" / "frontend-preview"), steps], cwd=ROOT, check=True)
+        # each scenario's screens in a folder of its own (several have a "01-home.png")
+        folder = SCREENS / Path(steps).stem
+        shutil.rmtree(folder, ignore_errors=True)
+        folder.mkdir(parents=True)
         for png in PREVIEW.glob("*.png"):
-            shutil.copy2(png, SCREENS / png.name)
+            shutil.copy2(png, folder / png.name)
 
 
 def main():

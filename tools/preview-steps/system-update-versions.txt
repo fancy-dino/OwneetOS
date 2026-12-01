@@ -6,7 +6,7 @@
 # list (this version off, the spare copy's tagged), scrolled; an older version asks first, Cancel
 # selected, its size a moment later; "Download and go back" follows the update's window to "ready".
 wait 3
-pad rb rb
+pad lb
 wait 1
 pad down down down down down down down right
 wait 1

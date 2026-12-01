@@ -131,3 +131,7 @@ figcaption { font-size: 8.5pt; color: var(--ink-muted); margin-top: 1.8mm; }
   box-sizing: border-box;
 }
 .btn.round { border-radius: 50%; padding: 0; width: 1.45em; }
+
+table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; font-size: 9.5pt; break-inside: avoid; }
+th { text-align: left; font-family: "Lexend"; font-weight: 500; color: var(--ink); border-bottom: 1pt solid var(--accent); padding: 1.5mm 2mm; }
+td { border-bottom: 0.5pt solid var(--line); padding: 1.5mm 2mm; vertical-align: top; }
