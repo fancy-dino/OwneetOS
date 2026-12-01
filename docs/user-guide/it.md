@@ -249,13 +249,11 @@ di una chiavetta USB, oppure sul disco della console; la cartella può anche ave
 - **I giochi con un installer**: la console li installa da sola, in sottofondo, dopo averti mostrato la licenza del gioco.
 - Un `cover.jpg` o `cover.png` nella cartella di un gioco diventa la sua copertina.
 
-
 ### I giochi Windows
 
 I giochi Windows funzionano senza Windows. La prima volta che c'è un gioco Windows nella Libreria, la console scarica una
 volta sola quello che serve per farli girare (circa 650 MB), quando è online; Impostazioni → Sistema mostra
 l'avanzamento. Fino ad allora, un gioco Windows dice che gli serve quel download.
-
 
 ### I tuoi emulatori
 

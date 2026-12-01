@@ -244,13 +244,11 @@ USB stick, or on the console's own disk; the folder may also have its name in th
   licence.
 - A `cover.jpg` or `cover.png` in a game's folder becomes its cover.
 
-
 ### Windows games
 
 Windows games run without Windows. The first time a Windows game is in the Library, the console downloads once what it
 needs to run them (about 650 MB), when it is online; Settings → System shows the progress. Until then, a Windows game
 says it needs that download.
-
 
 ### Your own emulators
 
