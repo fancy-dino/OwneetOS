@@ -287,6 +287,13 @@ html.paged { scroll-snap-type: none; }
 .toc li { margin: 3px 0; break-inside: avoid; }
 .toc a { color: var(--fg); text-decoration: none; }
 .toc a:hover { color: var(--accent); }
+/* the complete guide in PDF (owner, 2026-12-01): under the list of parts, in the page's language */
+.gpdf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 20px; padding: 18px 22px; margin: -20px 0 36px; }
+.gpdf h3 { font-size: 17px; font-weight: 500; color: var(--fg); margin: 0 0 4px; }
+.gpdf p { margin: 0; color: var(--muted); font-size: 15px; }
+.gpdf .btn .ic { width: 18px; height: 18px; display: inline-flex; }
+.gpdf .btn .ic svg { width: 100%; height: 100%; }
 .gsec { margin: 0 0 48px; scroll-margin-top: calc(var(--head) + 20px); }
 .gsec h2 { display: flex; align-items: center; gap: 14px; font-family: var(--display); font-variation-settings: "wdth" 85; font-weight: 750; font-size: 28px; margin: 0 0 14px; }
 .gsec h2 .num { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-family: var(--text); font-size: 17px; font-weight: 500; }
@@ -723,6 +730,7 @@ const ICONS = {
   moon: `<svg viewBox="0 0 24 24" ${L}><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,   // moon
   languages: `<svg viewBox="0 0 24 24" ${L}><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>`,   // languages
   bug: `<svg viewBox="0 0 24 24" ${L}><path d="M12 20v-9"/><path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z"/><path d="M14.12 3.88 16 2"/><path d="M21 21a4 4 0 0 0-3.81-4"/><path d="M21 5a4 4 0 0 1-3.55 3.97"/><path d="M22 13h-4"/><path d="M3 21a4 4 0 0 1 3.81-4"/><path d="M3 5a4 4 0 0 0 3.55 3.97"/><path d="M6 13H2"/><path d="m8 2 1.88 1.88"/><path d="M9 7.13V6a3 3 0 1 1 6 0v1.13"/></svg>`,   // bug
+  download: `<svg viewBox="0 0 24 24" ${L}><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>`,   // download
   arrowLeft: `<svg viewBox="0 0 24 24" ${L}><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>`,   // arrow-left
   pad: `<svg viewBox="0 0 24 24" ${L}><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>`,   // gamepad-2
   padsmall: `<svg viewBox="0 0 24 24" ${L}><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>`,   // gamepad-2
@@ -1039,6 +1047,7 @@ const GUIDE = {
   en: {
     title: 'Install OwneetOS', lede: '',
     contents: 'In this guide', figure: 'On the console',
+    pdf: ['The complete guide in PDF', 'The whole system, chapter by chapter, with its screens: good to print.', 'Download the PDF', '4 MB'],
     keysHead: ['Motherboard maker', 'Boot menu', 'Firmware settings'],
     sections: [
       ['pc', 'Requirements', `@REQ@
@@ -1104,6 +1113,7 @@ const GUIDE = {
   it: {
     title: 'Installa OwneetOS', lede: '',
     contents: 'In questa guida', figure: 'Sulla console',
+    pdf: ['La guida completa in PDF', 'Tutto il sistema, capitolo per capitolo, con le sue schermate: da stampare.', 'Scarica il PDF', '4 MB'],
     keysHead: ['Marca della scheda madre', 'Menu di avvio', 'Impostazioni del firmware'],
     sections: [
       ['pc', 'Requisiti', `@REQ@
@@ -1180,7 +1190,11 @@ function guideHtml(lang) {
   const body = h => h.replace('@REQ@', req).replace('@KEYS@', keys).replace(/@PICS:([^@]+)@/g, (_, l) => pics(l));
   const toc = `<nav class="toc" aria-label="${G.contents}"><b>${G.contents}</b><ol>${G.sections.map(([id, h]) =>
     `<li><a href="#/guide" data-go="${id}">${h}</a></li>`).join('')}</ol></nav>`;
-  return toc + G.sections.map(([id, h, b], i) =>
+  // the complete guide in PDF, in the page's language (owner, 2026-12-01)
+  const [pH, pT, pB, pS] = G.pdf;
+  const pdf = `<div class="gpdf"><div><h3>${pH}</h3><p>${pT}</p></div>` +
+    `<a class="btn primary small" href="OwneetOS-User-Guide-${lang}.pdf" download data-pdf="${lang}"><span class="ic">${ICONS.download}</span>${pB} (${pS})</a></div>`;
+  return toc + pdf + G.sections.map(([id, h, b], i) =>
     `<section class="gsec" id="g-${id}"><h2><span class="num">${id === 'help' ? '?' : i + 1}</span>${h}</h2>${body(b)}</section>`).join('');
 }
 
@@ -1228,6 +1242,14 @@ function route() {
   if (section && section.closest('main')) section.scrollIntoView({ behavior: 'instant' });
 }
 addEventListener('hashchange', route);
+// the complete guide in PDF: a file of the real site (owneetos.org/OwneetOS-User-Guide-LANG.pdf), not of the demo
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-pdf]');
+  if (!a) return;
+  e.preventDefault();
+  toast(state.lang === 'it' ? `(demo) Il sito vero scarica OwneetOS-User-Guide-${a.dataset.pdf}.pdf, la guida completa in italiano.`
+                            : `(demo) The real site downloads OwneetOS-User-Guide-${a.dataset.pdf}.pdf, the complete guide in English.`);
+});
 // the guide's list of parts: scroll to the part (the address stays #/guide)
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-go]');
