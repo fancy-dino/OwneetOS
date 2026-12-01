@@ -499,7 +499,7 @@
   "disk.title": "Giochi su chiavetta USB o disco",
   "disk.tree.root": "Chiavetta USB o disco",
   "disk.tree.games": "Giochi/  (o Games/)",
-  "disk.tree.c.games": "nella radice del disco",
+  "disk.tree.c.games": "nella cartella principale del disco",
   "disk.tree.c.game": "una cartella per gioco, col suo nome",
   "disk.tree.c.any": "qualsiasi contenuto, anche sottocartelle",
   "disk.tree.c.cover": "facoltativa: la copertina",

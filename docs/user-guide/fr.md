@@ -244,7 +244,7 @@ Quand Steam est à l’écran, un appui court sur {Home} appartient à Steam (so
 
 ### Les jeux sur un disque
 
-Les jeux sans boutique (les jeux sans DRM, comme ceux de GOG) vont dans un dossier appelé `Jeux` en haut d’un disque ou
+Les jeux sans boutique (les jeux sans DRM, comme ceux de GOG) vont dans un dossier appelé `Jeux` à la racine d’un disque ou
 d’une clé USB, ou sur le disque de la console ; le dossier peut aussi s’appeler `Games` ou porter son nom dans une autre
 langue de la console (`Giochi`, `Spiele`, `Juegos`). Un dossier par jeu, au nom du jeu, avec n’importe quoi dedans.
 
@@ -262,7 +262,7 @@ Système montre la progression. D’ici là, un jeu Windows indique qu’il a be
 
 ### Vos propres émulateurs
 
-OwneetOS ne contient ni émulateur ni jeu, mais il rend les vôtres simples à utiliser. En haut d’un disque, à côté du
+OwneetOS ne contient ni émulateur ni jeu, mais il rend les vôtres simples à utiliser. À la racine d’un disque, à côté du
 dossier des jeux, créez un dossier appelé `Émulation`. Dedans, un dossier par console, nommé comme vous voulez, avec deux
 dossiers à l’intérieur : `Émulateurs` avec l’émulateur, et `Jeux` avec les jeux de cette console. Chaque jeu apparaît
 alors dans la Bibliothèque, et démarre avec son émulateur.
@@ -276,7 +276,7 @@ droit de jouer.
 ### Le dossier Autres
 
 Un dossier appelé `Autres` (ou portant son nom dans une autre langue de la console : `Other`, `Altro`, `Sonstiges`,
-`Otro`) en haut d’un disque contient tous les fichiers que vous voulez. OwneetOS ne gère pas ses fichiers lui-même. Le
+`Otro`) à la racine d’un disque contient tous les fichiers que vous voulez. OwneetOS ne gère pas ses fichiers lui-même. Le
 programme d’émulation lit ses fichiers système dans le dossier Autres du disque de la console.
 
 ### La manette comme souris
@@ -350,7 +350,7 @@ options, quitter), et le maintenir une seconde ramène à la console.
 ## Vidéos et Musique
 
 **Vidéos** et **Musique** lisent les fichiers de vos disques et clés USB : mettez-les dans un dossier appelé `Vidéos` ou
-`Musique` en haut d’un disque (ou `Films`, `Videos`, `Chansons`, `Movies`, `Music` et leurs noms dans les autres
+`Musique` à la racine d’un disque (ou `Films`, `Videos`, `Chansons`, `Movies`, `Music` et leurs noms dans les autres
 langues). Tout ce qu’il contient compte, sous-dossiers compris.
 
 ### Vidéos

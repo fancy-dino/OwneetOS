@@ -1,8 +1,8 @@
 @owneetd
-@manyapps
 # Disks and sort in the Apps section (approved demo 5.7c, open item 42): the Library's disks at the right of the title, up
 # from the first row selects them, A their window; Y the sort's window (Default order, Name, Most used), the sort shown at
 # the right of the filters
+# The real catalogue's apps only, no invented ones: its screens are in the user guide (owner, 2026-12-01, open item 49)
 wait 2
 pad rb rb
 wait 0.5

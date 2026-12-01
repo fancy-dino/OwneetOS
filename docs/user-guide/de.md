@@ -246,8 +246,8 @@ lang gedrückt, um zur Konsole zurückzukehren.
 
 ### Spiele auf einem Laufwerk
 
-Spiele ohne Shop (DRM-freie Spiele, wie die von GOG) kommen in einen Ordner namens `Spiele` oben auf einem Laufwerk oder
-USB-Stick oder auf das eigene Laufwerk der Konsole; der Ordner kann auch `Games` oder seinen Namen in einer anderen
+Spiele ohne Shop (DRM-freie Spiele, wie die von GOG) kommen in einen Ordner namens `Spiele` im Hauptordner eines Laufwerks oder
+USB-Sticks oder auf das eigene Laufwerk der Konsole; der Ordner kann auch `Games` oder seinen Namen in einer anderen
 Sprache der Konsole tragen (`Giochi`, `Jeux`, `Juegos`). Ein Ordner pro Spiel, benannt nach dem Spiel, mit beliebigem
 Inhalt.
 
@@ -265,8 +265,8 @@ dahin sagt ein Windows-Spiel, dass es diesen Download braucht.
 
 ### Deine eigenen Emulatoren
 
-OwneetOS enthält keine Emulatoren und keine Spiele, macht es aber einfach, deine eigenen zu nutzen. Lege oben auf einem
-Laufwerk, neben dem Spieleordner, einen Ordner namens `Emulation` an. Darin kommt ein Ordner pro Konsole, benannt, wie du
+OwneetOS enthält keine Emulatoren und keine Spiele, macht es aber einfach, deine eigenen zu nutzen. Lege im Hauptordner eines
+Laufwerks, neben dem Spieleordner, einen Ordner namens `Emulation` an. Darin kommt ein Ordner pro Konsole, benannt, wie du
 willst, mit zwei Ordnern darin: `Emulatoren` mit dem Emulator und `Spiele` mit den Spielen dieser Konsole. Jedes Spiel
 erscheint dann in der Bibliothek und startet mit seinem Emulator.
 
@@ -278,7 +278,7 @@ Konsole wählen. Verwende nur Programme, denen du vertraust, und Spiele, die du 
 ### Der Ordner Sonstiges
 
 Ein Ordner namens `Sonstiges` (oder mit seinem Namen in einer anderen Sprache der Konsole: `Other`, `Altro`, `Autres`,
-`Otro`) oben auf einem Laufwerk enthält beliebige Dateien. OwneetOS verwaltet seine Dateien nicht selbst. Das
+`Otro`) im Hauptordner eines Laufwerks enthält beliebige Dateien. OwneetOS verwaltet seine Dateien nicht selbst. Das
 Emulationsprogramm liest seine Systemdateien aus dem Ordner Sonstiges auf dem eigenen Laufwerk der Konsole.
 
 ### Der Controller als Maus
@@ -352,7 +352,7 @@ ihre Kachel; sie findet deine Spiele auf den Laufwerken. In einem Spiel öffnet 
 ## Videos und Musik
 
 **Videos** und **Musik** spielen die Dateien auf deinen Laufwerken und USB-Sticks ab: Lege sie in einen Ordner namens
-`Videos` oder `Musik` oben auf einem Laufwerk (oder `Filme`, `Video`, `Lieder`, `Movies`, `Music` und ihre Namen in den
+`Videos` oder `Musik` im Hauptordner eines Laufwerks (oder `Filme`, `Video`, `Lieder`, `Movies`, `Music` und ihre Namen in den
 anderen Sprachen). Alles darin zählt, auch Unterordner.
 
 ### Videos

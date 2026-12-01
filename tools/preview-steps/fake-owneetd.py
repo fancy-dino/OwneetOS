@@ -141,7 +141,10 @@ state = {
         for i in ("netflix", "youtube", "spotify")] + [
         # 5.0.1: Steam, an optional app (its own tile); @nosteam: a new console without it
         {"id": "steam", "kind": "store", "nameKey": "app.store", "icon": "$", "url": "",
-         "installed": not os.environ.get("FAKE_NOSTEAM"), "sizeMiB": 2600}]},
+         "installed": not os.environ.get("FAKE_NOSTEAM"), "sizeMiB": 2600},
+        # 5.0.1: the emulation program, with its own engine (packages/owneet-base/apps.json), not the web apps' browser
+        {"id": "emulation", "kind": "program", "nameKey": "app.emulation", "icon": "E", "url": "",
+         "installed": False, "sizeMiB": 350}]},
     "audio": {"available": True, "output": "hdmi", "volume": 60, "muted": False,
               "outputs": [{"id": "hdmi", "name": "TV (HDMI)"}, {"id": "speakers", "name": "Speakers"}]},
 }
@@ -151,7 +154,7 @@ if os.environ.get("FAKE_MANYAPPS"):
     state["catalog"]["apps"] += [{"id": i, "nameKey": n, "icon": n[0], "url": "", "installed": False, "sizeMiB": 1}
                                  for i, n in (("filmclub", "Film Club"), ("podcasts", "Podcasts"), ("radio", "Radio"))]
     for a in state["catalog"]["apps"]:
-        if a.get("kind") != "store":
+        if a.get("kind") not in ("store", "program"):
             a["installed"] = a["id"] in ("netflix", "spotify", "filmclub", "podcasts")
 if os.environ.get("FAKE_NOSTEAM"):
     state["steam"]["installed"] = False
@@ -751,7 +754,9 @@ class Handler(BaseHTTPRequestHandler):
             if any(a.get("busy") for a in catalog["apps"]):
                 return self.error(409, "apps.busy")
             store = app.get("kind") == "store"
-            installed = [a for a in catalog["apps"] if a["installed"] and a.get("kind") != "store"]
+            own = store or app.get("kind") == "program"     # an app with its own package, not the browser
+            web = [a for a in catalog["apps"] if a.get("kind") not in ("store", "program")]
+            installed = [a for a in web if a["installed"]]
 
             def finish():
                 with lock:
@@ -759,14 +764,13 @@ class Handler(BaseHTTPRequestHandler):
                     app["installed"] = action == "install"
                     if store:       # 5.0.1: Steam's own package
                         state["steam"]["installed"] = action == "install"
-                    engine = any(a["installed"] for a in catalog["apps"] if a.get("kind") != "store")
-                    for a in catalog["apps"]:
-                        if a.get("kind") != "store":
-                            a["sizeMiB"] = 0 if engine else 500
+                    engine = any(a["installed"] for a in web)
+                    for a in web:
+                        a["sizeMiB"] = 0 if engine else 500
                     data = json.loads(json.dumps(catalog))
                 data["result"] = {"id": app_id, "action": action, "ok": True}
                 publish("apps.catalog.changed", data)
-            slow = store or (action == "install" and not installed) or (action == "remove" and installed == [app])
+            slow = own or (action == "install" and not installed) or (action == "remove" and installed == [app])
             if not slow:
                 finish()
                 return self.reply(202)

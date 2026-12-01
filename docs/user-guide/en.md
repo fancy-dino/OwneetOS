@@ -234,7 +234,7 @@ console.
 
 ### Games on a disk
 
-Games without a store (DRM-free games, such as the ones from GOG) go in a folder called `Games` at the top of a disk or
+Games without a store (DRM-free games, such as the ones from GOG) go in a folder called `Games` in the main folder of a disk or
 USB stick, or on the console's own disk; the folder may also have its name in the console's language (`Giochi`,
 `Spiele`, `Jeux`, `Juegos`). One folder per game, named after the game, with anything inside.
 
@@ -254,7 +254,7 @@ says it needs that download.
 
 ### Your own emulators
 
-OwneetOS comes with no emulator and no games, but it makes yours simple to use. At the top of a disk, beside the games
+OwneetOS comes with no emulator and no games, but it makes yours simple to use. In the main folder of a disk, beside the games
 folder, make a folder called `Emulation` (or its name in the console's language). In it, one folder per console, named
 as you like, with two folders inside: `Emulators` with the emulator, and `Games` with that console's games. Each game
 then appears in the Library, and starts with its emulator.
@@ -266,7 +266,7 @@ console. Use only programs you trust, and games you have the right to play.
 
 ### The folder Other
 
-A folder called `Other` (or its name in the console's language: `Altro`, `Sonstiges`, `Autres`, `Otro`) at the top of a
+A folder called `Other` (or its name in the console's language: `Altro`, `Sonstiges`, `Autres`, `Otro`) in the main folder of a
 disk holds any files you want. OwneetOS does not handle its files by itself. The emulation program reads its system files
 from the folder Other of the console's own disk.
 
@@ -336,8 +336,8 @@ a second comes back to the console.
 
 ## Videos and Music
 
-**Videos** and **Music** play the files on your disks and USB sticks: put them in a folder called `Videos` or `Music` at
-the top of a disk (or `Video`, `Movies`, `Film`, `Musica`, `Songs` and their names in the other languages). Everything
+**Videos** and **Music** play the files on your disks and USB sticks: put them in a folder called `Videos` or `Music` in
+the main folder of a disk (or `Video`, `Movies`, `Film`, `Musica`, `Songs` and their names in the other languages). Everything
 inside counts, sub-folders included.
 
 ### Videos

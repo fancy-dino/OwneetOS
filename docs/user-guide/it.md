@@ -173,7 +173,7 @@ La Home è dove la console si apre e dove {Home} ti riporta.
 ### Il gioco in alto
 
 La scheda grande in alto mostra l'ultimo gioco che hai giocato, pronto a partire: **Gioca** lo avvia, **Dettagli** mostra
-quanto ci hai giocato, dov'è e altro. Quando un gioco o un'app sono aperti, la scheda mostra loro: **Riprendi** ti riporta
+quanto ci hai giocato, dov'è e altro. Quando un gioco o un'app sono aperti, la scheda li mostra: **Riprendi** ti riporta
 lì, **Chiudi** li chiude.
 
 ### Giocati di recente e tutti i tuoi giochi
@@ -240,8 +240,8 @@ tornare alla console.
 
 ### I giochi su un disco
 
-I giochi senza negozio (quelli senza DRM, come quelli di GOG) vanno in una cartella chiamata `Games` in cima a un disco o
-a una chiavetta USB, oppure sul disco della console; la cartella può anche avere il nome nella lingua della console
+I giochi senza negozio (quelli senza DRM, come quelli di GOG) vanno in una cartella chiamata `Games` nella cartella principale di un disco o
+di una chiavetta USB, oppure sul disco della console; la cartella può anche avere il nome nella lingua della console
 (`Giochi`, `Spiele`, `Jeux`, `Juegos`). Una cartella per gioco, con il nome del gioco, con dentro qualsiasi cosa.
 
 - **I giochi pronti da giocare** partono così come sono, per Linux o per Windows. Quando la console non capisce quale file
@@ -259,7 +259,7 @@ l'avanzamento. Fino ad allora, un gioco Windows dice che gli serve quel download
 
 ### I tuoi emulatori
 
-OwneetOS non contiene emulatori né giochi, ma rende semplice usare i tuoi. In cima a un disco, accanto alla cartella dei
+OwneetOS non contiene emulatori né giochi, ma rende semplice usare i tuoi. Nella cartella principale di un disco, accanto alla cartella dei
 giochi, crea una cartella chiamata `Emulazione` (o con il suo nome in un'altra lingua della console). Dentro, una
 cartella per console, con il nome che vuoi, e in ognuna due cartelle: `Emulatori` con l'emulatore e `Giochi` con i giochi
 di quella console. Ogni gioco compare allora nella Libreria e parte con il suo emulatore.
@@ -272,7 +272,7 @@ quella console. Usa solo programmi di cui ti fidi e giochi che hai il diritto di
 ### La cartella Altro
 
 Una cartella chiamata `Altro` (o con il suo nome in un'altra lingua della console: `Other`, `Sonstiges`, `Autres`,
-`Otro`) in cima a un disco contiene qualsiasi file tu voglia. OwneetOS non gestisce autonomamente i suoi file. Il
+`Otro`) nella cartella principale di un disco contiene qualsiasi file tu voglia. OwneetOS non gestisce autonomamente i suoi file. Il
 programma di emulazione legge i suoi file di sistema dalla cartella Altro del disco della console.
 
 ### Il controller come mouse
@@ -342,7 +342,7 @@ tenerlo premuto per un secondo ti riporta alla console.
 ## Video e Musica
 
 **Video** e **Musica** riproducono i file sui tuoi dischi e chiavette USB: mettili in una cartella chiamata `Video` o
-`Musica` in cima a un disco (oppure `Videos`, `Movies`, `Film`, `Music`, `Songs`, `Canzoni`, `Brani` e i loro nomi nelle
+`Musica` nella cartella principale di un disco (oppure `Videos`, `Movies`, `Film`, `Music`, `Songs`, `Canzoni`, `Brani` e i loro nomi nelle
 altre lingue). Vale tutto quello che c'è dentro, sottocartelle comprese.
 
 ### Video
