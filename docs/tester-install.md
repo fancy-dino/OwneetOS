@@ -2,8 +2,9 @@
 
 For **testers only** ([[step-4.2a-tester-installer]]). The user installer, used with the controller
 and with the console's look, is [[step-6.4-installer-ui]]. This one is a text screen used with a
-keyboard, and it leaves the user ISO with the other test boot entries
-([[step-7.4-hardware-testing-and-v0.1.0]]).
+keyboard, and only the **test ISO** has it, with the other test boot entries and the test log
+(`owneetos-test-VERSION-x86_64.iso`, made with `tools/build-in-vm 'tools/build-iso --test'`; the user
+ISO has none of them, [[step-7.4a-user-iso-and-test-iso]]).
 
 ## Before you start
 
@@ -56,6 +57,11 @@ in the builder VM, then `vm/test.sh boot --disk --stick out/owneetlog.img` (`vm/
 Only OwneetOS's own packages come from the stick (unsigned, accepted only by systems installed
 with this installer); Arch Linux packages come from the pinned snapshot online, when the new
 packages need any. The result of the last check is in `/run/owneet/update.json`.
+
+**Test PCs installed before owneet-base 0.0.97** (when the testers' part moved into the package
+`owneet-tester`): the first update from the stick installs the new owneet-base, without the test
+log; restart with the stick still plugged in, and the next update installs `owneet-tester` (the
+test log comes back from the start after).
 
 ## Test switches
 

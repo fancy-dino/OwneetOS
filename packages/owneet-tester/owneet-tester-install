@@ -1,8 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Testers only (leaves the user ISO with the test boot entries,
-# [[step-7.4-hardware-testing-and-v0.1.0]]): installs OwneetOS from the live USB stick onto a whole
+# Testers only (the package owneet-tester, in the test ISO only, [[step-7.4a-user-iso-and-test-iso]]): installs OwneetOS from the live USB stick onto a whole
 # internal disk, when the system is started from the boot entry "Install OwneetOS (testers)" (kernel
 # argument owneet.tester_install). Text screen on tty1, used with a keyboard. The user installer,
 # with the console's look and the controller, is [[step-6.4-installer-ui]].

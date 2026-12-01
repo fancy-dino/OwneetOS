@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The testers' services: each one runs only in its own case (its boot entry, or an OWNEETLOG stick)
+enable owneet-diagnostics.service
+enable owneet-testlog.service
+enable owneet-tester-install.service

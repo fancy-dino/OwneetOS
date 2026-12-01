@@ -141,6 +141,17 @@ newer="$WORK/newer.txt"
 find_newer() {
     pacman --config "$stick_conf" -Sy >/dev/null 2>&1 || return 1
     pacman --config "$stick_conf" -Qu 2>/dev/null | grep -v '\[ignored\]' > "$newer"
+    # The testers' packages a test system does not have yet are installed too: owneet-tester, split
+    # from owneet-base 0.0.97 ([[step-7.4a-user-iso-and-test-iso]]), reaches the test PCs installed
+    # before it (the first update brings this script, the next start with the stick the package)
+    local name version
+    local testers=(owneet-tester)
+    for name in "${testers[@]}"; do
+        pacman -Q "$name" >/dev/null 2>&1 && continue
+        version="$(LC_ALL=C pacman --config "$stick_conf" -Si "owneet/$name" 2>/dev/null \
+                   | awk -F': ' '/^Version/ { print $2; exit }')"
+        [[ -n "$version" ]] && echo "$name none -> $version" >> "$newer"
+    done
     return 0
 }
 

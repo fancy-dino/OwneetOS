@@ -7,8 +7,19 @@
 # OWNEET_VERSION=X.Y.Z (release builds, tools/release/build) names the ISO after the release
 # instead of the date. Next to the ISO: its .sha256 and .packages.tsv (every package of the image:
 # name, version, base, licences; used for the release's licence list and source archive).
+#
+# Two ISOs ([[step-7.4a-user-iso-and-test-iso]], owner 2026-12-01):
+#   (default)  the user ISO, owneetos-VERSION-x86_64.iso: what the releases publish;
+#   --test     the test ISO, owneetos-test-VERSION-x86_64.iso: the user ISO plus iso/testers/ (the
+#              boot entries "diagnostics", "test games" and "Install OwneetOS (testers)", and the
+#              package owneet-tester: the report, the test log on an OWNEETLOG stick, the testers'
+#              installer). For the test PCs and the owner's hardware tests; never published.
 
 set -euo pipefail
+
+TEST=0
+if [[ "${1:-}" == --test ]]; then TEST=1; shift; fi
+(( $# == 0 )) || { echo "usage: tools/build-iso [--test]" >&2; exit 2; }
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK_DIR="/var/tmp/owneet-iso-work"
@@ -30,7 +41,10 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
 fi
 
 mkdir -p out
-rm -f out/owneetos-*.iso out/owneetos-*.iso.sha256 out/owneetos-*.packages.tsv
+# Each ISO replaces only its own earlier builds: the user ISO and the test ISO stay side by side
+name=owneetos
+(( TEST )) && name=owneetos-test
+rm -f out/"$name"-[0-9]*.iso out/"$name"-[0-9]*.iso.sha256 out/"$name"-[0-9]*.packages.tsv
 sudo rm -rf "$WORK_DIR"
 
 # OwneetOS packages come from the local [owneet] repository built by tools/build-packages.
@@ -45,6 +59,15 @@ fi
 profile="$(mktemp -d)"
 trap 'rm -rf "$profile"' EXIT
 cp -a "$ROOT/iso/." "$profile/"
+# The testers' part is not a part of the profile: only the test ISO adds it
+rm -rf "$profile/testers"
+if (( TEST )); then
+    [[ -z "${OWNEET_VERSION:-}" ]] || die "a release builds the user ISO only, never the test ISO"
+    cp -a "$ROOT/iso/testers/efiboot/." "$profile/efiboot/"
+    grep -vE '^\s*(#|$)' "$ROOT/iso/testers/packages.x86_64" >> "$profile/packages.x86_64"
+    sed -i 's/^iso_name=.*/iso_name="owneetos-test"/' "$profile/profiledef.sh"
+    echo "==> the TEST ISO: the user ISO with the testers' boot entries and owneet-tester"
+fi
 if [[ -n "${OWNEET_VERSION:-}" ]]; then
     [[ "$OWNEET_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "OWNEET_VERSION must be MAJOR.MINOR.PATCH"
     sed -i "s/^iso_version=.*/iso_version=\"$OWNEET_VERSION\"/" "$profile/profiledef.sh"
@@ -109,7 +132,7 @@ echo "==> bundled $(printf '%s ' "${bundle[@]}")($(du -sm "$bundle_dir" | cut -f
 echo "==> building the ISO (work dir: $WORK_DIR)"
 sudo mkarchiso -v -r -w "$WORK_DIR" -o "$ROOT/out" "$profile"
 
-iso="$(find out -maxdepth 1 -name 'owneetos-*.iso' | head -1)"
+iso="$(find out -maxdepth 1 -name "$name-[0-9]*.iso" | head -1)"
 [[ -n "$iso" ]] || die "mkarchiso finished but no ISO was found in out/"
 sudo chown "$(id -u):$(id -g)" "$iso"
 

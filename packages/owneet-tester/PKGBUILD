@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Maintainer: OwneetOS project <https://github.com/fancy-dino/OwneetOS>
+#
+# Testers only ([[step-7.4a-user-iso-and-test-iso]]): only the test ISO has it (the ISO build's
+# --test), and so the systems its testers' installer installs; never the user ISO, nor the releases'
+# repository (tools/release/build leaves it out). Split from owneet-base 0.0.97.
+
+pkgname=owneet-tester
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="OwneetOS for testers: the diagnostics report, the test log on an OWNEETLOG stick, the testers' installer"
+arch=('any')
+url="https://github.com/fancy-dino/OwneetOS"
+license=('GPL-3.0-or-later')
+depends=('owneet-base>=0.0.97')
+install=owneet-tester.install
+source=('owneet-diagnostics' 'owneet-diagnostics.service' 'owneet-testlog' 'owneet-testlog.service'
+        'owneet-tester-install' 'owneet-tester-install.service' 'getty-tty1-tester-install.conf'
+        '50-owneet-tester.preset')
+sha256sums=('e739678148442c4770b5c7cf793df180bc475cd33cf1bcb347affdb978f84fc3'
+            'dfcdb91edaa6fd46121f8f3a2ce95b0a8e461c5f04c6f9325a1babe45e53cdea'
+            '4295a8f1976ef0e4a3f24be8f820362bccc62bf791713558a8c5b9a360fa4060'
+            'a7bc78df6370c8119f63fe563366e033ed87ac7b93d0432cc4c53e2a065afc1a'
+            'afa7c6f3e8659b01634d016776f0b74a3e7f18f6891229c8c3ff801f64e4991b'
+            '9aa02524ad29c812ce67973e7f01c811b7e559a5ace44ad5e4418db58373b001'
+            '999400330a130b34052529fd8ed5b0dc96b4e205b2b37f885aa8c8ee349a6b0e'
+            '1559bd054d2007a43aa0fd296fb25a02edb5f37376ec12eb4d87dd9c284b43de')
+
+package() {
+  # The diagnostics report on tty9, from the boot entry "OwneetOS (diagnostics)"
+  install -Dm755 owneet-diagnostics "$pkgdir/usr/lib/owneet/owneet-diagnostics"
+  install -Dm644 owneet-diagnostics.service "$pkgdir/usr/lib/systemd/system/owneet-diagnostics.service"
+  # The test log on a USB stick labelled OWNEETLOG (in the live system, on its own stick without it)
+  install -Dm755 owneet-testlog "$pkgdir/usr/lib/owneet/owneet-testlog"
+  install -Dm644 owneet-testlog.service "$pkgdir/usr/lib/systemd/system/owneet-testlog.service"
+  # The testers' installer, from the boot entry "Install OwneetOS (testers)"
+  install -Dm755 owneet-tester-install "$pkgdir/usr/lib/owneet/owneet-tester-install"
+  install -Dm644 owneet-tester-install.service "$pkgdir/usr/lib/systemd/system/owneet-tester-install.service"
+  install -Dm644 getty-tty1-tester-install.conf \
+    "$pkgdir/usr/lib/systemd/system/getty@tty1.service.d/owneet-tester-install.conf"
+  install -Dm644 50-owneet-tester.preset "$pkgdir/usr/lib/systemd/system-preset/50-owneet-tester.preset"
+}

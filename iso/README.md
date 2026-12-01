@@ -7,6 +7,7 @@ profile (archiso 91), reduced to what a console needs.
 
 ```text
 tools/build-in-vm tools/build-iso      # builds out/owneetos-YYYY.MM.DD-x86_64.iso (+ .sha256)
+tools/build-in-vm 'tools/build-iso --test'   # the test ISO: out/owneetos-test-YYYY.MM.DD-x86_64.iso
 vm/test.sh boot --headless             # boots the newest ISO in out/
 vm/test.sh wait-serial 'login:'        # waits for the login prompt on the serial console
 vm/test.sh screenshot                  # what the screen shows (vm/run/test/screen.png)
@@ -58,8 +59,9 @@ must be tested again.
 | Silent boot: `quiet splash loglevel=3 rd.udev.log_level=3 systemd.show_status=false rd.systemd.show_status=false vt.global_cursor_default=0` | Only the OwneetOS splash is shown between firmware and console session; no text, no cursor. |
 | `plymouth.ignore-serial-consoles` | Without it Plymouth falls back to its text splash because of the serial console below. |
 | Boot menu hidden (`timeout 0`) | Tapping Space repeatedly right after choosing the USB stick shows the systemd-boot menu. The menu editor (`e`) always uses the **US keyboard layout** (firmware limitation). |
-| Boot entry **"OwneetOS (diagnostics)"** | Starts the cage session and writes a report (GPUs, NVIDIA choice, drivers, Vulkan, session, RAM, failed units, errors) on **tty9**: press Ctrl+Alt+F9, take a photo, Ctrl+Alt+F1 to go back. Leaves a root shell on tty9: acceptable on the live medium (physical access only); not for installed systems as is. |
-| Boot entry **"OwneetOS (test games)"** | The normal session with two test games (mpv test patterns, `owneet.debug.test_games=on`), to test launching, Guide and Resume on a live system, which keeps nothing between boots. For testers; leaves the user ISO before the release ([[step-7.4-hardware-testing-and-v0.1.0]]). |
+| **Two ISOs**: the user ISO (default) and the test ISO (`--test`) | The user ISO has only the "OwneetOS" boot entry. The test ISO adds `testers/` ([[step-7.4a-user-iso-and-test-iso]], owner 2026-12-01): the boot entries below ("diagnostics", "test games", "Install OwneetOS (testers)") and the package `owneet-tester` (the report, the test log on an OWNEETLOG stick or on the live stick itself, the testers' installer). Releases build the user ISO only; the test ISO is for the test PCs and the owner's hardware tests, never published. |
+| Boot entry **"OwneetOS (diagnostics)"** (test ISO) | Starts the cage session and writes a report (GPUs, NVIDIA choice, drivers, Vulkan, session, RAM, failed units, errors) on **tty9**: press Ctrl+Alt+F9, take a photo, Ctrl+Alt+F1 to go back. Leaves a root shell on tty9: acceptable on the live medium (physical access only); not for installed systems as is. |
+| Boot entry **"OwneetOS (test games)"** (test ISO) | The normal session with two test games (mpv test patterns, `owneet.debug.test_games=on`), to test launching, Guide and Resume on a live system, which keeps nothing between boots. For testers. |
 | Initramfs hooks `base udev microcode plymouth modconf archiso block filesystems` | CPU microcode early; the splash runs on the firmware framebuffer. No `kms` hook: it would load nouveau before `owneet-gpu-select` can choose the NVIDIA driver. |
 | `console=ttyS0,115200 console=tty0` | Kernel and login prompt also on the serial port, so the test VM can check the boot automatically. The screen stays the main console. |
 | root locked | No password login for root. The system runs as the console user `owneet` (autologin on tty1, from `owneet-session`). |
@@ -73,4 +75,5 @@ must be tested again.
 | `packages.x86_64` | packages installed in the live system |
 | `pacman.conf` | repositories used for the build (pinned snapshot) |
 | `efiboot/` | systemd-boot menu and boot entry |
+| `testers/` | the test ISO's additions: its boot entries (`efiboot/`) and packages (`packages.x86_64`) |
 | `airootfs/` | files copied into the live system |

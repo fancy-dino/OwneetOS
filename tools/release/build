@@ -46,6 +46,9 @@ echo "==> building the [owneet] packages"
 # Only the packages of this commit: nothing left over from other builds
 rm -rf "$REPO"
 tools/build-packages
+# The testers' package is for the test ISO only: never in a release, nor in its ISO
+# ([[step-7.4a-user-iso-and-test-iso]])
+rm -f "$REPO"/owneet-tester-[0-9]*.pkg.tar.zst
 
 # Packages first, then the database (repo-add puts each package's signature in it), then the
 # database itself, under the names pacman asks for

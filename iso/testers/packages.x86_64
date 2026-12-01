@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The test ISO only: added to ../packages.x86_64 (the user ISO has none of these)
+owneet-tester
