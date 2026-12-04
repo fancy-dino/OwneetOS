@@ -441,7 +441,30 @@ if (( ! small )); then
     esac
 fi
 
+# owneet.debug.remove_unpacked=CODE[,CODE…] in owneet-debug.txt: removes, once per start, the console's
+# unpacked copies of emulators whose folder ends in "-CODE" (owneet-emulator-run's folders), e.g. the
+# copy of a program the tester keeps on a disk but no longer starts (owner, 2026-12-04). Only in the
+# console's own folder; the report says what went, by its code and size only.
+remove_unpacked() {
+    local want code d root=/home/owneet/.local/share/owneet/emulators
+    want="$(tr -d '\r' < "$mnt/owneet-debug.txt" 2>/dev/null | sed -n 's/^owneet\.debug\.remove_unpacked=//p' | tail -n 1)"
+    [[ -n "$want" ]] || return 0
+    echo "--- owneet.debug.remove_unpacked"
+    for code in ${want//,/ }; do
+        if [[ ! "$code" =~ ^[0-9a-f]{6,40}$ ]]; then
+            echo "not a copy's code: $code"
+            continue
+        fi
+        for d in "$root"/*-"$code"; do
+            [[ -d "$d" && ! -L "$d" ]] || continue
+            echo "removed the copy -$code ($(du -sm "$d" 2>/dev/null | cut -f1) MiB)"
+            rm -rf --one-file-system -- "$d"
+        done
+    done
+}
+
 report > "$base.report.txt" 2>&1
+(( small )) || remove_unpacked >> "$base.report.txt" 2>&1
 # The end of the previous start's journal (kept on the disk): how the last power-off went, after the
 # logs on the stick had stopped (the way from the home screen to "Shutting down", 2026-11-09)
 { echo "--- the previous power-off (end of the previous start's journal)"

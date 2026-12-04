@@ -74,6 +74,11 @@ gamescope composing every frame while Steam's window is on screen (against parts
 left stale); `owneet.debug.steam_repaint=off` turns that off, to compare. Steam's pages are
 drawn with the GPU there too; `owneet.debug.steam_cef_gpu=off` draws them without it again.
 
+The test log reads one more: `owneet.debug.remove_unpacked=CODE` (several separated by commas) removes,
+at every start, the console's unpacked copy of an emulator whose folder in
+`~/.local/share/owneet/emulators` ends in `-CODE`: for a program kept on a disk but no longer started,
+whose copy would otherwise stay. The report on the stick says which code went and its size.
+
 The windows on screen (e.g. pictures that should not be there) are written to
 `owneet-…windows.txt` every 10 s by the test tool `owneet-xprobe`, installed with owneetd (a copy at
 the top of the stick is used first).
