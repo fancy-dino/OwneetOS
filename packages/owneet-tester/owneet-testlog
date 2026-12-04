@@ -10,21 +10,29 @@
 # boot partition (ARCHISO_EFI, about 7 MB free; the boot files are never touched, files are only
 # added): the system log up to 4 MB, the report and the windows up to 1 MB each, no Steam logs.
 # For testers with a single USB stick (2026-10-17).
+#
+# The OWNEETLOG stick may also be plugged in later, at any time (2026-12-04, 7.4b: on the NiPoGi the
+# OwneetOS stick was lost when another stick was plugged in before Linux ran, and the first minute
+# was too short to plug it in after): the log then moves onto it, the system log whole from the start.
 
 set -u
 
-dev=/dev/disk/by-label/OWNEETLOG
-for _ in $(seq 1 60); do [[ -e "$dev" ]] && break; sleep 1; done
-small=0
-if [[ ! -e "$dev" ]]; then
-    dev=/dev/disk/by-label/ARCHISO_EFI
-    [[ -d /run/archiso && -e "$dev" ]] || exit 0
-    small=1
-fi
-
+log=/dev/disk/by-label/OWNEETLOG
+for _ in $(seq 1 60); do [[ -e "$log" ]] && break; sleep 1; done
 mnt=/run/owneet-testlog
 mkdir -p "$mnt"
-mount -o sync,noatime,uid=0,gid=0,umask=022 "$dev" "$mnt" || exit 1
+small=0
+dev="$log"
+if [[ ! -e "$log" ]]; then
+    # the smaller log on the OwneetOS stick itself (live only), until the OWNEETLOG stick comes
+    if [[ -d /run/archiso && -e /dev/disk/by-label/ARCHISO_EFI ]] \
+            && mount -o sync,noatime,uid=0,gid=0,umask=022 /dev/disk/by-label/ARCHISO_EFI "$mnt"; then
+        small=1
+    else
+        until [[ -e "$log" ]]; do sleep 2; done
+    fi
+fi
+(( small )) || mount -o sync,noatime,uid=0,gid=0,umask=022 "$dev" "$mnt" || exit 1
 base="$mnt/owneet-$(date +%Y%m%d-%H%M%S)"
 
 owneetd_get() {
@@ -687,6 +695,16 @@ screenshot() {
 # On the OwneetOS stick itself: stop adding to a file once it reaches 1 MB
 room() { (( ! small )) || (( $(stat -c %s "$1" 2>/dev/null || echo 0) < 1000000 )); }
 while true; do
+    # On the OwneetOS stick itself, and the OWNEETLOG stick plugged in now: everything starts again on it
+    if (( small )) && [[ -e "$log" ]]; then
+        echo "===== $(date '+%F %T') the OWNEETLOG stick is in: the log moves onto it" >> "$base.report.txt"
+        # shellcheck disable=SC2046  # one word per background job, on purpose
+        kill "$journal" $(jobs -p) 2>/dev/null
+        wait 2>/dev/null
+        sync
+        umount "$mnt"
+        exec "$0"
+    fi
     room "$base.report.txt" && report >> "$base.report.txt" 2>&1
     # no Steam or game logs on the OwneetOS stick itself: too little room
     (( small )) || steam_logs

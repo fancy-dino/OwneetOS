@@ -91,6 +91,12 @@ free; the boot files are not touched): the system log up to 4 MB, the report and
 1 MB each, no Steam logs. Afterwards, on the developer's PC, that partition shows up as
 `ARCHISO_EFI` when the stick is plugged in, with the `owneet-…` files at its top.
 
+**The OWNEETLOG stick can be plugged in later**, at any time while the system runs: the logs then
+move onto it, the system log whole from the start. On a PC whose boot menu cannot tell the two
+sticks apart (the same model), start from the OwneetOS stick alone and plug the OWNEETLOG stick in
+once the start-up animation shows, never while OwneetOS's own boot menu is on screen: the PC may
+lose the OwneetOS stick ([[live-stick-lost-during-a-session]]).
+
 ## If something goes wrong
 
 - The installed system keeps the **diagnostics** boot entry (hold a key at start-up to see the
