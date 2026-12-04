@@ -13,8 +13,11 @@
 # or installs its system file: frontend/emulator-cards/README.md). Started by the interface through
 # owneetd, in its own service.
 #
-# - An AppImage is unpacked once into DATA (the system has no FUSE, and unpacking it at every start
-#   is slow): also when it has no exec bit, as on a disk where it was copied without.
+# - An AppImage is unpacked once (the system has no FUSE, and unpacking it at every start is slow): also
+#   when it has no exec bit, as on a disk where it was copied without. Into one copy for every place where
+#   the same file is (same name, size and date), in ~/.local/share/owneet/emulator-copies: the same
+#   emulator in two consoles' folders is unpacked once (open item 53, owner 2026-12-04). Its settings are
+#   the console user's anyway, not the copy's. DATA keeps which copy it uses (DATA/copy).
 # - An archive is opened once into DATA; what it holds is started. Opened again over the same files
 #   when the archive changes, so what the emulator wrote there stays.
 # - A program or a script is started where it is.
@@ -40,9 +43,9 @@ die() { echo "owneet-emulator-run: $*" >&2; exit 3; }
 [[ -e "$emulator" ]] || die "not there: $emulator"
 [[ -z "$game" || -e "$game" ]] || die "not there: $game"
 
-# Unpacks an AppImage ($1) into DATA/app; false when it cannot be (a very old kind)
+# Unpacks an AppImage ($1) into $2/app; false when it cannot be (a very old kind)
 unpack_appimage() {
-    local new="$data/app.new"
+    local new="$2/app.new"
     rm -rf "$new"
     mkdir -p "$new" || return 1
     cp -- "$1" "$new/image" && chmod 700 "$new/image" || return 1
@@ -52,8 +55,17 @@ unpack_appimage() {
         rm -rf "$new"
         return 1
     fi
-    rm -rf "$data/app"
-    mv "$new" "$data/app"
+    rm -rf "$2/app"
+    mv "$new" "$2/app"
+}
+
+# The shared copy of an AppImage ($1, its stamp $2): a readable name and a short hash of its name and stamp
+copies="$HOME/.local/share/owneet/emulator-copies"
+copy_dir() {
+    local name slug
+    name="$(basename -- "$1")"
+    slug="$(tr '[:upper:]' '[:lower:]' <<< "$name" | sed -E 's/[^a-z0-9]+/-/g; s/^-+//' | cut -c1-40 | sed -E 's/-+$//')"
+    printf '%s/%s-%s' "$copies" "$slug" "$(printf '%s\n%s' "$name" "$2" | sha1sum | cut -c1-10)"
 }
 
 # The program of an opened archive: the AppImage nearest to its top, else the biggest program, else a script
@@ -74,6 +86,7 @@ find_program() {
 
 stamp="$(stat -c '%s-%Y' -- "$emulator")"
 program="$emulator"
+appdir="$data/app"                  # where its AppImage is unpacked: an archive's in DATA, an AppImage's shared
 workdir="$(dirname -- "$emulator")"
 shopt -s nocasematch
 case "$emulator" in
@@ -90,7 +103,7 @@ case "$emulator" in
             fi
             printf '%s' "$program" > "$data/program"
             if [[ "$program" == *.appimage ]]; then
-                unpack_appimage "$program" || rm -rf "$data/app"
+                unpack_appimage "$program" "$data" || rm -rf "$data/app"
             fi
             printf '%s' "$stamp" > "$data/stamp"
         fi
@@ -100,13 +113,21 @@ case "$emulator" in
         chmod u+x -- "$program" 2>/dev/null
         ;;
     *.appimage)
-        if [[ "$(cat "$data/stamp" 2>/dev/null)" != "$stamp" ]]; then
-            say "unpacking $(basename -- "$emulator")"
-            rm -f "$data/stamp"
-            mkdir -p "$data" || die "cannot write in $data"
-            unpack_appimage "$emulator" || rm -rf "$data/app"
-            printf '%s' "$stamp" > "$data/stamp"
+        mkdir -p "$data" || die "cannot write in $data"
+        copy="$(copy_dir "$emulator" "$stamp")"
+        if [[ ! -e "$copy/app/squashfs-root/AppRun" ]]; then
+            if [[ -e "$data/app/squashfs-root/AppRun" && "$(cat "$data/stamp" 2>/dev/null)" == "$stamp" ]]; then
+                mkdir -p "$copy" && mv -- "$data/app" "$copy/app"      # unpacked in DATA before 2026-12-04
+            else
+                say "unpacking $(basename -- "$emulator")"
+                mkdir -p "$copy" || die "cannot write in $copies"
+                unpack_appimage "$emulator" "$copy" || rm -rf "$copy"
+            fi
         fi
+        rm -rf -- "$data/app"
+        appdir="$copy/app"
+        printf '%s' "$stamp" > "$data/stamp"
+        printf '%s' "$(basename -- "$copy")" > "$data/copy"
         ;;
 esac
 printf '%s' "$emulator" 2>/dev/null > "$data/source" || true
@@ -123,13 +144,36 @@ for other in "$HOME/.local/share/owneet/emulators/"*/; do
         rm -rf -- "$other"
     fi
 done
+# The copies unpacked in an emulator's own folder before 2026-12-04 go into the shared copy (the first one
+# moved, the others removed), so the same AppImage in two consoles' folders takes its room once
+for other in "$HOME/.local/share/owneet/emulators/"*/; do
+    other="${other%/}"
+    [[ "$other" != "$data" && -d "$other/app" && ! -d "$other/open" && -f "$other/source" ]] || continue
+    source="$(cat "$other/source")"
+    [[ "$source" == *.appimage && -f "$source" ]] || continue
+    s="$(stat -c '%s-%Y' -- "$source")"
+    c="$(copy_dir "$source" "$s")"
+    if [[ ! -e "$c/app/squashfs-root/AppRun" && -e "$other/app/squashfs-root/AppRun" && "$(cat "$other/stamp" 2>/dev/null)" == "$s" ]]; then
+        mkdir -p "$c" && mv -- "$other/app" "$c/app"
+    fi
+    rm -rf -- "$other/app"
+    printf '%s' "$(basename -- "$c")" > "$other/copy"
+done
+# A shared copy that no emulator's folder uses any more (its file gone, or changed: a new copy) goes
+for c in "$copies"/*/; do
+    c="${c%/}"
+    [[ -d "$c" ]] || continue
+    grep -qsxF -- "$(basename -- "$c")" "$HOME/.local/share/owneet/emulators/"*/copy && continue
+    say "$(basename -- "$c") is used by no emulator: removed"
+    rm -rf -- "$c"
+done
 
 command=()
 case "$program" in
     *.appimage)
-        if [[ -e "$data/app/squashfs-root/AppRun" ]]; then
-            export APPDIR="$data/app/squashfs-root" APPIMAGE="$program"
-            command=("$data/app/squashfs-root/AppRun")
+        if [[ -e "$appdir/squashfs-root/AppRun" ]]; then
+            export APPDIR="$appdir/squashfs-root" APPIMAGE="$program"
+            command=("$appdir/squashfs-root/AppRun")
         else
             export APPIMAGE_EXTRACT_AND_RUN=1
             command=("$program")
