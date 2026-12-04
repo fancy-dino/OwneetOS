@@ -19,7 +19,7 @@ source=('owneet-diagnostics' 'owneet-diagnostics.service' 'owneet-testlog' 'owne
         '50-owneet-tester.preset')
 sha256sums=('e739678148442c4770b5c7cf793df180bc475cd33cf1bcb347affdb978f84fc3'
             'dfcdb91edaa6fd46121f8f3a2ce95b0a8e461c5f04c6f9325a1babe45e53cdea'
-            '78313a4c05f52034931c51baac73c005f348f5d769c0cc26b19e2af6452bd89d'
+            '38763d82a6dd0d3c69ee872cef2795f6af0aace9de97987ec19b790177d179af'
             'a7bc78df6370c8119f63fe563366e033ed87ac7b93d0432cc4c53e2a065afc1a'
             'afa7c6f3e8659b01634d016776f0b74a3e7f18f6891229c8c3ff801f64e4991b'
             '9aa02524ad29c812ce67973e7f01c811b7e559a5ace44ad5e4418db58373b001'

@@ -78,6 +78,8 @@ The test log reads one more: `owneet.debug.remove_unpacked=CODE` (several separa
 at every start, the console's unpacked copy of an emulator whose folder in
 `~/.local/share/owneet/emulators` ends in `-CODE`: for a program kept on a disk but no longer started,
 whose copy would otherwise stay. The report on the stick says which code went and its size.
+`owneet.debug.remove_runtime_tmp=on` removes, at every start, the temporary folders that the Windows games'
+runtime leaves in its own folder (`~/.local/share/umu/*/var/tmp-*`) when a game is stopped hard.
 
 The windows on screen (e.g. pictures that should not be there) are written to
 `owneet-…windows.txt` every 10 s by the test tool `owneet-xprobe`, installed with owneetd (a copy at

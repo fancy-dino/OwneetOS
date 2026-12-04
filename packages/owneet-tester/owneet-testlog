@@ -463,8 +463,23 @@ remove_unpacked() {
     done
 }
 
+# owneet.debug.remove_runtime_tmp=on in owneet-debug.txt: removes, once per start, the temporary folders the
+# Windows games' runtime leaves in its own folder when a game is stopped hard (owner, 2026-12-04: 569 MiB
+# left on FrankenPC since 2026-11-20). Run seconds after the start, before the tester opens any game.
+remove_runtime_tmp() {
+    local d
+    [[ "$(tr -d '\r' < "$mnt/owneet-debug.txt" 2>/dev/null | sed -n 's/^owneet\.debug\.remove_runtime_tmp=//p' | tail -n 1)" == on ]] || return 0
+    echo "--- owneet.debug.remove_runtime_tmp"
+    for d in /home/owneet/.local/share/umu/*/var/tmp-*; do
+        [[ -d "$d" && ! -L "$d" ]] || continue
+        echo "removed: ${d#/home/owneet/} ($(du -sm "$d" 2>/dev/null | cut -f1) MiB)"
+        rm -rf --one-file-system -- "$d"
+    done
+}
+
 report > "$base.report.txt" 2>&1
 (( small )) || remove_unpacked >> "$base.report.txt" 2>&1
+(( small )) || remove_runtime_tmp >> "$base.report.txt" 2>&1
 # The end of the previous start's journal (kept on the disk): how the last power-off went, after the
 # logs on the stick had stopped (the way from the home screen to "Shutting down", 2026-11-09)
 { echo "--- the previous power-off (end of the previous start's journal)"
