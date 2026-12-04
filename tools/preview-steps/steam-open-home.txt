@@ -1,0 +1,31 @@
+@owneetd
+@gamescope
+# Steam open is shown open as a web app (open item 52, approved demos 5.0.1b and 5.7d): the home's card with
+# Resume and Close, its tile's green dot on the home and in the Apps section; Menu on the card or the tile: Open,
+# Close; Close asks Steam's own question.
+wait 2
+event app.started {"id":"steam","name":"Steam","kind":"app"}
+wait 1
+shot sh-01-home-card
+pad menu
+wait 0.5
+shot sh-02-card-options
+pad b
+pad down
+wait 0.5
+shot sh-03-home-row
+pad rb rb
+wait 0.5
+shot sh-04-apps-section
+pad lb lb
+wait 0.5
+pad right
+wait 0.5
+shot sh-05-card-close
+pad a
+wait 0.5
+shot sh-06-close-question
+pad b
+event app.exited {"id":"steam","name":"Steam","result":"success"}
+wait 1
+shot sh-07-steam-closed

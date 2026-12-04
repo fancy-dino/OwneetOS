@@ -351,6 +351,9 @@ FocusScope {
     readonly property var runningWebApp: apps.find(a => a.kind === "webapp") || null
     // The Videos and Music pages' player (5.6): treated like a game too
     readonly property var runningPlayer: apps.find(a => a.kind === "media") || null
+    // Steam open (open item 52): shown open as a web app on the home and the Apps section (approved demos 5.0.1b,
+    // 5.7d: its tile's dot, the home's card with Resume and Close), after a game, a web app or the player
+    readonly property var runningSteam: apps.find(a => a.id === "steam") || null
     // The name of what is open, for "{name} is open: close it first."
     function openName() {
         if (runningGame) return runningGame.name;
@@ -537,6 +540,7 @@ FocusScope {
         }
     }
     function resume(app) {
+        if (app.id === "steam") { openSteam("store"); return; }      // as A on its tile (Steam may run hidden)
         owneetd.post("/v1/apps/" + encodeURIComponent(app.id) + "/focus", {}, (status, data) => {
             if (status !== 200 && status !== 204)
                 toast.show(Tr.tr("error.resume"));
@@ -1667,6 +1671,7 @@ FocusScope {
     // the home or in the Apps section, or the home's card): Resume (selected), Close (as the home's Close) and, for
     // a catalogue app, Remove (refused while it is open, as on the demo)
     function openAppOptions(app) {
+        if (app.id === "steam") { steamAppOptions(); return; }      // Steam: Open, Close, as on its tile
         const web = app.kind === "webapp" ? webApps.find(w => "web:" + w.id === app.id) || null : null;
         dialog.game = null;
         dialog.mode = "appOptions";
@@ -1681,7 +1686,7 @@ FocusScope {
     }
     // Close on the home's card, and in the options above: the player at once, a game or web app asks first
     function closeOpenApp(app) {
-        if (app.kind === "media") closePlayer(); else confirmClose(app);
+        if (app.kind === "media") closePlayer(); else if (app.id === "steam") confirmCloseSteam(); else confirmClose(app);
     }
     // 5.0.1 (approved demo 5.0.1b): removing Steam: keep the games (and the saves and the sign-in, owner
     // 2026-11-29), or delete them too after a last question; Cancel selected; never while Steam runs
@@ -3840,7 +3845,7 @@ FocusScope {
             onOpenLibrary: root.goSection("library")
             onHowToAdd: root.showHowToAdd()
             onOpenStore: root.openSteam("store")
-            running: root.runningGame || root.runningWebApp || root.runningPlayer
+            running: root.runningGame || root.runningWebApp || root.runningPlayer || root.runningSteam
             nowPlaying: root.nowPlaying
             playerKind: root.runningPlayer ? (root.player.kind === "music" ? "music" : "videos") : ""
             canResume: root.sessionMode === "gamescope"
@@ -3864,7 +3869,7 @@ FocusScope {
             focus: visible
             webApps: root.webApps
             steamApp: root.steamApp
-            running: root.runningGame || root.runningWebApp || root.runningPlayer
+            running: root.runningGame || root.runningWebApp || root.runningPlayer || root.runningSteam
             playerKind: root.runningPlayer ? (root.player.kind === "music" ? "music" : "videos") : ""
             steamRunning: root.apps.some(a => a.id === "steam")
             onOpenWebApp: root.openWebApp(app)

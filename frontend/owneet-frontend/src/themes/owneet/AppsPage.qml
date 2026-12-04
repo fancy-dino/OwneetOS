@@ -57,7 +57,7 @@ FocusScope {
         filter = filters[(filters.indexOf(filter) + step + filters.length) % filters.length];
         Nav.feedback("tab");
     }
-    function isOpen(app) { return app !== null && running !== null && running.id === "web:" + app.id; }
+    function isOpen(app) { return app !== null && running !== null && running.id === (app.kind === "store" ? "steam" : "web:" + app.id); }
     // 5.7d (open item 45): the open app's tile (a web app, or Videos / Music while the player plays)
     function openTile(t) {
         return t !== null && ((t.webApp !== null && isOpen(t.webApp)) || (t.mediaKind !== "" && mediaOpen && playerKind === t.mediaKind));
@@ -95,7 +95,7 @@ FocusScope {
         if (disks.activeFocus)
             out = [P(["a"], "prompt.disks")];
         else if (t && t.webApp)
-            out = t.webApp.busy ? [] : [P(["a"], isOpen(t.webApp) ? "prompt.resume" : t.webApp.installed ? "prompt.open" : "prompt.install"),
+            out = t.webApp.busy ? [] : [P(["a"], isOpen(t.webApp) && t.webApp.kind !== "store" ? "prompt.resume" : t.webApp.installed ? "prompt.open" : "prompt.install"),
                                         P(["menu"], "prompt.options")];
         else if (t && t.steamStore && steamRunning)
             out = [P(["a"], "prompt.open"), P(["menu"], "prompt.options")];

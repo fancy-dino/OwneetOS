@@ -68,9 +68,11 @@ NavArea {
     property string playerKind: ""
     readonly property bool mediaOpen: running !== null && running.kind === "media"
     // An open web app (5.1): its catalogue entry
-    readonly property bool webOpen: running !== null && running.kind === "webapp"
-    readonly property var runningWeb: webOpen ? (webApps.find(a => "web:" + a.id === running.id) || null) : null
-    function isOpen(app) { return app !== null && running !== null && running.id === "web:" + app.id; }
+    // Steam open is shown as a web app (open item 52, demos 5.0.1b and 5.7d): its catalogue entry is steamApp
+    readonly property bool steamOpen: running !== null && running.id === "steam"
+    readonly property bool webOpen: running !== null && (running.kind === "webapp" || steamOpen)
+    readonly property var runningWeb: steamOpen ? steamApp : webOpen ? (webApps.find(a => "web:" + a.id === running.id) || null) : null
+    function isOpen(app) { return app !== null && running !== null && running.id === (app.kind === "store" ? "steam" : "web:" + app.id); }
     // 5.7d (open item 45): an open app's tile (a web app, or Videos / Music while the player plays), and the
     // card's buttons while an app (not a game) is open: Menu opens its options
     function openTile(t) {
@@ -150,7 +152,7 @@ NavArea {
         if (k === "details")
             return [P("a", "prompt.details"), P("menu", "prompt.options")];
         if (k === "app" && current.webApp)
-            return current.webApp.busy ? [] : [P("a", isOpen(current.webApp) ? "prompt.resume"
+            return current.webApp.busy ? [] : [P("a", isOpen(current.webApp) && current.webApp.kind !== "store" ? "prompt.resume"
                                                     : current.webApp.installed ? "prompt.open" : "prompt.install"),
                                                P("menu", "prompt.options")];
         if (k === "app" && current.steamStore && steamRunning)
@@ -584,7 +586,8 @@ NavArea {
                         style: page.webOpen ? "primary" : "light"
                     }
                     Button {
-                        visible: page.running !== null && page.canResume && !page.mediaOpen
+                        // not for Steam: its card has Resume and Close only (demos 5.0.1b, 5.7d; open item 52)
+                        visible: page.running !== null && page.canResume && !page.mediaOpen && !page.steamOpen
                         property string kind: page.pointerOn ? "pointerOff" : "pointer"
                         text: Tr.tr(page.pointerOn ? "home.pointer.off" : "home.pointer")
                         style: "glass"
