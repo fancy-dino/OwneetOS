@@ -9,6 +9,8 @@
 #include <QLocalSocket>
 #include <QVariantMap>
 
+#include <memory>
+
 
 namespace owneet {
 
@@ -61,16 +63,23 @@ void Daemon::request(const QString& method, const QString& path, const QVariant&
 {
     auto* socket = new QLocalSocket(this);
     auto* timer = new QTimer(socket);
-    auto* data = new QByteArray;
+    // Shared by the handlers, so it lives as long as the last of them (open item 57).
+    auto data = std::make_shared<QByteArray>();
     auto done = std::make_shared<bool>(false);
 
+    // A request that ends on an error or a time-out leaves the socket connected: its destructor
+    // (deleteLater) then closes it and emits disconnected. Its handlers are taken off first, so that
+    // nothing runs for a request already finished (2026-12-06, open item 57: the interface crashed
+    // writing into the freed answer, right after the first setup's Wi-Fi connection).
     auto finish = [=](int status, const QVariant& result) {
         if (*done)
             return;
         *done = true;
+        timer->stop();
+        QObject::disconnect(socket, nullptr, nullptr, nullptr);
         if (cb)
             cb(status, result);
-        delete data;
+        socket->abort();
         socket->deleteLater();
     };
 
@@ -193,6 +202,7 @@ void Daemon::onEventsGone()
 {
     if (!m_events)
         return;
+    QObject::disconnect(m_events, nullptr, this, nullptr); // its destructor must not call back (open item 57)
     m_events->deleteLater();
     m_events = nullptr;
     setConnected(false);

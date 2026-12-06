@@ -20,7 +20,13 @@ Canvas {
     width: above ? size : Math.ceil(size * (LogoData.leftSize + LogoData.leftGap + LogoData.wordWidth) / LogoData.leftSize) + 2
     height: above ? size * (LogoData.aboveSize + LogoData.aboveGap + LogoData.wordHeight) / LogoData.wordWidth : size
 
+    // A Canvas drops every paint asked before it is "available" (the scene graph ready), and paints by
+    // itself when it gets there only if it is visible then: the start-up animation's logo, made while the
+    // animation is still hidden, could stay blank for good (open item 56, the NiPoGi, 2026-12-06).
+    onAvailableChanged: requestPaint()
+    onVisibleChanged: if (visible) requestPaint()
     onWidthChanged: requestPaint()
+    onHeightChanged: requestPaint()
     onLettersChanged: requestPaint()
     onOsChanged: requestPaint()
     onSymbolChanged: requestPaint()

@@ -78,6 +78,8 @@ Item {
                 layout: "above"
                 size: LogoData.splashWidth
                 opacity: 0
+                property bool drawn: false
+                onPainted: if (!drawn) { drawn = true; console.log("The start-up logo is drawn"); }   // for the test logs
             }
             FontMetrics {
                 id: sloganFont
