@@ -464,7 +464,11 @@ func (m *Manager) Steam(req SteamRequest) error {
 			if first && !steamAccount(dir) {
 				m.steamPending = ""
 			}
-			m.steamHold = !first && !hidden && req.Run == "" && steamAccount(dir)
+			// held too on its first start: Steam downloads its files for minutes with an updater's window of
+			// its own, which would close the console's "Preparing Steam" (open item 61); without an account
+			// until its sign-in page is up
+			m.steamHold = !hidden && req.Run == "" && (first || steamAccount(dir))
+			m.steamSignIn = first && !steamAccount(dir)
 			m.steamPageOff = false
 			m.steamLogFrom = steamInterfaceLogSize(dir)
 			m.mu.Unlock()
@@ -545,9 +549,23 @@ func steamInterfaceLogSize(dir string) int64 {
 // in all 33 starts since it first appears in FrankenPC's log, 9 to 12 s after the interface starts there.
 var steamInterfaceUp = regexp.MustCompile(`notificationtoasts_uid[0-9]+[^\n]*STARTUP LoadEnd`)
 
-// steamInterfaceReady: that line came after `from`, where the log ended when Steam started. Steam
-// starts a new log when it is too long: a smaller file is read from its start.
+// steamSignInUp is the line Steam writes when its interface without an account (its sign-in page) has
+// loaded: on a new console's first start, 1 s before its main menu (test VM, 2026-12-06).
+var steamSignInUp = regexp.MustCompile(`BPM_uid[0-9]+[^\n]*STARTUP LoadEnd`)
+
+// steamInterfaceReady: that line came after `from`, where the log ended when Steam started.
 func steamInterfaceReady(dir string, from int64) bool {
+	return steamInterfaceLogHas(dir, from, steamInterfaceUp)
+}
+
+// steamSignInReady: the sign-in page's line came after `from`.
+func steamSignInReady(dir string, from int64) bool {
+	return steamInterfaceLogHas(dir, from, steamSignInUp)
+}
+
+// steamInterfaceLogHas: a line of Steam's interface log after `from` matches. Steam starts a new log
+// when it is too long: a smaller file is read from its start.
+func steamInterfaceLogHas(dir string, from int64, line *regexp.Regexp) bool {
 	f, err := os.Open(steamInterfaceLog(dir))
 	if err != nil {
 		return false
@@ -560,7 +578,7 @@ func steamInterfaceReady(dir string, from int64) bool {
 		return false
 	}
 	data, err := io.ReadAll(f)
-	return err == nil && steamInterfaceUp.Match(data)
+	return err == nil && line.Match(data)
 }
 
 // steamAskAfter: a safety limit ([[waiting-for-events]]). Steam's console log says when it needs the

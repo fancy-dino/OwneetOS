@@ -318,7 +318,12 @@ func TestSteamWindowDoesNotWaitForEver(t *testing.T) {
 // restarts within its service: its updater's window shows at once, and the page asked for goes only once
 // its interface is up, never before (handed over during the restart, it started a second Steam outside the
 // service); without an account it is not given at all.
-func steamFirstStart(t *testing.T, account bool) *[]string {
+// steamSignInLine: Steam's sign-in page loaded (a first start without an account, test VM 2026-12-06).
+const steamSignInLine = "[2026-12-06 16:02:58] SP BPM_uid0: STARTUP LoadEnd t=2.181 +12.4ms from create\n"
+
+// steamFirstStart: Steam started without its own files; its updater's window stays behind "Preparing
+// Steam" (open item 61) until its interface is up (line), then Steam is shown.
+func steamFirstStart(t *testing.T, account bool, line string) (*Manager, *[]string) {
 	t.Helper()
 	m, _, focus, _, forwarded, _ := newSteamManager(t)
 	if err := os.Remove(filepath.Join(m.SteamDir, "ubuntu12_32", "steam")); err != nil {
@@ -344,26 +349,65 @@ func steamFirstStart(t *testing.T, account bool) *[]string {
 	if len(*forwarded) != 0 {
 		t.Fatalf("forwarded while Steam prepares itself: %v", *forwarded)
 	}
-	if m.Status().Focus != SteamID {
-		t.Fatalf("its updater's window not shown: focus %q", m.Status().Focus)
+	if m.Status().Focus != "home" {
+		t.Fatalf("its updater's window shown while Steam prepares itself: focus %q", m.Status().Focus)
 	}
-	if err := os.WriteFile(steamInterfaceLog(m.SteamDir), []byte(steamInterfaceLine), 0o644); err != nil {
-		t.Fatal(err)
+	if line != "" {
+		if err := os.WriteFile(steamInterfaceLog(m.SteamDir), []byte(line), 0o644); err != nil {
+			t.Fatal(err)
+		}
 	}
-	m.checkWindows()
-	return forwarded
+	for i := 0; i < steamPageChecks+1; i++ {
+		m.checkWindows()
+	}
+	return m, forwarded
 }
 
 func TestSteamFirstStartWaitsForItsInterface(t *testing.T) {
-	forwarded := steamFirstStart(t, true)
+	m, forwarded := steamFirstStart(t, true, steamInterfaceLine)
+	if m.Status().Focus != SteamID {
+		t.Fatalf("not shown once its interface is up: focus %q", m.Status().Focus)
+	}
 	if len(*forwarded) != 1 || !strings.HasSuffix((*forwarded)[0], "/usr/bin/steam steam://store") {
 		t.Fatalf("forwarded %v", *forwarded)
 	}
 }
 
-func TestSteamFirstStartWithoutAccountGetsNoPage(t *testing.T) {
-	if forwarded := steamFirstStart(t, false); len(*forwarded) != 0 {
+func TestSteamFirstStartWithoutAccountWaitsForItsSignIn(t *testing.T) {
+	m, forwarded := steamFirstStart(t, false, steamSignInLine)
+	if m.Status().Focus != SteamID {
+		t.Fatalf("not shown once its sign-in page is up: focus %q", m.Status().Focus)
+	}
+	if len(*forwarded) != 0 {
 		t.Fatalf("forwarded %v", *forwarded)
+	}
+}
+
+// The sign-in page's line ends only a first start's hold: a signed-in Steam waits for its whole interface.
+func TestSteamFirstStartWithAccountNotShownOnSignInLine(t *testing.T) {
+	m, forwarded := steamFirstStart(t, true, steamSignInLine)
+	if m.Status().Focus != "home" || len(*forwarded) != 0 {
+		t.Fatalf("focus %q, forwarded %v", m.Status().Focus, *forwarded)
+	}
+}
+
+// No line at all: Steam is shown after steamFirstHoldMax, the page still only with its interface.
+func TestSteamFirstStartShownAfterItsLimit(t *testing.T) {
+	m, forwarded := steamFirstStart(t, true, "")
+	if m.Status().Focus != "home" {
+		t.Fatalf("shown before its limit: focus %q", m.Status().Focus)
+	}
+	m.mu.Lock()
+	m.apps[SteamID].Started = time.Now().Add(-steamFirstHoldMax)
+	m.mu.Unlock()
+	for i := 0; i < steamPageChecks+1; i++ {
+		m.checkWindows()
+	}
+	if m.Status().Focus != SteamID {
+		t.Fatalf("not shown after its limit: focus %q", m.Status().Focus)
+	}
+	if len(*forwarded) != 0 {
+		t.Fatalf("forwarded without its interface: %v", *forwarded)
 	}
 }
 

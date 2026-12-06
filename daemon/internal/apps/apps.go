@@ -99,9 +99,13 @@ const settleChecks = 3
 // the window shows anyway, should that line never come (the user must never be left waiting).
 // steamPageChecks: how long the page asked for has to replace Steam's home before the window shows
 // (Steam logs no page it shows: steadiness again).
+// steamFirstHoldMax: the same on Steam's first start, as a time: it downloads its files for minutes
+// (3 minutes in the test VM, 2026-12-06) while its updater's window changes, which makes the checks
+// come faster than once a second.
 const (
-	steamHoldMax    = 30
-	steamPageChecks = 3
+	steamHoldMax      = 30
+	steamPageChecks   = 3
+	steamFirstHoldMax = 10 * time.Minute
 )
 
 // HomeAppID tags the home screen's windows in gamescope; apps get ids just above it (see
@@ -278,8 +282,10 @@ type Manager struct {
 	// interface is up, never on its updater's window (open item 47: an address handed over during the
 	// restart started a second Steam outside the service, and both were gone)
 	steamFirst bool
-	shown      []uint32 // what owneetd last asked gamescope to show
-	lastFocus  string   // the last "focus.changed" sent
+	// steamSignIn: a first start without an account: the hold ends on its sign-in page (steamSignInReady)
+	steamSignIn bool
+	shown       []uint32 // what owneetd last asked gamescope to show
+	lastFocus   string   // the last "focus.changed" sent
 	// Steam hidden while it starts a game; shown later if it seems to wait for the user (steam.go)
 	steamHidden  bool
 	steamAsk     *time.Timer
@@ -471,8 +477,9 @@ func (m *Manager) checkWindows() {
 	}
 	m.mu.Lock()
 	hold, steamDir, steamLogFrom := (m.steamHold && !m.steamPageOff) || (m.steamFirst && m.steamPending != ""), m.SteamDir, m.steamLogFrom
+	signIn := m.steamSignIn
 	m.mu.Unlock()
-	interfaceUp := hold && steamInterfaceReady(steamDir, steamLogFrom)
+	interfaceUp := hold && (steamInterfaceReady(steamDir, steamLogFrom) || (signIn && steamSignInReady(steamDir, steamLogFrom)))
 	m.mu.Lock()
 	var ready []string
 	var bring []uint32  // settled apps to bring to the front
@@ -497,8 +504,14 @@ func (m *Manager) checkWindows() {
 			a.steady++
 			need := settleChecks
 			if a.ID == SteamID && m.steamHold {
-				if !m.steamPageOff && a.steady >= settleChecks && (interfaceUp || a.steady >= steamHoldMax) {
-					pending, m.steamPending = m.steamPending, ""
+				limit := a.steady >= steamHoldMax
+				if m.steamFirst {
+					limit = time.Since(a.Started) >= steamFirstHoldMax
+				}
+				if !m.steamPageOff && a.steady >= settleChecks && (interfaceUp || limit) {
+					if !m.steamFirst { // on a first start the page goes only with its interface (below)
+						pending, m.steamPending = m.steamPending, ""
+					}
 					m.steamPageOff = true
 					a.steady = 0
 				}
@@ -794,7 +807,7 @@ func (m *Manager) forget(id string) {
 			m.steamGone = nil
 		}
 		m.steamPending = ""
-		m.steamHold, m.steamPageOff, m.steamFirst = false, false, false
+		m.steamHold, m.steamPageOff, m.steamFirst, m.steamSignIn = false, false, false, false
 		m.steamHidden = false
 		m.steamConfirm = nil
 		if m.steamAsk != nil {
