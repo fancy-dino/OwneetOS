@@ -6,7 +6,7 @@
 # repository (tools/release/build leaves it out). Split from owneet-base 0.0.97.
 
 pkgname=owneet-tester
-pkgver=0.0.5
+pkgver=0.0.6
 pkgrel=1
 pkgdesc="OwneetOS for testers: the diagnostics report, the test log on an OWNEETLOG stick, the testers' installer"
 arch=('any')
@@ -19,7 +19,7 @@ source=('owneet-diagnostics' 'owneet-diagnostics.service' 'owneet-testlog' 'owne
         '50-owneet-tester.preset')
 sha256sums=('e739678148442c4770b5c7cf793df180bc475cd33cf1bcb347affdb978f84fc3'
             'dfcdb91edaa6fd46121f8f3a2ce95b0a8e461c5f04c6f9325a1babe45e53cdea'
-            '9849e556abd717e39040093a4607363c224a5c880631d61f35b5fe7ee1d18df8'
+            '616bbcfeb6f7572d3ed921f6eff79e4242fdf17616c45483c0ad44a93297e29d'
             'a7bc78df6370c8119f63fe563366e033ed87ac7b93d0432cc4c53e2a065afc1a'
             'afa7c6f3e8659b01634d016776f0b74a3e7f18f6891229c8c3ff801f64e4991b'
             '9aa02524ad29c812ce67973e7f01c811b7e559a5ace44ad5e4418db58373b001'

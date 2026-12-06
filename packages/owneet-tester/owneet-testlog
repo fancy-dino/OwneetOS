@@ -23,15 +23,30 @@ mnt=/run/owneet-testlog
 mkdir -p "$mnt"
 small=0
 dev="$log"
-if [[ ! -e "$log" ]]; then
-    # the smaller log on the OwneetOS stick itself (live only), until the OWNEETLOG stick comes
-    if [[ -d /run/archiso && -e /dev/disk/by-label/ARCHISO_EFI ]] \
-            && mount -o sync,noatime,uid=0,gid=0,umask=022 /dev/disk/by-label/ARCHISO_EFI "$mnt"; then
-        small=1
-    else
-        until [[ -e "$log" ]]; do sleep 2; done
-    fi
+# The OwneetOS stick's own boot partition: never a loop device's (a CD's partitions, seen through a
+# loop device, are read-only: test VM, 2026-12-06)
+stick_efi() {
+    blkid -t LABEL=ARCHISO_EFI -o device 2>/dev/null | grep -v '^/dev/loop' | head -n 1
+}
+if [[ ! -e "$log" && -d /run/archiso ]]; then
+    # the smaller log on the OwneetOS stick itself (live only), until the OWNEETLOG stick comes. A
+    # failed try is said in the journal and tried again: no log at all was left on the NiPoGi's stick
+    # (7.4b, 2026-12-06), with no trace of why
+    told=""
+    until [[ -e "$log" ]]; do
+        efi="$(stick_efi)"
+        if [[ -n "$efi" ]] && mount -o sync,noatime,uid=0,gid=0,umask=022 "$efi" "$mnt"; then
+            small=1
+            echo "the log goes to the OwneetOS stick's boot partition ($efi)"
+            break
+        fi
+        why="${efi:-no ARCHISO_EFI partition on a USB stick}${efi:+ could not be mounted}"
+        [[ "$why" == "$told" ]] || echo "no log on the OwneetOS stick yet: $why; trying again" >&2
+        told="$why"
+        sleep 5
+    done
 fi
+(( small )) || until [[ -e "$log" ]]; do sleep 2; done
 (( small )) || mount -o sync,noatime,uid=0,gid=0,umask=022 "$dev" "$mnt" || exit 1
 base="$mnt/owneet-$(date +%Y%m%d-%H%M%S)"
 
