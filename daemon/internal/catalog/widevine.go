@@ -35,8 +35,9 @@ var ErrWidevineConsent = errors.New("the user has not accepted Google's terms fo
 // time).
 var ErrPreparing = errors.New("a web app is getting ready")
 
-// widevineFetchTimeout: how long a first opening waits for Brave to download Widevine (20 s in the
-// test VM); after it the opening fails and the interface says that Widevine was not downloaded.
+// widevineFetchTimeout: how long a first opening waits for Brave to download Widevine, the restart of
+// fetchWidevine included (about 45 s in the test VM, 2026-12-06); after it the opening fails and the
+// interface says that Widevine was not downloaded (owner, 2026-10-19: 60 s at most).
 const widevineFetchTimeout = 60 * time.Second
 
 // consentUser: the console's only user today; every person on the console gets their own entry
@@ -226,35 +227,65 @@ func (m *Manager) openFailed(id, code string, err error) {
 }
 
 // fetchWidevine runs Brave with no window in the profile until it has downloaded Widevine, or
-// for widevineFetchTimeout at most (e.g. no internet).
+// for widevineFetchTimeout at most (e.g. no internet). A new profile's first Brave does not fetch
+// Widevine: it registers Brave's other components, and Widevine waits for its next check, hours
+// later. So the first Brave is stopped cleanly after widevineRestartAfter and started once more,
+// which fetches it within seconds (2026-12-06, open item 59: the NiPoGi and the test VM, no
+// Widevine in 60 s or even 240 s, then 18-21 s in a second Brave; a first run of 8 s was too short,
+// one of 20 s enough).
 func fetchWidevine(profile string) error {
+	start := time.Now()
+	deadline := start.Add(widevineFetchTimeout)
+	restart := start.Add(widevineRestartAfter)
+	for {
+		first := time.Now().Before(restart)
+		until := deadline
+		if first {
+			until = restart
+		}
+		done, err := runHiddenBrave(profile, until)
+		if done || err != nil {
+			return err
+		}
+		if !first || !time.Now().Before(deadline) {
+			return errors.New("Widevine was not downloaded in time")
+		}
+	}
+}
+
+// widevineRestartAfter: how long the first hidden Brave runs before it is started again.
+const widevineRestartAfter = 25 * time.Second
+
+// runHiddenBrave runs one hidden Brave in the profile until Widevine is there (true) or until the
+// given time (false), then stops it.
+func runHiddenBrave(profile string, until time.Time) (bool, error) {
 	cmd := exec.Command("brave", "--headless=new", "--user-data-dir="+profile, "--no-first-run",
 		"--password-store=basic", "--component-updater=fast-update", "about:blank")
 	// a process group of its own: Brave's helper processes stop with it
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	if err := cmd.Start(); err != nil {
-		return err
+		return false, err
 	}
 	exited := make(chan error, 1)
 	go func() { exited <- cmd.Wait() }()
 	defer stopGroup(cmd.Process.Pid, exited)
-	deadline := time.After(widevineFetchTimeout)
+	timeUp := time.After(time.Until(until))
 	tick := time.NewTicker(500 * time.Millisecond)
 	defer tick.Stop()
 	for {
 		select {
 		case <-tick.C:
 			if hasWidevine(profile) {
-				return nil
+				return true, nil
 			}
 		case err := <-exited:
 			exited <- err // for stopGroup
 			if hasWidevine(profile) {
-				return nil
+				return true, nil
 			}
-			return fmt.Errorf("the hidden Brave stopped before Widevine was downloaded: %v", err)
-		case <-deadline:
-			return errors.New("Widevine was not downloaded in time")
+			return false, fmt.Errorf("the hidden Brave stopped before Widevine was downloaded: %v", err)
+		case <-timeUp:
+			return false, nil
 		}
 	}
 }
