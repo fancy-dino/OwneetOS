@@ -53,6 +53,16 @@ case "$ACTION" in
             exit 1
         fi
         write_state installing "Installing ${packages[*]}."
+        # Arch's packages in the bundle carry Arch's signatures, which pacman checks against its
+        # keyring. The installers make it; the live system has none until here (2026-12-06, open
+        # item 58: Steam never installed from the USB stick). Made once, at the first install, so
+        # the start-up and the idle system pay nothing.
+        if [[ ! -s /etc/pacman.d/gnupg/pubring.gpg ]]; then
+            if ! { pacman-key --init && pacman-key --populate; } >/dev/null 2>&1; then
+                write_state failed "pacman's keyring could not be made."
+                exit 1
+            fi
+        fi
         # The bundle only: whatever it installs comes from the ISO itself. Development builds
         # carry it unsigned; a signed bundle (bundled.db.sig) is verified ([[package-signing]]).
         siglevel="Optional TrustAll"
