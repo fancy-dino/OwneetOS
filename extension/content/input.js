@@ -3,7 +3,11 @@
 // The controller inside a web app ([[controller-input-map]] "Inside a web app",
 // [[extension-design]]): D-pad / left stick move a ring between the page's targets, A presses,
 // B leaves full screen / closes the page's dialog / goes back / asks to close the web app, the
-// right stick scrolls. Guide (standard button 16) is owneetd's and is never read. Runs in the top
+// right stick scrolls. The controller's state comes from owneetd through the bridge ("pad"), in the
+// Gamepad API's standard layout, not from Brave's Gamepad API, which gave the page no Nintendo
+// Switch Pro Controller over Bluetooth ([[architecture-stack]], owner 2026-12-07, open item 60);
+// owneetd sends it while the web app is on screen and the pointer is off, and never Guide, which
+// is owneetd's. Runs in the top
 // frame only; the console's keyboard and "Close {name}?" go through the background worker and the
 // bridge to owneetd. A supported web app has a navigation of its own, which takes the buttons it
 // wants ([[extension-design]] "One navigation per supported app"): YouTube's TV interface
@@ -38,36 +42,43 @@
     try {
       port = chrome.runtime.connect({ name: 'page' });
     } catch (_) { port = null; return; }
+    // owneetd sends only changes: the page starts from a controller with nothing pressed, so that
+    // the first press is a press (it was lost as "held since before", seen in the test VM)
+    if (!ownPad) onPad({ buttons: new Array(16).fill(0), axes: [0, 0, 0, 0] }, true);
     port.onMessage.addListener(onBridge);
     port.onDisconnect.addListener(() => { port = null; setTimeout(connect, 2000); });
   }
   const send = msg => { if (port) port.postMessage(msg); };
 
-  // What the page sees of the controllers, for the test log (open item 36, 2026-11-27: with Steam
-  // open behind the console, the controller did nothing in a web app until the console restarted):
-  // sent to owneet-bridge, which writes it in the journal; only when it changes, the data flowing
-  // or not ("live") at most every 30 s. On its own timer: the frame loop stops when Brave takes
-  // the page for hidden.
-  let diagSent = '', diagFlowSent = '', diagAt = 0, lastFrameAt = 0;
-  const diagStamp = {};
+  // The controller as owneetd last sent it ({ buttons: [{ pressed, value }], axes }), null until
+  // then, and how many states came (the test log's "live")
+  let ownPad = null, padStates = 0;
+  function onPad(msg, start) {
+    const buttons = (msg.buttons || []).map(v => ({ pressed: v >= 0.5, value: v }));
+    ownPad = { mapping: 'standard', buttons, axes: (msg.axes || []).slice() };
+    if (!start) padStates++;
+  }
+
+  // What the page sees of the controller, for the test log (open items 36, 60): sent to
+  // owneet-bridge, which writes it in the journal; only when it changes, the data flowing or not
+  // ("live") at most every 30 s. On its own timer: the frame loop stops when Brave takes the page
+  // for hidden.
+  let diagSent = '', diagFlowSent = '', diagAt = 0, lastFrameAt = 0, diagStates = 0;
   setInterval(() => {
     const now = Date.now();
-    const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
-    const flow = pads.map(p => {
-      const live = diagStamp[p.index] !== undefined && diagStamp[p.index] !== p.timestamp;
-      diagStamp[p.index] = p.timestamp;
-      return p.index + ':' + (live ? 'live' : 'still');
-    }).join(' ');
+    const flow = padStates ? (padStates !== diagStates ? 'live' : 'still') : 'none';
+    diagStates = padStates;
     const state = 'visible=' + (document.visibilityState === 'visible') + ' focus=' + document.hasFocus() +
-      ' paused=' + paused + ' legendPage=' + legendPage + ' frames=' + (now - lastFrameAt < 2500) + ' pads=[' +
-      pads.map(p => p.index + ':' + p.id + '|' + (p.mapping || '-') + '|' + (p.connected ? 'on' : 'off')).join('; ') + ']';
+      ' paused=' + paused + ' legendPage=' + legendPage + ' frames=' + (now - lastFrameAt < 2500) +
+      ' pad=' + (padStates ? 'owneetd' : 'waiting');
     if (state !== diagSent || (flow !== diagFlowSent && now >= diagAt)) {
       diagSent = state; diagFlowSent = flow; diagAt = now + 30000;
-      send({ type: 'diag', state: state + ' flow=[' + flow + ']' });
+      send({ type: 'diag', state: state + ' flow=' + flow });
     }
   }, 2000);
   function onBridge(msg) {
     switch (msg.type) {
+      case 'pad': onPad(msg); break;
       case 'look':
         if (msg.accent) ring.style.setProperty('--owneet-accent', msg.accent);
         break;
@@ -284,11 +295,9 @@
   // ---------- Gamepad loop ----------
   const prev = {};
   let heldDir = null, repeatAt = 0;
-  function pad() {
-    const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
-    // in the standard layout, also a controller Brave does not know; never Steam's virtual one (pad.js)
-    return OwneetPad.standard(OwneetPad.choose(pads));
-  }
+  // owneetd's controller (owneetd chose the layout from SDL's database and leaves Steam's virtual
+  // controller out)
+  function pad() { return ownPad; }
   // The direction held on the D-pad or the left stick, or null
   function direction(p, on) {
     const ax = p.axes[0] || 0, ay = p.axes[1] || 0;

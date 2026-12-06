@@ -9,7 +9,7 @@
   "content_scripts": [
     {
       "matches": ["https://*/*", "http://*/*"],
-      "js": ["content/pad.js", "content/spatnav.js", "content/shared.js", "content/youtube-tv.js", "content/netflix.js",
+      "js": ["content/spatnav.js", "content/shared.js", "content/youtube-tv.js", "content/netflix.js",
              "content/spotify.js", "content/input.js"],
       "run_at": "document_idle",
       "all_frames": false

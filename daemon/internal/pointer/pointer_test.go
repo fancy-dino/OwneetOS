@@ -374,7 +374,7 @@ func TestMappingFromTheDatabase(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := mapping(d, db)
+	b := mapping(d, db, controls)
 	want := map[string]binding{
 		"a": {key: 0x130, abs: -1}, "x": {key: 0x133, abs: -1}, "y": {key: 0x134, abs: -1},
 		"leftx": {key: -1, abs: 0x00}, "lefty": {key: -1, abs: 0x01}, "righty": {key: -1, abs: 0x04},
@@ -388,7 +388,7 @@ func TestMappingFromTheDatabase(t *testing.T) {
 	// unknown to the database: the usual layout
 	d2 := &evdev.Device{ID: evdev.ID{Bustype: 3, Vendor: 0x1234, Product: 0x5678}}
 	d2.SetCapabilities([]int{0x130, 0x133, 0x134, 0x220, 0x221, 0x222, 0x223}, []int{0x00, 0x01, 0x04})
-	b = mapping(d2, db)
+	b = mapping(d2, db, controls)
 	if b["a"].key != 0x130 || b["dpleft"].key != 0x222 || b["righty"].abs != 0x04 {
 		t.Fatalf("fallback %+v", b)
 	}

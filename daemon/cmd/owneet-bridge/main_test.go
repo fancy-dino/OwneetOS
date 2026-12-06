@@ -59,6 +59,9 @@ func TestEventsForTheExtension(t *testing.T) {
 		{events.Event{Type: "webapp.text", Data: webapps.Text{Text: "à"}}, map[string]any{"type": "text", "text": "à"}},
 		{events.Event{Type: "webapp.text", Data: webapps.Text{Key: "backspace"}}, map[string]any{"type": "key", "key": "backspace"}},
 		{events.Event{Type: "guide.pressed"}, nil},
+		// the controller, read by owneetd (open item 60)
+		{events.Event{Type: "webapp.pad", Data: map[string]any{"buttons": []float64{1, 0}, "axes": []float64{0, -0.5}}},
+			map[string]any{"type": "pad", "buttons": []float64{1, 0}, "axes": []float64{0, -0.5}}},
 		// the command legend: a web app's (the extension pauses under a page, in cage)
 		{events.Event{Type: "legend.changed", Data: legend.State{Open: true, App: "web:netflix", Context: "netflix.player", Page: true}},
 			map[string]any{"type": "legend", "open": true, "page": true}},

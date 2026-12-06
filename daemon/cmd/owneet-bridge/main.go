@@ -12,7 +12,9 @@
 // controllers, written in the journal).
 // To the extension: {"type": "look", "accent": "#…", "language": "…"}, {"type": "text", "text": "…"},
 // {"type": "key", "key": "backspace"}, {"type": "keyboard_closed", "next": true},
-// {"type": "legend", "open": true, "page": false} (a web app's legend opened or closed).
+// {"type": "legend", "open": true, "page": false} (a web app's legend opened or closed),
+// {"type": "pad", "buttons": [16 values 0…1], "axes": [4 values -1…1]} (the controller, read by
+// owneetd while the web app is on screen, in the Gamepad API's standard layout: [[architecture-stack]]).
 package main
 
 import (
@@ -169,6 +171,14 @@ func forEvent(ev events.Event) any {
 		var l legend.State
 		if json.Unmarshal(data, &l) == nil && l.IsWebApp() {
 			return map[string]any{"type": "legend", "open": l.Open, "page": l.Page}
+		}
+	case "webapp.pad":
+		var p struct { // webpad.State, not imported: the bridge stays small
+			Buttons []float64 `json:"buttons"`
+			Axes    []float64 `json:"axes"`
+		}
+		if json.Unmarshal(data, &p) == nil {
+			return map[string]any{"type": "pad", "buttons": p.Buttons, "axes": p.Axes}
 		}
 	case "webapp.text":
 		var t webapps.Text

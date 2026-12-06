@@ -2,19 +2,16 @@
 
 **Brave extension** (Manifest V3) that makes streaming sites usable with a gamepad:
 
-- Gamepad API loop and spatial navigation;
+- the controller's state from owneetd (through `owneet-bridge`) and spatial navigation;
 - B goes back, Guide returns to home (handled by the system daemon);
 - per-site scripts (YouTube TV interface, Netflix, Spotify);
 - on-screen keyboard for web forms (the console's own keyboard).
 
 Files:
 
-- `content/pad.js`: the controller read in the standard layout, also a controller Brave does not
-  know (Xbox-style controllers on the xpad driver are translated), never Steam's virtual controller while
-  another is there (tested by `test/pad.test.js`);
 - `content/spatnav.js`: which elements the D-pad reaches and which one comes next (the geometry is
   tested by `test/spatnav.test.js`, run by `tools/lint`);
-- `content/input.js`: the Gamepad API loop, the ring, A, B, the right stick, text fields;
+- `content/input.js`: the controller's loop (its state from owneetd), the ring, A, B, the right stick, text fields;
 - `content/youtube-tv.js`: on YouTube's TV interface the buttons become its keys (arrows, Enter,
   Escape) and B asks to close where Escape changes nothing (tested by `test/youtube-tv.test.js`);
 - `content/shared.js`: what the supported apps' navigations share (rows of tiles that slide on,

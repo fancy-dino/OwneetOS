@@ -43,6 +43,7 @@ import (
 	"github.com/fancy-dino/OwneetOS/daemon/internal/version"
 	"github.com/fancy-dino/OwneetOS/daemon/internal/vinput"
 	"github.com/fancy-dino/OwneetOS/daemon/internal/webapps"
+	"github.com/fancy-dino/OwneetOS/daemon/internal/webpad"
 	"github.com/fancy-dino/OwneetOS/daemon/internal/windows"
 	"github.com/fancy-dino/OwneetOS/daemon/internal/xone"
 )
@@ -363,6 +364,12 @@ func run(configPath string) error {
 		appsMgr.PointerOff = func(reason string) { pm.Off(reason) }
 		pm.Changed = func(st pointer.Status) { appsMgr.PointerChanged(st.On) }
 	}
+
+	// The web apps' controller ([[architecture-stack]], open item 60): while a web app is on screen
+	// and the pointer is off, owneetd reads the controllers (no grab) and owneet-bridge passes their
+	// state to the extension, instead of Brave's Gamepad API
+	webpadMgr := &webpad.Manager{Broker: broker, Log: log, Pads: pointer.ReadControls(db, log, webpad.Controls)}
+	go webpadMgr.Run(ctx)
 
 	// The time zone, chosen at the first start and in Settings ([[step-6.1-first-boot-flow]])
 	var clockAPI api.Clock
