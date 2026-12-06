@@ -3852,7 +3852,9 @@ FocusScope {
             onResume: root.resume(app)
             onCloseApp: root.closeOpenApp(app)
             onOpenAppOptions: root.openAppOptions(app)
-            pointerOn: root.pointerStatus.on === true && root.runningGame !== null && root.pointerStatus.app === root.runningGame.id
+            // the pointer is on for the app the card shows: a game, a web app, the player or Steam (open item 62:
+            // only a game's was checked, so a web app's card offered "Resume with the pointer" again)
+            pointerOn: root.pointerStatus.on === true && running !== null && root.pointerStatus.app === running.id
             onResumeWithPointer: root.resumeWithPointer(app)
             onPointerOff: root.turnPointerOff()
             onNotYet: root.notYet()

@@ -1,0 +1,19 @@
+@owneetd
+@gamescope
+# The pointer in a web app (open item 62): once on, the home's card of the open web app offers
+# "Turn the pointer off", not "Resume with the pointer" again
+wait 2
+event app.started {"id":"web:youtube","name":"YouTube","kind":"webapp"}
+wait 1
+shot wp-01-card
+pad right
+wait 0.5
+shot wp-02-pointer-button
+pad a
+wait 1.5
+shot wp-03-explanation
+pad a
+wait 1.5
+event focus.changed {"focus":"home"}
+wait 1
+shot wp-04-card-pointer-on
