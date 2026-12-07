@@ -110,7 +110,8 @@ else
     tools/release/list "$VERSION" "$OUT/updates"
 fi
 "$SIGN" "$OUT/updates/releases.json"
-cp "release-notes/$VERSION/en.txt" "$OUT/notes.md"
+# The notes' "•" lines become a Markdown list on the GitHub Release's page
+sed -e 's/^• /- /' "release-notes/$VERSION/en.txt" > "$OUT/notes.md"
 
 # A test leaves the development repository as it found it: unsigned, without the test key's
 # signatures (the next development ISO would not know that key)
