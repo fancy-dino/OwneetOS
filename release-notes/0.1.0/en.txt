@@ -1,0 +1,5 @@
+OwneetOS v0.1.0: turns your PC into the ultimate gaming console.
+• Choose only the apps you care about.
+• One home for your Steam games and the games on your disks, Windows games included, and your emulators.
+• Enjoy your favourite media with web apps such as YouTube, Netflix and Spotify.
+• You are in control. Don't like an update? Easily go back to the version you prefer.

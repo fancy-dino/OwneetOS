@@ -1,0 +1,5 @@
+OwneetOS v0.1.0 : transforme votre PC en console de jeu ultime.
+• Choisissez seulement les applis qui vous intéressent.
+• Un seul accueil pour vos jeux Steam et les jeux de vos disques, jeux Windows compris, et vos émulateurs.
+• Profitez de vos médias préférés avec des applis web comme YouTube, Netflix et Spotify.
+• C'est vous qui décidez. Une mise à jour ne vous plaît pas ? Revenez facilement à votre version préférée.

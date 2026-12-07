@@ -1,0 +1,5 @@
+OwneetOS v0.1.0: macht deinen PC zur ultimativen Gaming-Konsole.
+• Wähle nur die Apps, die dich interessieren.
+• Ein Startbildschirm für deine Steam-Spiele und die Spiele auf deinen Laufwerken, auch Windows-Spiele, und deine Emulatoren.
+• Genieße deine Lieblingsmedien mit Web-Apps wie YouTube, Netflix und Spotify.
+• Du hast die Kontrolle. Gefällt dir ein Update nicht? Kehre einfach zu deiner Lieblingsversion zurück.

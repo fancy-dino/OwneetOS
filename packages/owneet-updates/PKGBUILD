@@ -4,8 +4,8 @@
 # pkgver is the version of OwneetOS itself (/usr/share/owneet/version): every release publishes this
 # package with the release's number ([[step-7.2-release-pipeline]]); 0.0.x until the first release.
 pkgname=owneet-updates
-pkgver=0.0.1
-pkgrel=2
+pkgver=0.1.0
+pkgrel=1
 pkgdesc="OwneetOS updates: signed releases, checked by the console, installed when the player asks"
 arch=('any')
 url="https://github.com/fancy-dino/OwneetOS"
