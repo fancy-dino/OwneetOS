@@ -84,7 +84,7 @@ ottenuto (maiuscole o minuscole non contano). Se non lo è, scarica di nuovo l'I
 firma, e la nostra chiave pubblica `owneetos.asc` da owneetos.org, nella stessa cartella. Importa la chiave una volta sola
 con `gpg --import owneetos.asc`, poi controlla la firma con `gpg --verify owneetos-X.Y.Z-x86_64.iso.sig`. Deve dire
 **Good signature from "OwneetOS Package Signing"**, con l'impronta della chiave primaria
-`B3BD F4E3 E477 2D3F 7E86 1A87 8D02 23BC EE51 456E`.
+`FB07 64E1 F8F7 111F C9F1 ACBB 874D 5B9F F4F1 5714`.
 
 ### Scrivi l'immagine scaricata
 

@@ -80,7 +80,7 @@ On Windows and macOS open the `.sha256` file with a text editor: its long code m
 signature, and our public key `owneetos.asc` from owneetos.org, into the same folder. Import the key once with
 `gpg --import owneetos.asc`, then check the signature with `gpg --verify owneetos-X.Y.Z-x86_64.iso.sig`. It must say
 **Good signature from "OwneetOS Package Signing"**, with the primary key fingerprint
-`B3BD F4E3 E477 2D3F 7E86 1A87 8D02 23BC EE51 456E`.
+`FB07 64E1 F8F7 111F C9F1 ACBB 874D 5B9F F4F1 5714`.
 
 ### Write the downloaded image
 

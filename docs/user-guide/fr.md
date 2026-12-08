@@ -85,7 +85,7 @@ que vous avez obtenu (majuscules ou minuscules ne comptent pas). Sinon, téléch
 `owneetos-X.Y.Z-x86_64.iso.sig`, notre signature, et notre clé publique `owneetos.asc` depuis owneetos.org, dans le
 même dossier. Importez la clé une seule fois avec `gpg --import owneetos.asc`, puis vérifiez la signature avec
 `gpg --verify owneetos-X.Y.Z-x86_64.iso.sig`. Il doit afficher **Good signature from "OwneetOS Package Signing"**, avec
-l’empreinte de la clé principale `B3BD F4E3 E477 2D3F 7E86 1A87 8D02 23BC EE51 456E`.
+l’empreinte de la clé principale `FB07 64E1 F8F7 111F C9F1 ACBB 874D 5B9F F4F1 5714`.
 
 ### Écrire l’image téléchargée
 

@@ -49,7 +49,7 @@ first if it is missing.
 
 Packages and the repository database are signed with the OwneetOS signing subkey
 ([[package-signing]]). Public key: [`owneet-keyring/owneet.gpg`](owneet-keyring/owneet.gpg),
-primary key fingerprint `B3BD F4E3 E477 2D3F 7E86  1A87 8D02 23BC EE51 456E`.
+primary key fingerprint `FB07 64E1 F8F7 111F C9F1  ACBB 874D 5B9F F4F1 5714`.
 
 | Who | Command | When |
 |-----|---------|------|

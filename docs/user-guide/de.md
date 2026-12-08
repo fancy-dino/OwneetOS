@@ -85,7 +85,7 @@ Ordner wie das ISO, und berechne dann den Code der Datei:
 unsere Signatur, und unseren öffentlichen Schlüssel `owneetos.asc` von owneetos.org in denselben Ordner herunter.
 Importiere den Schlüssel einmal mit `gpg --import owneetos.asc` und prüfe dann die Signatur mit
 `gpg --verify owneetos-X.Y.Z-x86_64.iso.sig`. Es muss **Good signature from "OwneetOS Package Signing"** heißen, mit
-dem Fingerabdruck des Hauptschlüssels `B3BD F4E3 E477 2D3F 7E86 1A87 8D02 23BC EE51 456E`.
+dem Fingerabdruck des Hauptschlüssels `FB07 64E1 F8F7 111F C9F1 ACBB 874D 5B9F F4F1 5714`.
 
 ### Das heruntergeladene Image schreiben
 

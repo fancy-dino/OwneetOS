@@ -83,7 +83,7 @@ En Windows y macOS, abre el archivo `.sha256` con un editor de texto: su código
 nuestra firma, y nuestra clave pública `owneetos.asc` desde owneetos.org, en la misma carpeta. Importa la clave una sola
 vez con `gpg --import owneetos.asc` y luego comprueba la firma con `gpg --verify owneetos-X.Y.Z-x86_64.iso.sig`. Debe
 decir **Good signature from "OwneetOS Package Signing"**, con la huella de la clave principal
-`B3BD F4E3 E477 2D3F 7E86 1A87 8D02 23BC EE51 456E`.
+`FB07 64E1 F8F7 111F C9F1 ACBB 874D 5B9F F4F1 5714`.
 
 ### Escribe la imagen descargada
 

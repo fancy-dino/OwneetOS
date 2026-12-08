@@ -2,7 +2,7 @@
 # Maintainer: OwneetOS project <https://github.com/fancy-dino/OwneetOS>
 
 pkgname=owneet-keyring
-pkgver=20261004
+pkgver=20261208
 pkgrel=1
 pkgdesc="OwneetOS PGP keyring: the public key that signs OwneetOS packages"
 arch=('any')
