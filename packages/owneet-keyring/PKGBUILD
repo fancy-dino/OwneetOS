@@ -11,8 +11,8 @@ license=('GPL-3.0-or-later')
 install=owneet-keyring.install
 # owneet.gpg and owneet-trusted are written by tools/keys/create-signing-key.
 source=('owneet.gpg' 'owneet-trusted' 'owneet-revoked')
-sha256sums=('8ed04d3db07935c518dbb2b14ba716931d9f7d9bdff05fa35e3fb802e1af7037'
-            '508252806636308633c3dbd6b8574e9a3c426c83e2c278107bc0e5580c61a53d'
+sha256sums=('e800cfddffed123887acdbb90641f685edd409a1b04af0f4f5415c8e5ea2c6e6'
+            '8ee3f84a61a12b6f8d14bbd023e00c896b7183c4b0f8526e5caf0e3d80fc0893'
             'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')
 
 package() {
