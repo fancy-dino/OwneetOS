@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"log/slog"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -200,7 +201,7 @@ func (m *Manager) prepareAndLaunch(id string, e Entry) {
 	if err == nil {
 		fetch := m.FetchWidevine
 		if fetch == nil {
-			fetch = fetchWidevine
+			fetch = func(profile string) error { return fetchWidevine(profile, m.Log) }
 		}
 		err = fetch(m.profile(id))
 	}
@@ -233,32 +234,96 @@ func (m *Manager) openFailed(id, code string, err error) {
 // which fetches it within seconds (2026-12-06, open item 59: the NiPoGi and the test VM, no
 // Widevine in 60 s or even 240 s, then 18-21 s in a second Brave; a first run of 8 s was too short,
 // one of 20 s enough).
-func fetchWidevine(profile string) error {
+func fetchWidevine(profile string, log *slog.Logger) error {
 	start := time.Now()
 	deadline := start.Add(widevineFetchTimeout)
 	restart := start.Add(widevineRestartAfter)
-	for {
+	progress := newFetchProgress(profile, start)
+	for run := 1; ; run++ {
 		first := time.Now().Before(restart)
 		until := deadline
 		if first {
 			until = restart
 		}
-		done, err := runHiddenBrave(profile, until)
+		done, err := runHiddenBrave(profile, until, func() { progress.log(log, run) })
 		if done || err != nil {
 			return err
 		}
 		if !first || !time.Now().Before(deadline) {
 			return errors.New("Widevine was not downloaded in time")
 		}
+		log.Info("Widevine download: the hidden Brave started again", "after", time.Since(start).Round(time.Second))
 	}
+}
+
+// fetchProgress logs, while the hidden Brave runs, what tells a slow download from one that never
+// starts (open item 64, 2026-12-09: FrankenPC on Wi-Fi got Widevine only at the third try): the
+// bytes the console received since the start (from /proc/net/dev; nothing else downloads during a
+// web app's first opening) and the size of the profile's Widevine folder.
+type fetchProgress struct {
+	profile string
+	start   time.Time
+	rx0     int64
+}
+
+func newFetchProgress(profile string, start time.Time) *fetchProgress {
+	return &fetchProgress{profile: profile, start: start, rx0: receivedBytes()}
+}
+
+func (p *fetchProgress) log(log *slog.Logger, run int) {
+	if log == nil {
+		return
+	}
+	log.Info("Widevine download: waiting", "run", run, "after", time.Since(p.start).Round(time.Second),
+		"received_kb", (receivedBytes()-p.rx0)/1024, "widevine_kb", dirSize(filepath.Join(p.profile, "WidevineCdm"))/1024)
+}
+
+// receivedBytes: the bytes received by every network interface but the loopback, or -1.
+func receivedBytes() int64 {
+	data, err := os.ReadFile("/proc/net/dev")
+	if err != nil {
+		return -1
+	}
+	var total int64
+	for _, line := range strings.Split(string(data), "\n") {
+		name, rest, ok := strings.Cut(line, ":")
+		if !ok || strings.TrimSpace(name) == "lo" {
+			continue
+		}
+		fields := strings.Fields(rest)
+		if len(fields) == 0 {
+			continue
+		}
+		if n, err := strconv.ParseInt(fields[0], 10, 64); err == nil {
+			total += n
+		}
+	}
+	return total
+}
+
+// dirSize: the bytes of the files under dir (0 when it does not exist).
+func dirSize(dir string) int64 {
+	var total int64
+	_ = filepath.WalkDir(dir, func(_ string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() {
+			if info, err := d.Info(); err == nil {
+				total += info.Size()
+			}
+		}
+		return nil
+	})
+	return total
 }
 
 // widevineRestartAfter: how long the first hidden Brave runs before it is started again.
 const widevineRestartAfter = 25 * time.Second
 
+// widevineProgressEvery: how often the download's progress is logged (fetchProgress).
+const widevineProgressEvery = 5 * time.Second
+
 // runHiddenBrave runs one hidden Brave in the profile until Widevine is there (true) or until the
-// given time (false), then stops it.
-func runHiddenBrave(profile string, until time.Time) (bool, error) {
+// given time (false), then stops it; progress runs every widevineProgressEvery meanwhile.
+func runHiddenBrave(profile string, until time.Time, progress func()) (bool, error) {
 	cmd := exec.Command("brave", "--headless=new", "--user-data-dir="+profile, "--no-first-run",
 		"--password-store=basic", "--component-updater=fast-update", "about:blank")
 	// a process group of its own: Brave's helper processes stop with it
@@ -272,12 +337,16 @@ func runHiddenBrave(profile string, until time.Time) (bool, error) {
 	timeUp := time.After(time.Until(until))
 	tick := time.NewTicker(500 * time.Millisecond)
 	defer tick.Stop()
+	report := time.NewTicker(widevineProgressEvery)
+	defer report.Stop()
 	for {
 		select {
 		case <-tick.C:
 			if hasWidevine(profile) {
 				return true, nil
 			}
+		case <-report.C:
+			progress()
 		case err := <-exited:
 			exited <- err // for stopGroup
 			if hasWidevine(profile) {
